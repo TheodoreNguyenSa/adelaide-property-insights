@@ -4,6 +4,8 @@ import json
 import os
 import datetime
 import re
+import html as _html
+from urllib.parse import urlparse as _urlparse
 from markdown_it import MarkdownIt
 
 DATA_JSON = str(BASE_DIR / 'data/expanded_safe_listings_under_1.2m.json')
@@ -95,11 +97,17 @@ def build():
         ext_note_vi = _ext.get('note_vi', '')
     except Exception:
         pass
+    def _safe_ext_url(u):
+        try:
+            pr = _urlparse(str(u or ''))
+        except Exception:
+            return '#'
+        return _html.escape(str(u), quote=True) if pr.scheme in ('http', 'https') and pr.netloc else '#'
     ext_rows_html = "".join(
-        f'<tr><td><strong>{r["publisher"]}</strong><br>{r["name"]}</td>'
-        f'<td>{r["period"]}<br><span style="color:#64748b;">Công bố: {r["published"]}</span></td>'
-        f'<td>{r["figures_vi"]}</td>'
-        f'<td><a href="{r["url"]}" target="_blank" rel="noopener noreferrer">Nguồn</a></td></tr>'
+        f'<tr><td><strong>{_html.escape(str(r.get("publisher","")))}</strong><br>{_html.escape(str(r.get("name","")))}</td>'
+        f'<td>{_html.escape(str(r.get("period","")))}<br><span style="color:#64748b;">Công bố: {_html.escape(str(r.get("published","")))}</span></td>'
+        f'<td>{_html.escape(str(r.get("figures_vi","")))}</td>'
+        f'<td><a href="{_safe_ext_url(r.get("url"))}" target="_blank" rel="noopener noreferrer">Nguồn</a></td></tr>'
         for r in ext_reports)
 
     now_str = datetime.datetime.now().strftime("%d/%m/%Y %H:%M")
@@ -167,10 +175,21 @@ def build():
     sold_unknown_count = sold_total_all - sold_auc_count
     sold_years_str = ", ".join(f"{y}: {n:,}" for y, n in sold_by_year.items())
     sold_updated_str = (sold_summary.get('last_updated','')[:10] or sold_ref_date)
+    # Data-status surface (item 9): age of the latest sold date at build time.
+    try:
+        sold_age_days = (datetime.date.today() - _ref).days if _ref else None
+    except Exception:
+        sold_age_days = None
+    sold_stale = sold_age_days is not None and sold_age_days > 7
+    sold_stale_html = (
+        f' <strong style="color:#b45309;">⚠️ Dữ liệu bán đã cũ {sold_age_days} ngày so với ngày dựng trang — '
+        f'cửa sổ 7/14/30 ngày tính lùi từ {sold_ref_date}, không phải từ hôm nay.</strong>'
+        if sold_stale else
+        ' <span>Cửa sổ 7/14/30 ngày tính lùi từ ngày bán gần nhất trong dữ liệu.</span>')
 
-    properties_json_str = json.dumps(properties, ensure_ascii=False)
-    auction_listings_json_str = json.dumps(auc_listings, ensure_ascii=False)
-    sold_listings_json_str = json.dumps(sold_listings, ensure_ascii=False)
+    # Escape '</' so scraped strings can never close the <script> element.
+    properties_json_str = json.dumps(properties, ensure_ascii=False).replace('</', '<\\/')
+    auction_listings_json_str = json.dumps(auc_listings, ensure_ascii=False).replace('</', '<\\/')
     report_html = get_rendered_report_html()
 
     html_content = f"""<!DOCTYPE html>
@@ -180,11 +199,11 @@ def build():
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Adelaide Property Dashboard | Toan Nguyen In OZ — Greater Adelaide Market Data</title>
   <meta name="description" content="Greater Adelaide property market dashboard: latest PropTrack, Cotality, Domain and SA Valuer-General figures, recent sales, auctions and listings under A$1.2m. Song ngữ Việt–Anh.">
-  <link rel="canonical" href="https://property.toannguyenitoz.online/">
+  <link rel="canonical" href="https://adelaide-property.pages.dev/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Adelaide Property Dashboard | Toan Nguyen In OZ">
   <meta property="og:description" content="Latest Adelaide housing figures with sources and dates, recent sales and listings. Bilingual VI/EN.">
-  <meta property="og:url" content="https://property.toannguyenitoz.online/">
+  <meta property="og:url" content="https://adelaide-property.pages.dev/">
   <meta name="twitter:card" content="summary">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1356,11 +1375,22 @@ def build():
       #addressReportSection input, #addressReportSection select, #addressReportSection button {{ flex: 1 1 auto !important; width: 100%; }}
     }}
     @media print {{
+      @page {{ size: A4; margin: 12mm; }}
       body > *:not(#addressReportSection) {{ display: none !important; }}
-      #addressReportSection {{ position: static !important; margin: 0 !important; max-width: none !important; border: none !important; }}
-      #addressReportSection input, #addressReportSection select, #addressReportSection button, #addressReportSection datalist {{ display: none !important; }}
+      #addressReportSection {{ position: static !important; margin: 0 !important; padding: 0 !important; max-width: none !important; border: none !important; font-size: 11pt; }}
+      #addressReportSection input, #addressReportSection select, #addressReportSection button, #addressReportSection datalist, #addressReportSection .no-print {{ display: none !important; }}
+      #addressReportSection h2 {{ font-size: 16pt; margin: 0 0 6pt; break-after: avoid; }}
+      #addrReportOut {{ font-size: 10.5pt !important; line-height: 1.45 !important; }}
+      #addrReportOut h3, #addrReportOut h4 {{ break-after: avoid; page-break-after: avoid; margin: 10pt 0 4pt; }}
+      #addrReportOut p {{ margin: 0 0 6pt; orphans: 3; widows: 3; }}
+      /* Keep the indicative-range line with the disclaimer that follows it,
+         so the disclaimer never lands alone on a near-empty last page. */
+      #addrReportOut p:nth-last-child(2) {{ break-after: avoid; page-break-after: avoid; }}
+      #addrReportOut p:last-child {{ break-before: avoid; page-break-before: avoid; }}
+      #addrReportOut table {{ font-size: 9.5pt !important; break-inside: auto; }}
+      #addrReportOut thead {{ display: table-header-group; }}
+      #addrReportOut tr {{ break-inside: avoid; page-break-inside: avoid; }}
       .report-table-wrapper {{ overflow: visible !important; }}
-      @page {{ margin: 14mm; }}
     }}
   </style>
 </head>
@@ -1381,7 +1411,7 @@ def build():
       <a href="#auctionSection" class="nav-link" style="color:#38bdf8;">🔨 Đấu Giá (Dữ Liệu {auc_date_str})</a>
       <a href="#snapshotSection" class="nav-link" style="color:#f59e0b; font-weight:800;">📉 Số Liệu Mới Nhất (T11/2026)</a>
       <a href="#analyticsSection" class="nav-link">📊 12 Biểu Đồ</a>
-      <a href="javascript:void(0)" onclick="openMortgageModal('Mẫu Dự Toán Tài Chính', 1100000)" class="nav-link" style="color:#c084fc; font-weight:800; display:inline-flex; align-items:center; gap:4px;">🧮 Tính Vay Mua Nhà</a>
+      <button type="button" onclick="openMortgageModal('Mẫu Dự Toán Tài Chính', 1100000)" class="nav-link" style="color:#c084fc; font-weight:800; display:inline-flex; align-items:center; gap:4px; background:none; border:none; cursor:pointer; font:inherit;">🧮 Tính Vay Mua Nhà</button>
       <a href="#economicsSection" class="nav-link">🏛️ Kinh Tế Đô Thị</a>
       <a href="#fullReportSection" class="nav-link nav-link-highlight">📖 Toàn Văn Báo Cáo (10 Chương)</a>
     </div>
@@ -1410,9 +1440,9 @@ def build():
       <button type="button" onclick="handleDownloadRequest('modal')" class="hero-btn" style="background:#0284c7; color:white; border:none; cursor:pointer;">
         📥 Tải Báo Cáo PDF
       </button>
-      <a href="javascript:void(0)" onclick="openMortgageModal('Mẫu Dự Toán Tài Chính Toàn Vùng', 1100000)" class="hero-btn" style="background:#7c3aed; color:white;">
+      <button type="button" onclick="openMortgageModal('Mẫu Dự Toán Tài Chính Toàn Vùng', 1100000)" class="hero-btn" style="background:#7c3aed; color:white; border:none; cursor:pointer; font:inherit;">
         🧮 Bảng Tính Vay &amp; Chi Phí Mua Nhà
-      </a>
+      </button>
       <a href="#soldSection" class="hero-btn" style="background:#10b981; color:white;">
         🤝 Xem {sold_total_30d} Nhà Vừa Bán (30 ngày)
       </a>
@@ -1421,6 +1451,11 @@ def build():
       </a>
     </div>
   </header>
+
+  <!-- Data status: date / source / staleness, fed by sold-data metadata -->
+  <div id="dataStatusBar" role="status" style="max-width:1240px; margin:14px auto 0; padding:10px 16px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; font-size:12.5px; color:#1e3a5f;">
+    📅 <strong>Trạng thái dữ liệu:</strong> dữ liệu bán cập nhật {sold_updated_str} · ngày bán gần nhất {sold_ref_date} · nguồn: giao dịch tổng hợp từ các cổng công khai (Domain, realestate.com.au/Homely) và đấu giá Domain.{sold_stale_html}
+  </div>
 
   <!-- Stats -->
   <div class="stats-container">
@@ -1495,9 +1530,10 @@ def build():
       <select id="addrBeds" style="flex:1 1 130px; padding:12px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:14px;">
         <option value="">Mọi phòng ngủ</option><option value="1">1 Phòng ngủ</option><option value="2">2 Phòng ngủ</option><option value="3">3 Phòng ngủ</option><option value="4">4 Phòng ngủ</option><option value="5">5+ Phòng ngủ</option>
       </select>
-      <button type="button" id="addrBtn" onclick="generateAddressReport()" style="flex:1 1 160px; background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; border:none; padding:12px 18px; border-radius:10px; font-weight:800; font-size:14px; cursor:pointer;">Tạo Báo Cáo</button>
+      <button type="button" id="addrBtn" disabled aria-disabled="true" title="Đang chờ dữ liệu bán" onclick="generateAddressReport()" style="flex:1 1 160px; background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; border:none; padding:12px 18px; border-radius:10px; font-weight:800; font-size:14px; cursor:not-allowed; opacity:0.55;">Tạo Báo Cáo</button>
       <button type="button" onclick="window.print()" style="flex:0 1 140px; background:#0f172a; color:#fff; border:none; padding:12px 18px; border-radius:10px; font-weight:700; font-size:14px; cursor:pointer;">In Báo Cáo</button>
     </div>
+    <div id="addrDataStatus" class="no-print" role="status" aria-live="polite" style="font-size:12.5px; color:#475569; margin-bottom:8px;"></div>
     <div id="addrReportOut" tabindex="-1" aria-live="polite" style="font-size:13.5px; color:#334155; line-height:1.65;"></div>
   </section>
   <!-- address report JS injected from scripts/address_report.html -->
@@ -1621,7 +1657,7 @@ def build():
       <!-- Sold Filters & Search -->
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
         <div style="font-size:13.5px; font-weight:800; color:#0f172a;">
-          100 giao dịch gần nhất (mọi năm, xếp theo ngày bán) — khớp bộ lọc: <span id="soldMatchCount" style="color:#059669;">{len(sold_listings)}</span> căn:
+          100 giao dịch gần nhất (mọi năm, xếp theo ngày bán) — khớp bộ lọc: <span id="soldMatchCount" style="color:#059669;">—</span> căn:
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <input type="text" id="soldSearch" class="search-input" style="padding:6px 12px; font-size:12px; width:180px;" placeholder="Tìm suburb, đường..." oninput="filterSoldTable()">
@@ -1650,9 +1686,9 @@ def build():
             <option value="City of Unley & Prestige South">Unley &amp; Prestige South</option>
           </select>
           <select id="soldFilterTime" class="select-input" style="padding:6px 10px; font-size:12px;" onchange="filterSoldTable()">
-            <option value="30d">Trong 30 ngày qua ({sold_total_30d} căn)</option>
-            <option value="14d">Trong 14 ngày qua ({sold_total_14d} căn)</option>
-            <option value="7d">Trong 7 ngày qua ({sold_total_7d} căn)</option>
+            <option value="30d">30 ngày tới {sold_ref_date} ({sold_total_30d} căn)</option>
+            <option value="14d">14 ngày tới {sold_ref_date} ({sold_total_14d} căn)</option>
+            <option value="7d">7 ngày tới {sold_ref_date} ({sold_total_7d} căn)</option>
             <option value="all">Tất cả ({sold_total_all} căn)</option>
           </select>
           <select id="soldFilterType" class="select-input" style="padding:6px 10px; font-size:12px;" onchange="filterSoldTable()">
@@ -1674,6 +1710,7 @@ def build():
         </div>
       </div>
 
+      <div id="soldDataStatus" role="status" aria-live="polite" style="font-size:12.5px; color:#475569; margin-bottom:10px;"></div>
       <!-- Scrollable Sold Table -->
       <div class="auction-table-scroll" style="max-height: 560px;">
         <table class="auction-table">
@@ -2192,6 +2229,9 @@ def build():
         <button type="button" class="modal-close-btn" onclick="closeMortgageModal()" title="Đóng">&times;</button>
       </div>
 
+      <div id="calcPriceNotice" role="status" style="display:none; margin:0 24px; padding:10px 14px; background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; font-size:12.5px; color:#92400e; font-weight:600;">
+        ⚠️ Giá của căn này chưa công bố — bảng tính đang dùng giá mẫu A$1,000,000 chỉ để minh họa, không phải giá của căn nhà. Hãy nhập giá dự kiến của bạn ở mục 1.
+      </div>
       <div class="modal-body">
         <!-- LEFT COLUMN: INPUTS -->
         <div class="calc-panel">
@@ -2235,7 +2275,7 @@ def build():
             <div class="calc-quick-btns">
               <button type="button" class="calc-pill" onclick="setCashPercent(10)">10% Cọc</button>
               <button type="button" class="calc-pill" onclick="setCashPercent(15)">15% Cọc</button>
-              <button type="button" class="calc-pill active" onclick="setCashPercent(20)">20% Chuẩn (Miễn LMI)</button>
+              <button type="button" class="calc-pill active" onclick="setCashPercent(20)">20% Cọc</button>
               <button type="button" class="calc-pill" onclick="setCashPercent(25)">25% Cọc</button>
               <button type="button" class="calc-pill" onclick="setCashPercent(30)">30% Cọc</button>
             </div>
@@ -2287,11 +2327,11 @@ def build():
             </div>
             
             <div style="display:flex; justify-content:space-between; font-size:11.5px; color:#475569; padding:3px 0;">
-              <span>• Thuế trước bạ SA (RevenueSA, thang thuế kiểm tra 27/12/2026 — đối chiếu revenuesa.sa.gov.au trước khi quyết định):</span>
+              <span>• Thuế trước bạ SA (RevenueSA, thang thuế kiểm tra 27/12/2026 — đối chiếu <a href="https://www.revenuesa.sa.gov.au" target="_blank" rel="noopener noreferrer">revenuesa.sa.gov.au</a> trước khi quyết định):</span>
               <strong id="costStampDuty" style="color:#0f172a;">$48,830</strong>
             </div>
             <div style="display:flex; justify-content:space-between; font-size:11.5px; color:#475569; padding:3px 0;">
-              <span>• Phí chuyển nhượng Land Services SA (Real Property (Fees) Notice 2026, áp dụng từ 01/07/2026, kiểm tra 27/12/2026 — landservices.com.au):</span>
+              <span>• Phí chuyển nhượng Land Services SA (Real Property (Fees) Notice 2026, áp dụng từ 01/07/2026, kiểm tra 27/12/2026 — <a href="https://www.landservices.com.au" target="_blank" rel="noopener noreferrer">landservices.com.au</a>):</span>
               <strong id="costLTO" style="color:#0f172a;">$9,365</strong>
             </div>
             <div style="display:flex; justify-content:space-between; font-size:11.5px; color:#475569; padding:3px 0;">
@@ -2309,7 +2349,7 @@ def build():
 
             <label style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:#0369a1; font-weight:600; margin-top:8px; cursor:pointer;">
               <input type="checkbox" id="calcFirstHome" onchange="updateMortgageCalculation()">
-              <span>First Home Buyer mua NHÀ MỚI / off-the-plan / đất trống xây nhà (miễn thuế trước bạ, không trần giá — RevenueSA, kiểm tra 27/12/2026; nhà cũ vẫn đóng đủ; điều kiện: người mua lần đầu, ở làm nhà chính, hợp đồng từ 06/06/2024 — đối chiếu revenuesa.sa.gov.au)</span>
+              <span>First Home Buyer mua NHÀ MỚI / off-the-plan / đất trống xây nhà (miễn thuế trước bạ, không trần giá — RevenueSA, kiểm tra 27/12/2026; nhà cũ vẫn đóng đủ; điều kiện: người mua lần đầu, ở làm nhà chính, hợp đồng từ 06/06/2024 — đối chiếu <a href="https://www.revenuesa.sa.gov.au" target="_blank" rel="noopener noreferrer">revenuesa.sa.gov.au</a>)</span>
             </label>
             <p style="font-size:11px; color:#64748b; margin-top:8px;">Chi phí chưa gồm: điều chỉnh council/water/ESL, phí PEXA, bảo hiểm, lãi vay.</p>
           </div>
@@ -2395,7 +2435,7 @@ def build():
 
             <!-- LMI Warning / Safe Note -->
             <div id="resLMINote" style="margin-top:10px; font-size:11.5px; border-radius:6px; padding:8px 10px; background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0;">
-              ✅ <strong>Vốn an toàn:</strong> Tiền cọc tương đương &ge; 20% giá trị căn nhà, giúp anh được miễn hoàn toàn bảo hiểm vay thế chấp (LMI - tiết kiệm $15k - $25k).
+              ℹ️ <strong>LMI (ước tính):</strong> LVR &le; 80% thường không phải mua Lenders Mortgage Insurance (LMI), nhưng không phải mọi khoản vay LVR &le; 80% đều được miễn — ngân hàng vẫn có thể yêu cầu tùy loại vay, mục đích vay và định giá. Mọi con số LMI ở đây chỉ là ước tính minh họa.
             </div>
           </div>
 
@@ -2418,7 +2458,7 @@ def build():
 
       <div class="modal-footer" style="padding:14px 24px; background:#f1f5f9; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; border-bottom-left-radius:16px; border-bottom-right-radius:16px;">
         <span style="font-size:11.5px; color:#64748b;">
-          * Công cụ mô phỏng tham khảo cá nhân bởi Toan Nguyen In OZ. Không phải tư vấn tài chính. Áp dụng bảng biểu thuế RevenueSA 2024-2026.
+          * Công cụ mô phỏng tham khảo cá nhân bởi Toan Nguyen In OZ. Không phải tư vấn tài chính. Thuế/phí là ước tính theo <a href="https://www.revenuesa.sa.gov.au" target="_blank" rel="noopener noreferrer">RevenueSA</a> và <a href="https://www.landservices.com.au" target="_blank" rel="noopener noreferrer">Land Services SA</a> (kiểm tra 27/12/2026); LMI chỉ là ước tính minh họa, phí thực tế do ngân hàng quyết định.
         </span>
         <button type="button" onclick="closeMortgageModal()" style="background:#0f172a; color:white; border:none; padding:8px 18px; border-radius:8px; font-weight:700; font-size:12px; cursor:pointer;">
           Đóng Bảng Tính
@@ -2523,6 +2563,20 @@ def build():
     try {{ localStorage.removeItem('adelaide_users_db'); localStorage.removeItem('adelaide_user_session'); }} catch (e) {{}}
     let currentUser = {{ name: 'Khách' }};
     function escHtml(v) {{ return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c])); }}
+    // External URLs from scraped data: http/https only, else inert '#'.
+    function safeUrl(v) {{
+      if (!v) return '#';
+      try {{
+        const u = new URL(String(v), window.location.href);
+        return (u.protocol === 'http:' || u.protocol === 'https:') ? escHtml(u.href) : '#';
+      }} catch (e) {{ return '#'; }}
+    }}
+    document.addEventListener('click', function(e) {{
+      const btn = e.target.closest ? e.target.closest('.js-calc-btn') : null;
+      if (!btn) return;
+      const price = Number(btn.getAttribute('data-price'));
+      openMortgageModal(encodeURIComponent(btn.getAttribute('data-address') || ''), price > 0 ? price : 0, btn.getAttribute('data-undisclosed') === '1');
+    }});
     let soldShown = 100, propsShown = 48;
     function loadMoreSold() {{ soldShown += 100; filterSoldTable(); }}
     function loadMoreProps() {{ propsShown += 48; renderProperties(); }}
@@ -2626,7 +2680,7 @@ def build():
         else if (item.result_code === 'AUW') badgeClass = 'badge-auw';
 
         const priceStr = item.price ? ('$' + Number(item.price).toLocaleString('en-US')) : '<span style="color:#94a3b8; font-style:italic;">Không tiết lộ</span>';
-        const specStr = `${{item.property_type || 'House'}} • ${{item.bedrooms || '-'}}PN ${{item.bathrooms || '-'}}WC ${{item.carspaces || '-'}}Xe`;
+        const specStr = `${{escHtml(item.property_type || 'House')}} • ${{escHtml(item.bedrooms || '-')}}PN ${{escHtml(item.bathrooms || '-')}}WC ${{escHtml(item.carspaces || '-')}}Xe`;
 
         return `
           <tr>
@@ -2638,11 +2692,11 @@ def build():
             <td style="font-weight:800; color:#1e3a8a; font-size:13.5px;">${{priceStr}}</td>
             <td style="color:#64748b; font-size:12px;">${{escHtml(item.agency || 'N/A')}}</td>
             <td style="white-space:nowrap;">
-              <button type="button" onclick="openMortgageModal('${{encodeURIComponent(item.address)}}', ${{item.price || 950000}})" style="background:#7c3aed; color:white; border:none; padding:4px 8px; border-radius:4px; font-weight:700; font-size:11px; cursor:pointer; margin-right:4px;" title="Tính toán chi phí & dòng tiền vay mua">
+              <button type="button" class="js-calc-btn" data-address="${{escHtml(item.address)}}" data-price="${{Number(item.price) || 0}}" data-undisclosed="${{item.price ? '0' : '1'}}" style="background:#7c3aed; color:white; border:none; padding:4px 8px; border-radius:4px; font-weight:700; font-size:11px; cursor:pointer; margin-right:4px;" title="Tính toán chi phí & dòng tiền vay mua">
                 🧮 Vay
               </button>
               ${{item.domain_url ? `
-                <a href="${{item.domain_url}}" target="_blank" rel="noopener noreferrer" style="background:#f1f5f9; border:1px solid #cbd5e1; color:#0284c7; padding:4px 8px; border-radius:4px; font-weight:700; font-size:11px; white-space:nowrap; text-decoration:none;">
+                <a href="${{safeUrl(item.domain_url)}}" target="_blank" rel="noopener noreferrer" style="background:#f1f5f9; border:1px solid #cbd5e1; color:#0284c7; padding:4px 8px; border-radius:4px; font-weight:700; font-size:11px; white-space:nowrap; text-decoration:none;">
                   Domain &rarr;
                 </a>
               ` : '-'}}
@@ -2657,13 +2711,133 @@ def build():
 
     // Recently Sold Properties Data & Render
     const soldListings = []; window.soldListings = soldListings;
-    // Lazy-load the large sold dataset (keeps index.html small); tables and
-    // the address module refresh when it arrives.
-    fetch('data/recently_sold_properties.json').then(r => r.json()).then(d => {{
-      (d.listings || []).forEach(x => soldListings.push(x));
-      filterSoldTable();
-      document.dispatchEvent(new Event('soldDataReady'));
-    }}).catch(e => console.warn('Sold data load failed', e));
+    // Shared anchor for the 7/14/30-day windows (item 1): the latest
+    // sold_date in the dataset — the same anchor the build-time labels use.
+    // Recomputed from the loaded data; the build-time value is the fallback.
+    const SOLD_ANCHOR_BUILD = '{sold_ref_date}';
+    window.__soldAnchorDate = SOLD_ANCHOR_BUILD;
+    function soldAnchorDate() {{
+      let m = '';
+      for (const x of soldListings) if ((x.sold_date || '') > m) m = x.sold_date;
+      return m || SOLD_ANCHOR_BUILD;
+    }}
+    function soldWindowStart(days) {{
+      const anchor = soldAnchorDate();
+      const d = new Date(anchor + 'T00:00:00Z');
+      d.setUTCDate(d.getUTCDate() - (days - 1)); // inclusive window
+      return d.toISOString().split('T')[0];
+    }}
+    // Sold-data load state, readable by the address module:
+    //   window.__soldDataState: 'idle' | 'loading' | 'ready' | 'error'
+    //   window.loadSoldData(forceRetry) -> Promise (cached; safe to call often)
+    //   events on document: 'soldDataReady', 'soldDataError',
+    //                       'soldDataStateChange' (detail: {{state}})
+    window.__soldDataState = 'idle';
+    let soldLoadPromise = null;
+    function setSoldState(state) {{
+      window.__soldDataState = state;
+      document.dispatchEvent(new CustomEvent('soldDataStateChange', {{ detail: {{ state: state }} }}));
+      renderSoldDataStatus();
+    }}
+    function soldStatusHtml() {{
+      const st = window.__soldDataState;
+      if (st === 'ready') return '';
+      if (st === 'loading') return '<span>⏳ Đang tải dữ liệu nhà đã bán (khoảng 5,7 MB)… <span class="sold-load-pct"></span></span>'
+        + '<span style="display:block; height:6px; background:#e2e8f0; border-radius:3px; margin-top:6px; overflow:hidden;"><span class="sold-load-bar" style="display:block; height:100%; width:5%; background:#059669; transition:width .2s;"></span></span>';
+      if (st === 'error') return '<span style="color:#b91c1c; font-weight:700;">⚠️ Dữ liệu nhà đã bán hiện không tải được (Unavailable). Đây không phải kết quả 0 căn.</span> '
+        + '<button type="button" class="js-sold-retry" style="background:#b91c1c; color:#fff; border:none; padding:6px 14px; border-radius:6px; font-weight:800; cursor:pointer;">Thử lại (Retry)</button>';
+      return '<span>Dữ liệu nhà đã bán chưa được tải (tải khi bạn mở mục này để trang nhẹ hơn).</span> '
+        + '<button type="button" class="js-sold-retry" style="background:#059669; color:#fff; border:none; padding:6px 14px; border-radius:6px; font-weight:800; cursor:pointer;">Tải dữ liệu</button>';
+    }}
+    function renderSoldDataStatus() {{
+      const html = soldStatusHtml();
+      ['soldDataStatus', 'addrDataStatus'].forEach(function(id) {{
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      }});
+      const btn = document.getElementById('addrBtn');
+      if (btn) {{
+        const ready = window.__soldDataState === 'ready';
+        btn.disabled = !ready;
+        btn.setAttribute('aria-disabled', ready ? 'false' : 'true');
+        btn.style.opacity = ready ? '1' : '0.55';
+        btn.style.cursor = ready ? 'pointer' : 'not-allowed';
+        btn.title = ready ? '' : 'Đang chờ dữ liệu bán';
+      }}
+    }}
+    document.addEventListener('click', function(e) {{
+      if (e.target.closest && e.target.closest('.js-sold-retry')) loadSoldData(true);
+    }});
+    function loadSoldData(forceRetry) {{
+      if (window.__soldDataState === 'ready') return Promise.resolve(soldListings);
+      if (soldLoadPromise && !forceRetry) return soldLoadPromise;
+      setSoldState('loading');
+      soldLoadPromise = fetch('data/recently_sold_properties.json', {{ cache: 'default' }})
+        .then(function(r) {{
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const total = Number(r.headers.get('content-length')) || 0;
+          if (!r.body || !r.body.getReader) return r.json();
+          const reader = r.body.getReader();
+          const chunks = []; let received = 0;
+          function pump() {{
+            return reader.read().then(function(res) {{
+              if (res.done) {{
+                const blob = new Blob(chunks);
+                return blob.text().then(function(t) {{ return JSON.parse(t); }});
+              }}
+              chunks.push(res.value); received += res.value.length;
+              if (total > 0) {{
+                const pct = Math.min(100, Math.round(received / total * 100));
+                document.querySelectorAll('.sold-load-bar').forEach(function(b) {{ b.style.width = pct + '%'; }});
+                document.querySelectorAll('.sold-load-pct').forEach(function(b) {{ b.textContent = pct + '%'; }});
+              }}
+              return pump();
+            }});
+          }}
+          return pump();
+        }})
+        .then(function(d) {{
+          soldListings.length = 0;
+          (d.listings || []).forEach(function(x) {{ soldListings.push(x); }});
+          window.__soldAnchorDate = soldAnchorDate();
+          setSoldState('ready');
+          filterSoldTable();
+          document.dispatchEvent(new Event('soldDataReady'));
+          return soldListings;
+        }})
+        .catch(function(e) {{
+          console.warn('Sold data load failed', e);
+          soldLoadPromise = null; // allow Retry
+          setSoldState('error');
+          filterSoldTable();
+          document.dispatchEvent(new CustomEvent('soldDataError', {{ detail: {{ error: String(e && e.message || e) }} }}));
+          return soldListings;
+        }});
+      return soldLoadPromise;
+    }}
+    window.loadSoldData = loadSoldData;
+    // Lazy triggers (item 3): section approaching viewport, first
+    // interaction with sold/address controls, or a deep link to either.
+    (function initSoldLazyLoad() {{
+      renderSoldDataStatus();
+      const targets = ['soldSection', 'addressReportSection']
+        .map(function(id) {{ return document.getElementById(id); }}).filter(Boolean);
+      if ('IntersectionObserver' in window) {{
+        const io = new IntersectionObserver(function(entries) {{
+          if (entries.some(function(en) {{ return en.isIntersecting; }})) {{ io.disconnect(); loadSoldData(); }}
+        }}, {{ rootMargin: '400px 0px' }});
+        targets.forEach(function(t) {{ io.observe(t); }});
+      }}
+      targets.forEach(function(t) {{
+        ['focusin', 'pointerdown', 'input', 'change'].forEach(function(ev) {{
+          t.addEventListener(ev, function() {{ loadSoldData(); }}, {{ once: true }});
+        }});
+      }});
+      document.querySelectorAll('a[href="#soldSection"], a[href="#addressReportSection"]').forEach(function(a) {{
+        a.addEventListener('click', function() {{ loadSoldData(); }});
+      }});
+      if (location.hash === '#soldSection' || location.hash === '#addressReportSection') loadSoldData();
+    }})();
 
     function filterSoldTable() {{
       const q = (document.getElementById('soldSearch').value || '').toLowerCase().trim();
@@ -2677,16 +2851,34 @@ def build():
       const tbody = document.getElementById('soldTableBody');
       const countEl = document.getElementById('soldMatchCount');
 
-      const now = new Date();
-      const d7 = new Date(now.getTime() - 7 * 24 * 3600 * 1000).toISOString().split('T')[0];
-      const d14 = new Date(now.getTime() - 14 * 24 * 3600 * 1000).toISOString().split('T')[0];
-      const d30 = new Date(now.getTime() - 30 * 24 * 3600 * 1000).toISOString().split('T')[0];
+      // Before the dataset arrives, show the load state — never a fake
+      // zero / "not found" result (item 2).
+      if (window.__soldDataState !== 'ready') {{
+        if (countEl) countEl.innerText = '—';
+        const info0 = document.getElementById('soldShowing');
+        if (info0) info0.textContent = '';
+        const more0 = document.getElementById('soldLoadMore');
+        if (more0) more0.style.display = 'none';
+        const msg = window.__soldDataState === 'error'
+          ? '⚠️ Dữ liệu nhà đã bán hiện không tải được. Vui lòng bấm Thử lại (Retry) ở trên.'
+          : (window.__soldDataState === 'loading'
+            ? '⏳ Đang tải dữ liệu nhà đã bán…'
+            : 'Dữ liệu nhà đã bán chưa được tải. Cuộn tới mục này hoặc bấm Tải dữ liệu ở trên.');
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px; color:#64748b;">' + msg + '</td></tr>';
+        return;
+      }}
+      // Inclusive windows anchored to the latest sold_date (item 1), so
+      // 7/14/30-day counts match the build-time labels exactly.
+      const anchor = soldAnchorDate();
+      const d7 = soldWindowStart(7);
+      const d14 = soldWindowStart(14);
+      const d30 = soldWindowStart(30);
 
       let filtered = soldListings.filter(item => {{
         // Time filter
-        if (timeFilter === '7d' && item.sold_date < d7) return false;
-        if (timeFilter === '14d' && item.sold_date < d14) return false;
-        if (timeFilter === '30d' && item.sold_date < d30) return false;
+        if (timeFilter === '7d' && (item.sold_date < d7 || item.sold_date > anchor)) return false;
+        if (timeFilter === '14d' && (item.sold_date < d14 || item.sold_date > anchor)) return false;
+        if (timeFilter === '30d' && (item.sold_date < d30 || item.sold_date > anchor)) return false;
 
         // Sale method: only auction cross-references are verified;
         // legacy 'Private Treaty' labels are unverified -> Unknown.
@@ -2736,6 +2928,10 @@ def build():
       if (countEl) countEl.innerText = filtered.length;
 
       if (filtered.length === 0) {{
+        const infoE = document.getElementById('soldShowing');
+        if (infoE) infoE.textContent = 'Hiển thị 0 / 0';
+        const moreE = document.getElementById('soldLoadMore');
+        if (moreE) moreE.style.display = 'none';
         tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px; color:#64748b;">Không tìm thấy bất động sản vừa bán nào phù hợp với bộ lọc này.</td></tr>';
         return;
       }}
@@ -2761,13 +2957,13 @@ def build():
           ? `<strong style="color:#047857; font-size:13.5px;">$${{Number(item.price_val).toLocaleString('en-US')}} AUD</strong>`
           : `<span style="background:#f1f5f9; color:#64748b; font-size:11px; padding:3px 8px; border-radius:4px; font-weight:600;">Chờ công bố</span>`;
 
-        const specStr = `${{ptBadge}} ${{item.bedrooms || '-'}} PN • ${{item.bathrooms || '-'}} WC • ${{item.carspaces || '-'}} Xe ${{item.land_size ? '• ' + item.land_size : ''}}`;
+        const specStr = `${{ptBadge}} ${{escHtml(item.bedrooms || '-')}} PN • ${{escHtml(item.bathrooms || '-')}} WC • ${{escHtml(item.carspaces || '-')}} Xe ${{item.land_size ? '• ' + escHtml(item.land_size) : ''}}`;
 
         return `
           <tr>
             <td>
               <span style="display:inline-block; background:#e0f2fe; color:#0369a1; font-weight:700; font-size:11px; padding:2px 7px; border-radius:4px; margin-bottom:3px;">
-                📅 ${{item.sold_date_formatted || item.sold_date}}
+                📅 ${{escHtml(item.sold_date_formatted || item.sold_date)}}
               </span>
               <br>
               <strong style="color:#0f172a; font-size:13px;">${{escHtml(item.address)}}</strong>
@@ -2777,10 +2973,10 @@ def build():
             <td><span class="${{badgeClass}}">${{badgeText}}</span></td>
             <td>${{priceHtml}}</td>
             <td style="white-space:nowrap;">
-              <button type="button" onclick="openMortgageModal('${{encodeURIComponent(item.address)}}', ${{item.price_val || 1000000}})" style="background:#7c3aed; color:white; border:none; padding:4px 8px; border-radius:4px; font-weight:700; font-size:11px; cursor:pointer; margin-right:4px;" title="Tính toán chi phí & dòng tiền vay mua căn nhà này">
+              <button type="button" class="js-calc-btn" data-address="${{escHtml(item.address)}}" data-price="${{Number(item.price_val) || 0}}" data-undisclosed="${{item.price_val ? '0' : '1'}}" style="background:#7c3aed; color:white; border:none; padding:4px 8px; border-radius:4px; font-weight:700; font-size:11px; cursor:pointer; margin-right:4px;" title="Tính toán chi phí & dòng tiền vay mua căn nhà này">
                 🧮 Vay
               </button>
-              <a href="${{/^https?:\/\//.test(item.homely_url||'') ? escHtml(item.homely_url) : '#'}}" target="_blank" rel="noopener noreferrer" style="background:#f1f5f9; border:1px solid #cbd5e1; color:#0284c7; padding:4px 8px; border-radius:4px; font-weight:700; font-size:11px; white-space:nowrap; text-decoration:none;">
+              <a href="${{safeUrl(item.homely_url)}}" target="_blank" rel="noopener noreferrer" style="background:#f1f5f9; border:1px solid #cbd5e1; color:#0284c7; padding:4px 8px; border-radius:4px; font-weight:700; font-size:11px; white-space:nowrap; text-decoration:none;">
                 Hồ Sơ &rarr;
               </a>
             </td>
@@ -2852,10 +3048,10 @@ def build():
           <div class="card-body">
             <div class="card-price">${{escHtml(p.price_raw)}}${{(p.price_max && p.price_max > 1200000 && p.price_min && p.price_min <= 1200000) ? ' <span style="font-size:11px;color:#b45309;font-weight:700;">(giá rao cận dưới ≤ $1.2M, khoảng giá vượt $1.2M)</span>' : ''}}</div>
             <div class="card-features">
-              <span class="feat-item">🛏️ ${{p.bedrooms}} PN</span>
-              <span class="feat-item">🚿 ${{p.bathrooms}} WC</span>
-              <span class="feat-item">🚗 ${{p.car_spaces}} Xe</span>
-              <span class="feat-item">📐 ${{p.land_size}}</span>
+              <span class="feat-item">🛏️ ${{escHtml(p.bedrooms ?? '-')}} PN</span>
+              <span class="feat-item">🚿 ${{escHtml(p.bathrooms ?? '-')}} WC</span>
+              <span class="feat-item">🚗 ${{escHtml(p.car_spaces ?? '-')}} Xe</span>
+              <span class="feat-item">📐 ${{escHtml(p.land_size || '-')}}</span>
             </div>
             <div class="card-tags">
               <div class="tag-row">
@@ -2868,26 +3064,26 @@ def build():
               </div>
               <div class="tag-row">
                 <span class="tag-label">Năm xây dựng:</span>
-                <span style="color:var(--emerald); font-weight:700;">🔨 ${{p.year_built || 'Chưa rõ'}}</span>
+                <span style="color:var(--emerald); font-weight:700;">🔨 ${{escHtml(p.year_built || 'Chưa rõ')}}</span>
               </div>
               <div class="tag-row">
                 <span class="tag-label">Ngày lên web:</span>
-                <span style="color:#0284c7; font-weight:700;">📅 ${{p.listed_date || '14/09/2026'}}</span>
+                <span style="color:#0284c7; font-weight:700;">📅 ${{escHtml(p.listed_date || '14/09/2026')}}</span>
               </div>
             </div>
           </div>
           <div class="card-foot">
-            <span class="card-dist">📍 Cách trung tâm Adelaide: ${{p.distance_km_from_wilgena}} km</span>
+            <span class="card-dist">📍 Cách trung tâm Adelaide: ${{escHtml(p.distance_km_from_wilgena)}} km</span>
             <div class="btn-group-foot">
-              <button type="button" onclick="openMortgageModal('${{encodeURIComponent(p.address)}}', ${{p.price_min || 1000000}})" class="btn-calc" title="Tính toán chi phí &amp; số tiền trả mỗi tuần/năm cho căn nhà này">
+              <button type="button" class="btn-calc js-calc-btn" data-address="${{escHtml(p.address)}}" data-price="${{Number(p.price_min) || 0}}" data-undisclosed="${{p.price_min ? '0' : '1'}}" title="Tính toán chi phí &amp; số tiền trả mỗi tuần/năm cho căn nhà này">
                 🧮 Tính Vay
               </button>
               ${{p.homely_url ? `
-                <a href="${{/^https?:\/\//.test(p.homely_url||'') ? escHtml(p.homely_url) : '#'}}" target="_blank" rel="noopener noreferrer" class="btn-homely" title="Xem bài đăng gốc">
+                <a href="${{safeUrl(p.homely_url)}}" target="_blank" rel="noopener noreferrer" class="btn-homely" title="Xem bài đăng gốc">
                   Chi Tiết &rarr;
                 </a>
               ` : ''}}
-              <a href="${{p.google_domain_url || ('https://www.google.com/search?q=' + encodeURIComponent(p.address + ' domain.com.au'))}}" target="_blank" rel="noopener noreferrer" class="btn-domain" title="Tìm bài đăng căn nhà này trên sàn Domain.com.au qua Google">
+              <a href="${{safeUrl(p.google_domain_url || ('https://www.google.com/search?q=' + encodeURIComponent(p.address + ' domain.com.au')))}}" target="_blank" rel="noopener noreferrer" class="btn-domain" title="Tìm bài đăng căn nhà này trên sàn Domain.com.au qua Google">
                 Domain
               </a>
             </div>
@@ -2934,12 +3130,18 @@ def build():
       return 353 + Math.ceil((val - 50000) / 10000) * 105;
     }}
 
-    function openMortgageModal(addressEncoded, price) {{
-      const addr = decodeURIComponent(addressEncoded || 'Căn nhà mẫu');
-      const p = Number(price) > 0 ? Number(price) : 1100000;
+    function openMortgageModal(addressEncoded, price, priceUndisclosed) {{
+      let addr = 'Căn nhà mẫu';
+      try {{ addr = decodeURIComponent(addressEncoded || addr); }} catch (e) {{ addr = String(addressEncoded || addr); }}
+      const undisclosed = !!priceUndisclosed || !(Number(price) > 0);
+      const p = undisclosed ? 1000000 : Number(price);
 
       document.getElementById('modalPropAddress').innerText = addr;
-      document.getElementById('modalPropPrice').innerText = '$' + p.toLocaleString('en-US') + ' AUD';
+      document.getElementById('modalPropPrice').innerText = undisclosed
+        ? 'Chưa công bố (đang dùng giá mẫu A$1,000,000)'
+        : '$' + p.toLocaleString('en-US') + ' AUD';
+      const notice = document.getElementById('calcPriceNotice');
+      if (notice) notice.style.display = undisclosed ? 'block' : 'none';
       document.getElementById('calcPrice').value = p;
 
       // Default deposit: 20%
@@ -2973,7 +3175,10 @@ def build():
     }});
 
     function onPriceChange() {{
+      const notice = document.getElementById('calcPriceNotice');
+      if (notice) notice.style.display = 'none';
       const p = Math.max(10000, Number(document.getElementById('calcPrice').value) || 0);
+      document.getElementById('modalPropPrice').innerText = '$' + p.toLocaleString('en-US') + ' AUD';
       document.getElementById('calcCash').value = Math.round(p * 0.20);
       updateMortgageCalculation();
     }}
@@ -3048,7 +3253,7 @@ def build():
         lmiNote.style.background = '#ecfdf5';
         lmiNote.style.color = '#065f46';
         lmiNote.style.borderColor = '#a7f3d0';
-        lmiNote.innerHTML = '✅ <strong>Vốn an toàn (LVR &le; 80%):</strong> Được miễn phí bảo hiểm rủi ro thế chấp Lenders Mortgage Insurance (LMI), tiết kiệm từ $15,000 – $25,000 AUD.';
+        lmiNote.innerHTML = 'ℹ️ <strong>LMI (ước tính, LVR &le; 80%):</strong> Thường không phải mua Lenders Mortgage Insurance (LMI), nhưng không phải mọi khoản vay LVR &le; 80% đều được miễn — ngân hàng vẫn có thể yêu cầu tùy loại vay, mục đích vay và định giá. Hãy xác nhận với ngân hàng/broker.';
       }} else {{
         lvrBadge.style.background = '#fef3c7';
         lvrBadge.style.color = '#b45309';
@@ -3056,7 +3261,7 @@ def build():
         lmiNote.style.color = '#92400e';
         lmiNote.style.borderColor = '#fcd34d';
         const estLMI = Math.round(loanAmount * 0.02);
-        lmiNote.innerHTML = '⚠️ <strong>Lưu ý LVR > 80%:</strong> Khoản vay vượt 80% giá trị định giá. Ngân hàng sẽ yêu cầu mua bảo hiểm thế chấp LMI (ước tính ~$' + estLMI.toLocaleString('en-US') + ' AUD) hoặc cần người thân bảo lãnh (Guarantor).';
+        lmiNote.innerHTML = '⚠️ <strong>LMI ước tính (LVR &gt; 80%):</strong> Ngân hàng thường yêu cầu Lenders Mortgage Insurance (LMI) hoặc người bảo lãnh (Guarantor). Con số ~$' + estLMI.toLocaleString('en-US') + ' AUD ở đây chỉ là ước tính minh họa (~2% khoản vay); phí LMI thực tế do ngân hàng/đơn vị bảo hiểm quyết định và có thể khác nhiều.';
       }}
 
       // 3. Repayment calculations

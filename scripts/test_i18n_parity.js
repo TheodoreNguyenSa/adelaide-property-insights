@@ -23,6 +23,15 @@ const samples = [
   '🏡 Tìm Nhà (377)',
   '14 ngày: 82 căn • 30 ngày: 247 căn',
   'Chiếm 0.2% tổng bản ghi mọi năm',
+  // Round-3: anchored time-filter labels (anchor = latest sold_date)
+  '30 ngày tới 2026-12-25 (247 căn)',
+  '14 ngày tới 2026-12-25 (82 căn)',
+  '7 ngày tới 2026-12-25 (23 căn)',
+  // Round-3: data-status bar + stale warning
+  'dữ liệu bán cập nhật 2026-12-27 · ngày bán gần nhất 2026-12-25 · nguồn: giao dịch tổng hợp từ các cổng công khai (Domain, realestate.com.au/Homely) và đấu giá Domain.',
+  '⚠️ Dữ liệu bán đã cũ 9 ngày so với ngày dựng trang — cửa sổ 7/14/30 ngày tính lùi từ 2026-12-25, không phải từ hôm nay.',
+  // Round-3: dynamic LMI estimate note
+  'Ngân hàng thường yêu cầu Lenders Mortgage Insurance (LMI) hoặc người bảo lãnh (Guarantor). Con số ~$18,750 AUD ở đây chỉ là ước tính minh họa (~2% khoản vay); phí LMI thực tế do ngân hàng/đơn vị bảo hiểm quyết định và có thể khác nhiều.',
 ];
 let fail = 0;
 for (const vi of samples) {
@@ -35,5 +44,20 @@ for (const vi of samples) {
   if (/\$\d{2,}/.test(en.replace(/\$[\d,]+/g, ''))) { /* noop */ }
   if (en.includes('377.2M') || en.includes('$196.2M')) { console.log('  CAPTURE-GROUP BUG'); fail++; }
 }
+// Round-3 structural checks: nav label must be exact-match EN (phrase
+// fallback previously produced "Report Theo Địa Chỉ"), and language
+// switches must dispatch 'langchange' for the address-report module.
+const structural = [
+  ['"🏠 Báo Cáo Theo Địa Chỉ":"🏠 Address Report"', 'nav Address Report exact EN entry'],
+  ["new CustomEvent('langchange',{detail:{lang:lang}})", 'langchange event dispatch'],
+  ['window.__currentLang = lang', '__currentLang global'],
+  ['"20% Cọc":"20% Deposit"', '20% deposit pill (no LMI-exempt claim)'],
+];
+for (const [needle, label] of structural) {
+  const ok = src.includes(needle);
+  console.log((ok ? 'OK  ' : 'FAIL') + ' structural: ' + label);
+  if (!ok) fail++;
+}
+if (src.includes('20% Chuẩn (Miễn LMI)')) { console.log('FAIL structural: stale LMI-exempt pill text remains'); fail++; }
 console.log(fail ? fail + ' FAILURES' : 'All parity checks passed');
 process.exit(fail ? 1 : 0);

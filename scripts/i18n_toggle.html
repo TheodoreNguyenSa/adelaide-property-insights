@@ -386,6 +386,7 @@ var DICT = {
 "Xem ảnh & chi tiết bài đăng gốc 100% chính xác":"View photos & details of the original listing",
 "Tìm bài đăng căn nhà này trên sàn Domain.com.au qua Google":"Find this home's listing on Domain.com.au via Google",
 "Báo Cáo Theo Địa Chỉ":"Address Report",
+"🏠 Báo Cáo Theo Địa Chỉ":"🏠 Address Report",
 "Chưa xác minh phương thức bán":"Sale method not verified",
 "❓ Chưa Xác Minh":"❓ Not Verified",
 "100 giao dịch gần nhất (mọi năm, xếp theo ngày bán)":"Latest 100 sales (all years, by sold date)",
@@ -396,6 +397,23 @@ var DICT = {
 "Phí chuyển nhượng Land Services SA (Real Property (Fees) Notice 2026, áp dụng từ 01/07/2026, kiểm tra 27/12/2026 — landservices.com.au):":"Land Services SA transfer registration fee (Real Property (Fees) Notice 2026, from 1 Jul 2026, checked 27 Dec 2026 — landservices.com.au):",
 "Chương dài viết theo dữ liệu khảo sát gốc; số liệu mới nhất ở Market Snapshot và khối đầu báo cáo.":"Long-form chapters use the original survey data; latest figures are in the Market Snapshot and the report header block.",
 "mọi năm":"all years","gần nhất":"latest",
+"Trạng thái dữ liệu:":"Data status:",
+"Dữ liệu nhà đã bán chưa được tải (tải khi bạn mở mục này để trang nhẹ hơn).":"Recently-sold data has not been loaded yet (it loads when you open this section, to keep the page light).",
+"Dữ liệu nhà đã bán chưa được tải. Cuộn tới mục này hoặc bấm Tải dữ liệu ở trên.":"Recently-sold data has not been loaded yet. Scroll to this section or press Load data above.",
+"Tải dữ liệu":"Load data",
+"⏳ Đang tải dữ liệu nhà đã bán (khoảng 5,7 MB)…":"⏳ Loading recently-sold data (about 5.7 MB)…",
+"⏳ Đang tải dữ liệu nhà đã bán…":"⏳ Loading recently-sold data…",
+"⚠️ Dữ liệu nhà đã bán hiện không tải được (Unavailable). Đây không phải kết quả 0 căn.":"⚠️ Recently-sold data is currently unavailable. This is not a zero-result.",
+"⚠️ Dữ liệu nhà đã bán hiện không tải được. Vui lòng bấm Thử lại (Retry) ở trên.":"⚠️ Recently-sold data is currently unavailable. Please press Retry above.",
+"Thử lại (Retry)":"Retry",
+"Đang chờ dữ liệu bán":"Waiting for sold data",
+"⚠️ Giá của căn này chưa công bố — bảng tính đang dùng giá mẫu A$1,000,000 chỉ để minh họa, không phải giá của căn nhà. Hãy nhập giá dự kiến của bạn ở mục 1.":"⚠️ This home's price is undisclosed — the calculator is using a sample price of A$1,000,000 for illustration only; it is not this home's price. Enter your expected price in step 1.",
+"Chưa công bố (đang dùng giá mẫu A$1,000,000)":"Undisclosed (using sample price A$1,000,000)",
+"20% Cọc":"20% Deposit",
+"LMI (ước tính):":"LMI (estimate):",
+"LVR ≤ 80% thường không phải mua Lenders Mortgage Insurance (LMI), nhưng không phải mọi khoản vay LVR ≤ 80% đều được miễn — ngân hàng vẫn có thể yêu cầu tùy loại vay, mục đích vay và định giá. Mọi con số LMI ở đây chỉ là ước tính minh họa.":"At LVR ≤ 80% Lenders Mortgage Insurance (LMI) is usually not required, but not every loan at LVR ≤ 80% is exempt — the lender may still require it depending on loan type, purpose and valuation. Every LMI figure here is an illustrative estimate only.",
+"ℹ️":"ℹ️",
+"Thường không phải mua Lenders Mortgage Insurance (LMI), nhưng không phải mọi khoản vay LVR ≤ 80% đều được miễn — ngân hàng vẫn có thể yêu cầu tùy loại vay, mục đích vay và định giá. Hãy xác nhận với ngân hàng/broker.":"Lenders Mortgage Insurance (LMI) is usually not required, but not every loan at LVR ≤ 80% is exempt — the lender may still require it depending on loan type, purpose and valuation. Confirm with your lender/broker.",
 };
 /* Pattern rules for strings containing live numbers/dates */
 var PATTERNS = [
@@ -460,7 +478,7 @@ var PATTERNS = [
  [/^(\d+) năm \(Chuẩn\)$/,"$1 years (standard)"],
  [/^(\d+)% Cọc$/,"$1% Deposit"],
  [/^(\d+)% vốn$/,"$1% equity"],
- [/^20% Chuẩn \(Miễn LMI\)$/,"20% standard (no LMI)"],
+ [/^20% Cọc$/,"20% Deposit"],
  [/^([\d.]+)% \(Ưu đãi Big 4\)$/,"$1% (Big 4 special)"],
  [/^([\d.]+)% \(Thị trường\)$/,"$1% (market)"],
  [/^([\d.]+)% \(Cố định\)$/,"$1% (fixed)"],
@@ -500,7 +518,14 @@ var PATTERNS = [
 [/^Tin Rao Đang Chào Bán \((\d+) giá rao cận dưới ≤ \$1\.2M, (\d+) khoảng giá vượt · (\d+) chưa công bố giá\)$/,"Current Listings ($1 asking-price lower bound ≤ $$1.2M, $2 ranges exceed · $3 price undisclosed)"],
 [/^Giá Rao Trung Vị \(chỉ (\d+) căn giá rao cận dưới ≤ \$1\.2M\)$/,"Median Asking Price (only $1 asking-price lower bound ≤ $$1.2M)"],
 [/^Hiển thị (\d+) \/ ([\d,]+)$/,"Showing $1 / $2"],
-[/^Năm hiện tại: (\d+) · Lịch sử: (\d+) · Chiếm ([\d.]+)% tổng bản ghi mọi năm$/,"Current year: $1 · Historical: $2 · $3% of all-years records"]
+[/^Năm hiện tại: (\d+) · Lịch sử: (\d+) · Chiếm ([\d.]+)% tổng bản ghi mọi năm$/,"Current year: $1 · Historical: $2 · $3% of all-years records"],
+[/^(\d+) ngày tới ([\d-]+) \((\d+) căn\)$/,"$1 days to $2 ($3 homes)"],
+[/^dữ liệu bán cập nhật ([\d-]+) · ngày bán gần nhất ([\d-]+) · nguồn: giao dịch tổng hợp từ các cổng công khai \(Domain, realestate\.com\.au\/Homely\) và đấu giá Domain\.$/,"sold data updated $1 · latest sold date $2 · source: transactions compiled from public portals (Domain, realestate.com.au/Homely) and Domain auctions."],
+[/^⚠️ Dữ liệu bán đã cũ (\d+) ngày so với ngày dựng trang — cửa sổ 7\/14\/30 ngày tính lùi từ ([\d-]+), không phải từ hôm nay\.$/,"⚠️ Sold data is $1 days old at build time — 7/14/30-day windows count back from $2, not from today."],
+[/^Cửa sổ 7\/14\/30 ngày tính lùi từ ngày bán gần nhất trong dữ liệu\.$/,"7/14/30-day windows count back from the latest sold date in the data."],
+[/^Ngân hàng thường yêu cầu Lenders Mortgage Insurance \(LMI\) hoặc người bảo lãnh \(Guarantor\)\. Con số ~\$([\d,]+) AUD ở đây chỉ là ước tính minh họa \(~2% khoản vay\); phí LMI thực tế do ngân hàng\/đơn vị bảo hiểm quyết định và có thể khác nhiều\.$/,"The lender usually requires Lenders Mortgage Insurance (LMI) or a guarantor. The ~$$$1 AUD figure here is an illustrative estimate only (~2% of the loan); the actual LMI premium is set by the lender/insurer and can differ substantially."],
+[/^LMI ước tính \(LVR > 80%\):$/,"Estimated LMI (LVR > 80%):"],
+[/^LMI \(ước tính, LVR ≤ 80%\):$/,"LMI (estimate, LVR ≤ 80%):"]
 ];
 /* Phrase fallbacks inside longer prose (longest first at runtime) */
 var PHRASES = [
@@ -581,6 +606,8 @@ if(nav&&nav.parentNode){ nav.parentNode.insertBefore(notice,nav.nextSibling); }
 document.querySelectorAll('#langToggle button').forEach(function(b){ b.classList.toggle('active',b.dataset.lang===lang); });
   applyTo(document.body,lang);
   if(document.title) document.title = lang==='en' ? translateText("Toan Nguyen In OZ | Cổng Thông Tin Bất Động Sản Greater Adelaide") : "Toan Nguyen In OZ | Cổng Thông Tin Bất Động Sản Greater Adelaide";
+  window.__currentLang = lang;
+  document.dispatchEvent(new CustomEvent('langchange',{detail:{lang:lang}}));
 }
 var slot=document.getElementById('langToggleSlot');
 if(slot){ slot.appendChild(document.getElementById('langToggle')); }

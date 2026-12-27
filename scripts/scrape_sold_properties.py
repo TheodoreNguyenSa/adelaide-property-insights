@@ -188,13 +188,13 @@ def normalize_address(addr):
 def classify_property_type(addr, land_str, beds):
     addr_l = (addr or '').lower()
     land_l = (land_str or '').lower()
-    b = beds or 3
+    b = beds  # may be None: never invent a bedroom count
     if re.search(r'\b(apt|apartment)\b', addr_l) or re.search(r'^\d{3,}/', addr_l):
         return 'Apartment'
     if re.search(r'\b(townhouse|th)\b', addr_l):
         return 'Townhouse'
     if re.search(r'\b(unit|villa|flat)\b', addr_l):
-        if b >= 3 and ('m2' in land_l or 'm²' in land_l):
+        if b is not None and b >= 3 and ('m2' in land_l or 'm²' in land_l):
             return 'Townhouse'
         return 'Unit'
     m_slash = re.search(r'^(\d+)[a-z]?/(\d+)', addr_l)
@@ -202,14 +202,14 @@ def classify_property_type(addr, land_str, beds):
         unit_num = int(m_slash.group(1))
         if unit_num >= 100:
             return 'Apartment'
-        if b <= 2:
+        if b is not None and b <= 2:
             return 'Unit'
         elif b == 3:
             return 'Townhouse'
         else:
             return 'House'
     m_letter = re.search(r'^\d+[a-f]\b', addr_l)
-    if m_letter and b <= 3:
+    if m_letter and b is not None and b <= 3:
         if 'm²' in land_l or 'm2' in land_l:
             m_a = re.search(r'(\d+)', land_l.replace(',', ''))
             if m_a and int(m_a.group(1)) < 300:
@@ -218,29 +218,62 @@ def classify_property_type(addr, land_str, beds):
         m_a = re.search(r'(\d+)', land_l.replace(',', ''))
         if m_a:
             area = int(m_a.group(1))
-            if area < 180 and b <= 2:
+            if area < 180 and b is not None and b <= 2:
                 return 'Unit'
-            elif area < 320 and b <= 3:
+            elif area < 320 and b is not None and b <= 3:
                 return 'Townhouse'
             else:
                 return 'House'
     if b == 1:
         return 'Unit'
+    if b is None:
+        return 'Unknown'  # insufficient evidence; do not invent a type
     return 'House'
 
+# Domain result codes that mean the property actually sold in connection
+# with the auction. Passed-in (AUPI), withdrawn (AUWD) etc. are NOT sales.
+VERIFIED_AUCTION_CODES = {'AUSD', 'AUSP', 'AUSA'}
+# Sold date must be plausibly the same event as the auction date
+# (sold-prior can precede it; settlement/reporting can lag it).
+AUCTION_DATE_WINDOW_DAYS = 45
+
 def load_known_auctions():
-    known_auctions = set()
+    """Return {normalised full address: auction_date} for VERIFIED auction
+    sales only. An address match without a usable auction date, or with a
+    non-sold result code, is unverified and must stay method Unknown."""
+    known_auctions = {}
     if AUCTION_JSON.exists():
         try:
             with open(AUCTION_JSON, 'r', encoding='utf-8') as f:
                 d = json.load(f)
+                file_date = str(d.get('auction_date') or '')[:10]
                 for l in d.get('listings', []):
+                    if str(l.get('result_code') or '').upper() not in VERIFIED_AUCTION_CODES:
+                        continue
+                    raw_date = str(l.get('auction_date') or l.get('sold_date') or file_date)[:10]
+                    try:
+                        auction_date = date.fromisoformat(raw_date)
+                    except ValueError:
+                        continue  # no date -> unverified, never label Auction
                     clean = normalize_address(l.get('address', ''))
                     if clean:
-                        known_auctions.add(clean)
+                        known_auctions[clean] = auction_date
         except Exception as e:
             print(f"Warning reading auction json: {e}")
     return known_auctions
+
+def is_verified_auction(addr_clean, sold_date_str, known_auctions):
+    """Exact full-address match (street + suburb + postcode as normalised)
+    AND sold_date within the auction window. Substring / first-3-words
+    matches are not verification."""
+    auction_date = known_auctions.get(addr_clean)
+    if auction_date is None:
+        return False
+    try:
+        sold = date.fromisoformat(str(sold_date_str)[:10])
+    except ValueError:
+        return False
+    return abs((sold - auction_date).days) <= AUCTION_DATE_WINDOW_DAYS
 
 def scrape_suburb_sold(slug, region_name):
     listings = []
@@ -330,7 +363,7 @@ def scrape_suburb_sold(slug, region_name):
                 if len(spec_candidates) >= 3: cars = spec_candidates[2]
                 
                 dist = get_distance(suburb_raw.lower())
-                ptype = classify_property_type(full_addr, land or '', beds or 3)
+                ptype = classify_property_type(full_addr, land or '', beds)
                 
                 listings.append({
                     'id': href.split('/')[-1],
@@ -343,10 +376,10 @@ def scrape_suburb_sold(slug, region_name):
                     'price_val': price_val,
                     'price_str': price_str,
                     'price_status': price_status,
-                    'sale_type': 'Private Treaty',  # Will cross-reference with auctions
-                    'bedrooms': beds or 3,
-                    'bathrooms': baths or 1,
-                    'carspaces': cars or 1,
+                    'sale_type': 'Unknown (Chưa xác minh phương thức bán)',  # upgraded only on verified auction match
+                    'bedrooms': beds,  # None = Unknown, never default 3
+                    'bathrooms': baths,  # None = Unknown, never default 1
+                    'carspaces': cars,  # None = Unknown, never default 1
                     'land_size': land or 'N/A',
                     'distance_km_from_wilgena': dist,
                     'homely_url': f'https://www.homely.com.au{href}'
@@ -384,14 +417,9 @@ def main():
                     continue
                 seen_addresses.add(addr_clean)
                 
-                # Cross-reference with known auctions
-                is_auction = False
-                for a_addr in known_auctions:
-                    if a_addr in addr_clean or addr_clean in a_addr or (a_addr.split()[:3] == addr_clean.split()[:3] and len(a_addr.split()) >= 3):
-                        is_auction = True
-                        break
-                        
-                if is_auction:
+                # Cross-reference: verified auction only (exact address
+                # + sold result code + auction date near sold_date).
+                if is_verified_auction(addr_clean, item.get('sold_date'), known_auctions):
                     item['sale_type'] = 'Auction (Đấu giá)'
                 else:
                     item['sale_type'] = 'Unknown (Chưa xác minh phương thức bán)'

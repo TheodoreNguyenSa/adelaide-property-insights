@@ -305,8 +305,8 @@ def parse_listing(url, region_hint):
 
         h3s = [h.get_text(strip=True) for h in soup.find_all('h3')]
         beds = None
-        baths = 1
-        cars = 1
+        baths = None  # Unknown until scraped; never default 1
+        cars = None  # Unknown until scraped; never default 1
         for h in h3s:
             m = re.search(r'(\d+)\s*Bed.*?(\d+)\s*Bath.*?(\d+)\s*Car', h, re.I)
             if m:

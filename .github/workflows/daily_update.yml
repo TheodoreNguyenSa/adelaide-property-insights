@@ -42,25 +42,51 @@ jobs:
           else
             echo "run=false" >> "$GITHUB_OUTPUT"; echo "Wrong-season DST slot - remaining steps skipped"
           fi
-      - name: Idempotency guard (skip if today's data already committed)
+      # Checkout BEFORE the idempotency guard: the guard reads a marker
+      # file committed in the repo, so it needs the working tree. For
+      # scheduled runs check out the current tip of main, not the SHA
+      # captured when the cron fired -- a duplicate/late-queued run must
+      # see the marker committed by the run that beat it.
+      - name: Checkout repository
+        if: steps.dstguard.outputs.run == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'main' || github.sha }}
+          fetch-depth: 0
+
+      # Idempotency: one scheduled update per Adelaide calendar day.
+      # Marker = data/.last_daily_run, written with the Adelaide run date
+      # and committed with the data (see commit step). Comparing Adelaide
+      # dates (not UTC commit dates) matters: 06:00 Adelaide is the
+      # previous UTC day, so a UTC-date check both misses duplicates and
+      # can skip a legitimate run.
+      # Cases:
+      #  * Duplicate run same Adelaide day: marker == today -> skip all.
+      #  * Late-queued run still same Adelaide day, first run committed:
+      #    fresh-main checkout sees marker -> skip.
+      #  * Late-queued run crossing Adelaide midnight: marker is
+      #    yesterday, today is a new Adelaide day -> runs (it IS that
+      #    day's update); the next cron that day then skips.
+      #  * Manual/push runs: never skipped, and do not write the marker,
+      #    so they cannot suppress the scheduled update.
+      #  * Marker absent (first run with this guard): run; the commit
+      #    step creates it. The marker is committed even when data is
+      #    unchanged, so a no-change day is still recorded.
+      - name: Idempotency guard (skip if today's Adelaide update already committed)
         id: idem
-        if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true' && github.event_name == 'schedule'
+        if: steps.dstguard.outputs.run == 'true'
         run: |
-          git fetch --depth 1 origin main 2>/dev/null || true
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "already=false" >> "$GITHUB_OUTPUT"; echo "Non-scheduled run - idempotency guard not applied"; exit 0
+          fi
           TODAY=$(TZ=Australia/Adelaide date +%F)
-          LAST=$(git log -1 --format=%cs origin/main 2>/dev/null || echo none)
-          MSG=$(git log -1 --format=%s origin/main 2>/dev/null || echo none)
-          echo "Today $TODAY last commit $LAST $MSG"
-          if [ "$LAST" = "$TODAY" ] && echo "$MSG" | grep -q 'daily market update'; then
+          MARKER=$(cat data/.last_daily_run 2>/dev/null | tr -d '[:space:]' || true)
+          echo "Adelaide today: $TODAY marker: ${MARKER:-<none>}"
+          if [ "$MARKER" = "$TODAY" ]; then
             echo "already=true" >> "$GITHUB_OUTPUT"; echo "Today's update already committed - skipping duplicate"
           else
             echo "already=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Checkout repository
-        if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Set up Python
         if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
@@ -91,59 +117,14 @@ jobs:
         run: |
           python scripts/scrape_sold_properties.py
 
-      - name: Guard Against Empty Sold Data
-        if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
-        run: |
-          python - <<'PYEOF'
-          import json, subprocess, sys
-          try:
-              with open('data/recently_sold_properties.json', encoding='utf-8') as f:
-                  listings = json.load(f).get('listings', [])
-          except Exception as e:
-              listings = []
-              print(f'::warning::Could not read sold data ({e})')
-          if not listings:
-              print('::warning::Sold scraper returned 0 listings; restoring previous data so charts keep yesterday\'s figures.')
-              subprocess.run(['git', 'checkout', '--',
-                              'data/recently_sold_properties.json',
-                              'data/recently_sold_properties.csv'], check=False)
-          else:
-              print(f'Sold listings OK: {len(listings)}')
-          PYEOF
-
+      # Serious data problems FAIL this step: charts/email/commit/deploy
+      # never run and the last good snapshot stays published. There is
+      # deliberately no "restore yesterday's data and carry on" step --
+      # that masked scraper outages and would stamp today's marker on
+      # stale data. See scripts/validate_data.py for thresholds.
       - name: Data quality guards (schema, anomalies, staleness)
         if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
-        run: |
-          python - <<'PYEOF'
-          import json, datetime, collections
-          def load(p):
-              try: return json.load(open(p, encoding='utf-8'))
-              except Exception as e: print(f'::warning::Cannot read {p}: {e}'); return None
-          sold = load('data/recently_sold_properties.json') or {}
-          rows = sold.get('listings', [])
-          assert rows, 'sold listings empty after guard'
-          for k in ('address','suburb','sold_date','sale_type'):
-              missing = sum(1 for x in rows if not x.get(k))
-              if missing: print(f'::warning::sold schema: {missing} rows missing {k}')
-          prices = [x['price_val'] for x in rows if x.get('price_val')]
-          weird = [p for p in prices if p < 50000 or p > 20000000]
-          if weird: print(f'::warning::price anomalies: {len(weird)} outside 50k-20m')
-          ref = max((x.get('sold_date','') for x in rows), default='')
-          age = (datetime.date.today() - datetime.date.fromisoformat(ref)).days if ref else 999
-          if age > 14: print(f'::warning::sold data stale: latest {ref} ({age} days)')
-          subs = collections.Counter(x.get('suburb') for x in rows)
-          print(f'sold OK: {len(rows)} rows, {len(subs)} suburbs, latest {ref}')
-          for name in ('expanded_safe_listings_under_1.2m','active_listings_under_1.2m'):
-              d = load(f'data/{name}.json')
-              n = len(d) if isinstance(d, list) else 0
-              if n == 0: print(f'::warning::{name} empty - dashboard will show updating state')
-              else: print(f'{name} OK: {n}')
-          auc = load('data/domain_weekly_auction_results.json') or {}
-          adate = str(auc.get('auction_date',''))[:10]
-          if adate:
-              aage = (datetime.date.today() - datetime.date.fromisoformat(adate)).days
-              if aage > 21: print(f'::warning::auction data stale/historical: {adate} ({aage} days) - labelled historical on site, not hidden')
-          PYEOF
+        run: python scripts/validate_data.py
 
       - name: Generate Analytical Charts
         if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
@@ -189,11 +170,18 @@ jobs:
         run: |
           git config --local user.name "Toan Nguyen IT OZ (Bot)"
           git config --local user.email "toannguyenitoz@gmail.com"
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            TZ=Australia/Adelaide date +%F > data/.last_daily_run
+          fi
           git add data/ reports/ index.html
           if git diff --staged --quiet; then
             echo "No data changes to commit."
           else
-            git commit -m "chore(auto): daily market update $(date -u +'%Y-%m-%d %H:%M UTC') [skip ci]"
+            git commit -m "chore(auto): daily market update $(TZ=Australia/Adelaide date +'%Y-%m-%d') Adelaide [skip ci]"
+            # main may have moved while scraping; rebase onto it rather
+            # than failing the push (marker conflicts resolve to ours:
+            # this run is the one that just produced the data).
+            git pull --rebase -X ours origin main || git rebase --abort
             git push
           fi
 
