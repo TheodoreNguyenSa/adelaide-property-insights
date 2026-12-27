@@ -76,8 +76,29 @@ def build():
     properties.sort(key=lambda x: (x.get('distance_km_from_wilgena', 99), x.get('price_min') or 9999999))
 
     total_listings = len(properties)
-    prices = [p['price_min'] for p in properties if p.get('price_min')]
-    median_price = int(sorted(prices)[len(prices)//2]) if prices else 890000
+    verified = [p for p in properties if p.get('price_min') and p['price_min'] <= 1200000]
+    unknown_price = [p for p in properties if not p.get('price_min')]
+    over_price = [p for p in properties if p.get('price_min') and p['price_min'] > 1200000]
+    prices = sorted(p['price_min'] for p in verified)
+    median_price = prices[len(prices)//2] if prices else None
+    median_price_str = f"${median_price/1000:,.0f}k AUD" if median_price else "Đang cập nhật"
+    # Latest external market reports (checked manually, dated)
+    ext_reports = []
+    ext_checked = ""
+    ext_note_vi = ""
+    try:
+        _ext = json.load(open(BASE_DIR / 'scripts/latest_external_reports.json', encoding='utf-8'))
+        ext_reports = _ext.get('reports', [])
+        ext_checked = _ext.get('checked', '')
+        ext_note_vi = _ext.get('note_vi', '')
+    except Exception:
+        pass
+    ext_rows_html = "".join(
+        f'<tr><td><strong>{r["publisher"]}</strong><br>{r["name"]}</td>'
+        f'<td>{r["period"]}<br><span style="color:#64748b;">Công bố: {r["published"]}</span></td>'
+        f'<td>{r["figures_vi"]}</td>'
+        f'<td><a href="{r["url"]}" target="_blank" rel="noopener noreferrer">Nguồn</a></td></tr>'
+        for r in ext_reports)
 
     now_str = datetime.datetime.now().strftime("%d/%m/%Y %H:%M")
 
@@ -117,14 +138,31 @@ def build():
 
     sold_summary = sold_data.get('summary', {})
     sold_listings = sold_data.get('listings', [])
-    sold_total_30d = sold_summary.get('total_sold_last_30_days', 257)
-    sold_total_7d = sold_summary.get('total_sold_last_7_days', 32)
-    sold_total_14d = sold_summary.get('total_sold_last_14_days', 103)
-    sold_median = sold_summary.get('median_sold_price', 1150000)
-    sold_pt_count = sold_summary.get('private_treaty_count', 2237)
-    sold_auc_count = sold_summary.get('auction_count', 10)
-    sold_disclosed_count = sold_summary.get('disclosed_price_count', 1234)
-    sold_total_all = sold_summary.get('total_sold_all_2026', len(sold_listings))
+    # Recompute from listings: per-year, inclusive windows anchored to latest sold_date.
+    import collections as _col, statistics as _stats
+    sold_ref_date = max((x.get('sold_date','') for x in sold_listings), default='')
+    _ref = datetime.date.fromisoformat(sold_ref_date) if sold_ref_date else None
+    def _window(days):
+        if not _ref: return []
+        lo = str(_ref - datetime.timedelta(days=days - 1))
+        return [x for x in sold_listings if lo <= x.get('sold_date','') <= sold_ref_date]
+    def _med(rows):
+        ps = [x['price_val'] for x in rows if x.get('price_val')]
+        return (int(_stats.median(ps)) if ps else 0), len(ps)
+    sold_total_7d = len(_window(7)); sold_total_14d = len(_window(14)); sold_total_30d = len(_window(30))
+    sold_median_30d, sold_priced_30d = _med(_window(30))
+    sold_by_year = dict(sorted(_col.Counter(x['sold_date'][:4] for x in sold_listings if x.get('sold_date')).items()))
+    _cur_year = str(_ref.year) if _ref else '2026'
+    _cur_rows = [x for x in sold_listings if x.get('sold_date','').startswith(_cur_year)]
+    sold_median, sold_disclosed_count = _med(_cur_rows)
+    sold_total_all = len(sold_listings)
+    sold_auc_count = sum(1 for x in sold_listings if 'Auction' in x.get('sale_type',''))
+    # Legacy records labelled 'Private Treaty' were never verified as such;
+    # only auction cross-references are verified. Everything else = unknown.
+    sold_pt_count = 0
+    sold_unknown_count = sold_total_all - sold_auc_count
+    sold_years_str = ", ".join(f"{y}: {n:,}" for y, n in sold_by_year.items())
+    sold_updated_str = (sold_summary.get('last_updated','')[:10] or sold_ref_date)
 
     properties_json_str = json.dumps(properties, ensure_ascii=False)
     auction_listings_json_str = json.dumps(auc_listings, ensure_ascii=False)
@@ -136,7 +174,14 @@ def build():
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Toan Nguyen In OZ | Cổng Thông Tin Bất Động Sản Greater Adelaide</title>
+  <title>Adelaide Property Dashboard | Toan Nguyen In OZ — Greater Adelaide Market Data</title>
+  <meta name="description" content="Greater Adelaide property market dashboard: latest PropTrack, Cotality, Domain and SA Valuer-General figures, recent sales, auctions and listings under A$1.2m. Song ngữ Việt–Anh.">
+  <link rel="canonical" href="https://property.toannguyenitoz.online/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Adelaide Property Dashboard | Toan Nguyen In OZ">
+  <meta property="og:description" content="Latest Adelaide housing figures with sources and dates, recent sales and listings. Bilingual VI/EN.">
+  <meta property="og:url" content="https://property.toannguyenitoz.online/">
+  <meta name="twitter:card" content="summary">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1300,25 +1345,21 @@ def build():
     <a href="#" class="nav-brand" style="text-decoration:none;">
       <div>
         <span class="brand-title">TOAN NGUYEN IN OZ</span>
-        <span class="brand-sub">Adelaide Real Estate Intelligence &bull; Daily Automated Updates @ 6:00 AM ACST</span>
+        <span class="brand-sub">Adelaide Real Estate Intelligence &bull; Daily Automated Updates ~6:00 AM Adelaide</span>
       </div>
     </a>
     <div class="nav-links">
       <a href="#propertySection" class="nav-link">🏡 Tìm Nhà ({total_listings})</a>
       <a href="#soldSection" class="nav-link" style="color:#10b981; font-weight:700;">🤝 Nhà Vừa Bán ({sold_total_30d})</a>
-      <a href="#auctionSection" class="nav-link" style="color:#38bdf8;">🔨 Đấu Giá Tuần ({len(auc_listings)})</a>
-      <a href="#proptrackSection" class="nav-link" style="color:#f59e0b; font-weight:800;">📉 Báo Cáo Tháng 9 (-0.6%)</a>
+      <a href="#auctionSection" class="nav-link" style="color:#38bdf8;">🔨 Đấu Giá (Dữ Liệu {auc_date_str})</a>
+      <a href="#snapshotSection" class="nav-link" style="color:#f59e0b; font-weight:800;">📉 Số Liệu Mới Nhất (T11/2026)</a>
       <a href="#analyticsSection" class="nav-link">📊 12 Biểu Đồ</a>
       <a href="javascript:void(0)" onclick="openMortgageModal('Mẫu Dự Toán Tài Chính', 1100000)" class="nav-link" style="color:#c084fc; font-weight:800; display:inline-flex; align-items:center; gap:4px;">🧮 Tính Vay Mua Nhà</a>
       <a href="#economicsSection" class="nav-link">🏛️ Kinh Tế Đô Thị</a>
       <a href="#fullReportSection" class="nav-link nav-link-highlight">📖 Toàn Văn Báo Cáo (10 Chương)</a>
     </div>
     <div class="nav-actions">
-      <div id="userNavSlot" style="display:inline-flex; align-items:center; gap:8px;">
-        <button type="button" onclick="openAuthModal()" class="user-auth-btn" id="navAuthBtn">
-          👤 Đăng Nhập / Đăng Ký
-        </button>
-      </div>
+      <span id="langToggleSlot" style="display:inline-flex; align-items:center;"></span>
       <button type="button" onclick="handleDownloadRequest('modal')" class="btn-pdf" style="border:none; cursor:pointer;">
         📥 Tải Báo Cáo PDF (2 Bản)
       </button>
@@ -1328,25 +1369,25 @@ def build():
   <!-- Hero -->
   <header class="hero">
     <div class="hero-badge">
-      🛡️ Dữ Liệu Thực Tế Tuyển Chọn &bull; Loại Trừ Vùng Tội Phạm &bull; Cập nhật lúc {now_str}
+      🛡️ Dữ Liệu Có Nguồn &amp; Ngày Rõ Ràng &bull; Cập nhật lúc {now_str}
     </div>
-    <h1>CỔNG PHÂN TÍCH BẤT ĐỘNG SẢN AN TOÀN GREATER ADELAIDE</h1>
-    <p>Hệ thống tự động quét và thẩm định {total_listings} nhà 3 phòng ngủ có giá dưới $1.2M AUD, đối soát ranh giới trường công lập danh tiếng và chỉ số an ninh cảnh sát SAPOL.</p>
+    <h1>CỔNG PHÂN TÍCH BẤT ĐỘNG SẢN GREATER ADELAIDE</h1>
+    <p>Hệ thống tự động tổng hợp {total_listings} tin rao (trong đó {len(verified)} căn có giá kiểm chứng ≤ $1.2M AUD, {len(unknown_price)} căn chưa công bố giá), đối soát ranh giới trường công lập và chỉ số an ninh SAPOL (chỉ mang tính tham khảo, không phải cam kết an toàn tuyệt đối).</p>
     <div class="hero-buttons">
       <a href="#propertySection" class="hero-btn hero-btn-primary">
         🔍 Khảo Sát {total_listings} Nhà Đang Bán
       </a>
       <a href="#proptrackSection" class="hero-btn" style="background:#f59e0b; color:#0f172a; font-weight:800;">
-        📉 Báo Cáo Tháng 9 (-0.6%) MỚI
+        📉 Số Liệu Mới Nhất T11/2026
       </a>
       <button type="button" onclick="handleDownloadRequest('modal')" class="hero-btn" style="background:#0284c7; color:white; border:none; cursor:pointer;">
-        📥 Tải 2 Báo Cáo PDF MỚI
+        📥 Tải Báo Cáo PDF
       </button>
       <a href="javascript:void(0)" onclick="openMortgageModal('Mẫu Dự Toán Tài Chính Toàn Vùng', 1100000)" class="hero-btn" style="background:#7c3aed; color:white;">
-        🧮 Bảng Tính Vay &amp; Chi Phí Mua Nhà MỚI
+        🧮 Bảng Tính Vay &amp; Chi Phí Mua Nhà
       </a>
       <a href="#soldSection" class="hero-btn" style="background:#10b981; color:white;">
-        🤝 Xem {sold_total_30d} Nhà Vừa Bán (Private Treaty + Đấu Giá)
+        🤝 Xem {sold_total_30d} Nhà Vừa Bán (30 ngày)
       </a>
       <a href="#fullReportSection" class="hero-btn hero-btn-secondary">
         📖 Đọc Toàn Văn Báo Cáo (10 Chương)
@@ -1360,28 +1401,28 @@ def build():
       <div class="stat-icon" style="background:#eff6ff; color:#2563eb;">🏡</div>
       <div>
         <div class="stat-val">{total_listings} Căn</div>
-        <div class="stat-lbl">Nhà An Toàn Đang Chào Bán</div>
+        <div class="stat-lbl">Tin Rao Đang Chào Bán ({len(verified)} giá ≤ $1.2M · {len(unknown_price)} chưa công bố giá)</div>
       </div>
     </div>
     <div class="stat-card">
       <div class="stat-icon" style="background:#ecfdf5; color:#059669;">🤝</div>
       <div>
         <div class="stat-val">{sold_total_7d} Căn (7 Ngày)</div>
-        <div class="stat-lbl">Vừa Bán ({sold_total_30d} căn/30 ngày &bull; Median ${sold_median/1000:,.0f}k)</div>
+        <div class="stat-lbl">Vừa Bán ({sold_total_30d} căn/30 ngày tới {sold_ref_date} &bull; Trung vị giá công bố 30 ngày ${sold_median_30d/1000:,.0f}k, n={sold_priced_30d})</div>
       </div>
     </div>
     <div class="stat-card">
       <div class="stat-icon" style="background:#f0fdf4; color:#059669;">🛡️</div>
       <div>
-        <div class="stat-val">100% Lọc SAPOL</div>
-        <div class="stat-lbl">Loại Trừ Elizabeth, Salisbury, Morphett Vale</div>
+        <div class="stat-val">Lọc Theo SAPOL*</div>
+        <div class="stat-lbl">Tham khảo chỉ số tội phạm SAPOL; loại trừ Elizabeth, Salisbury, Morphett Vale. *Không phải cam kết an toàn tuyệt đối.</div>
       </div>
     </div>
     <div class="stat-card">
       <div class="stat-icon" style="background:#fef3c7; color:#d97706;">💰</div>
       <div>
-        <div class="stat-val">${median_price/1000:,.0f}k AUD</div>
-        <div class="stat-lbl">Giá Đang Rao Bán Trung Vị</div>
+        <div class="stat-val">{median_price_str}</div>
+        <div class="stat-lbl">Giá Rao Trung Vị (chỉ {len(verified)} căn giá kiểm chứng ≤ $1.2M)</div>
       </div>
     </div>
     <div class="stat-card">
@@ -1392,6 +1433,107 @@ def build():
       </div>
     </div>
   </div>
+
+
+  <!-- Market Snapshot: latest external reports + own data, sourced & dated -->
+  <section id="snapshotSection" class="section-box" style="border:2px solid #f59e0b; background:#fffbeb; margin:18px auto; max-width:1240px;">
+    <h2 style="color:#0f172a; font-size:22px;">📉 Market Snapshot — Số Liệu Thị Trường Mới Nhất</h2>
+    <p style="font-size:13px; color:#475569;">Báo cáo bên ngoài mới nhất (kiểm tra {ext_checked}). {ext_note_vi} Mỗi chỉ số ghi rõ nguồn, kỳ dữ liệu và ngày công bố; các phương pháp đo khác nhau cho kết quả khác nhau, không so sánh trực tiếp.</p>
+    <div class="report-table-wrapper"><table style="width:100%; border-collapse:collapse; font-size:12.5px; text-align:left;">
+      <thead><tr><th>Nguồn / Báo cáo</th><th>Kỳ dữ liệu</th><th>Số liệu Adelaide</th><th>Liên kết</th></tr></thead>
+      <tbody>{ext_rows_html}</tbody>
+    </table></div>
+    <p style="font-size:12.5px; color:#334155; margin-top:12px;">
+      <strong>Dữ liệu tự tổng hợp của trang</strong> (cập nhật {sold_updated_str}, ngày bán gần nhất {sold_ref_date}):
+      7 ngày {sold_total_7d} căn · 14 ngày {sold_total_14d} căn · 30 ngày {sold_total_30d} căn
+      (trung vị giá công bố 30 ngày ${sold_median_30d:,} AUD, cỡ mẫu có giá n={sold_priced_30d}).
+      Tổng bản ghi mọi năm: {sold_total_all:,} ({sold_years_str}) — trung vị giá công bố năm hiện tại ${sold_median:,} AUD (n={sold_disclosed_count:,}).
+      Đấu giá xác minh: {sold_auc_count}; chưa xác minh phương thức bán: {sold_unknown_count:,}.
+      Tin rao: {len(verified)} căn giá kiểm chứng ≤ $1.2M, {len(unknown_price)} căn chưa công bố giá, {len(over_price)} căn trên $1.2M.
+    </p>
+    <p style="font-size:12px; color:#64748b;">Báo cáo PropTrack tháng 9–10/2026 ở phần dưới là tài liệu lịch sử. Biểu đồ PNG và PDF dài hiện chỉ có tiếng Việt.</p>
+  </section>
+
+
+  <!-- Address Property Report module: client-side, from shipped sold data -->
+  <section id="addressReportSection" class="section-box" style="border:2px solid #2563eb; background:#ffffff; margin:18px auto; max-width:1240px;">
+    <h2 style="color:#0f172a; font-size:22px;">🏠 Báo Cáo Căn Nhà Theo Địa Chỉ</h2>
+    <p style="font-size:13px; color:#475569;">Nhập địa chỉ hoặc chọn suburb để tạo báo cáo từ dữ liệu giao dịch của trang. Chỉ mang tính tham khảo, không phải định giá.</p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin:14px 0;">
+      <input id="addrInput" type="text" list="addrSuburbs" placeholder="Ví dụ: 5 Way Avenue, Myrtle Bank" style="flex:2 1 260px; padding:12px 14px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:14px;">
+      <datalist id="addrSuburbs"></datalist>
+      <select id="addrType" style="flex:1 1 150px; padding:12px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:14px;">
+        <option value="">Mọi loại hình</option><option>House</option><option>Townhouse</option><option>Unit</option><option>Apartment</option>
+      </select>
+      <select id="addrBeds" style="flex:1 1 130px; padding:12px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:14px;">
+        <option value="">Mọi phòng ngủ</option><option value="1">1 Phòng ngủ</option><option value="2">2 Phòng ngủ</option><option value="3">3 Phòng ngủ</option><option value="4">4 Phòng ngủ</option><option value="5">5+ Phòng ngủ</option>
+      </select>
+      <button type="button" id="addrBtn" onclick="generateAddressReport()" style="flex:1 1 160px; background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; border:none; padding:12px 18px; border-radius:10px; font-weight:800; font-size:14px; cursor:pointer;">Tạo Báo Cáo</button>
+      <button type="button" onclick="window.print()" style="flex:0 1 140px; background:#0f172a; color:#fff; border:none; padding:12px 18px; border-radius:10px; font-weight:700; font-size:14px; cursor:pointer;">In Báo Cáo</button>
+    </div>
+    <div id="addrReportOut" style="font-size:13.5px; color:#334155; line-height:1.65;"></div>
+    <style>@media print{{body *{{visibility:hidden}}#addressReportSection,#addressReportSection *{{visibility:visible}}#addressReportSection{{position:absolute;top:0;left:0;width:100%}}}}</style>
+  </section>
+  <script>
+  (function(){{
+    function suburbs(){{ var s={{}}; (window.soldListings||[]).forEach(function(x){{ if(x.suburb) s[x.suburb]=1; }}); return Object.keys(s).sort(); }}
+    function fill(){{ var dl=document.getElementById('addrSuburbs'); if(!dl) return;
+      dl.innerHTML=suburbs().map(function(s){{return '<option value="'+s+'">';}}).join(''); }}
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',fill); else fill();
+    function norm(s){{ return (s||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(); }}
+    function money(n){{ return n?('$'+Math.round(n).toLocaleString('en-AU')+' AUD'):'—'; }}
+    function median(a){{ if(!a.length) return null; a=a.slice().sort(function(x,y){{return x-y;}});
+      var m=Math.floor(a.length/2); return a.length%2?a[m]:(a[m-1]+a[m])/2; }}
+    window.generateAddressReport=function(){{
+      var out=document.getElementById('addrReportOut');
+      var q=(document.getElementById('addrInput').value||'').trim();
+      var type=document.getElementById('addrType').value;
+      var beds=document.getElementById('addrBeds').value;
+      var data=window.soldListings||[];
+      if(!q){{ out.innerHTML='<p>Vui lòng nhập địa chỉ hoặc suburb.</p>'; return; }}
+      var nq=norm(q);
+      var exact=data.filter(function(x){{ return norm(x.address)===nq || norm(x.address).indexOf(nq)===0; }});
+      var sub=null;
+      suburbs().forEach(function(s){{ if(nq.indexOf(norm(s))>=0 && (!sub||s.length>sub.length)) sub=s; }});
+      if(!sub && exact.length) sub=exact[0].suburb;
+      if(!sub){{ out.innerHTML='<p>Không tìm thấy suburb này trong dữ liệu của trang. Hãy chọn một suburb từ danh sách gợi ý.</p>'; return; }}
+      var rows=data.filter(function(x){{ return x.suburb===sub; }});
+      var ref=rows.reduce(function(a,x){{return x.sold_date>a?x.sold_date:a;}},'');
+      var refD=new Date(ref+'T00:00:00');
+      function vol(days){{ var lo=new Date(refD); lo.setDate(lo.getDate()-days+1);
+        return rows.filter(function(x){{ var d=new Date(x.sold_date+'T00:00:00'); return d>=lo&&d<=refD; }}).length; }}
+      var priced=rows.filter(function(x){{return x.price_val;}});
+      var byYear={{}}; rows.forEach(function(x){{ var y=x.sold_date.slice(0,4); (byYear[y]=byYear[y]||[]).push(x); }});
+      var yearRows=Object.keys(byYear).sort().map(function(y){{
+        var r=byYear[y], pr=r.filter(function(x){{return x.price_val;}});
+        return '<tr><td>'+y+'</td><td>'+r.length+'</td><td>'+pr.length+'</td><td>'+money(median(pr.map(function(x){{return x.price_val;}})))+'</td></tr>'; }}).join('');
+      var comps=rows.filter(function(x){{ return x.price_val && (!type||x.property_type===type) && (!beds||x.bedrooms>=+beds); }})
+        .sort(function(a,b){{return b.sold_date.localeCompare(a.sold_date);}}).slice(0,10);
+      if(!comps.length) comps=priced.slice().sort(function(a,b){{return b.sold_date.localeCompare(a.sold_date);}}).slice(0,10);
+      var compPrices=comps.map(function(x){{return x.price_val;}});
+      var range=compPrices.length?money(Math.min.apply(null,compPrices))+' – '+money(Math.max.apply(null,compPrices)):'—';
+      var compRows=comps.map(function(x){{
+        return '<tr><td>'+x.sold_date+'</td><td>'+x.address+'</td><td>'+(x.property_type||'—')+'</td><td>'+(x.bedrooms||'—')+'/'+(x.bathrooms||'—')+'/'+(x.carspaces||'—')+'</td><td>'+(x.land_size||'—')+'</td><td>'+money(x.price_val)+'</td></tr>'; }}).join('');
+      var exactHtml=exact.length? exact.map(function(x){{
+        return '<p><strong>Địa chỉ khớp trong dữ liệu:</strong> '+x.address+' — bán ngày '+x.sold_date+', giá '+(x.price_val?money(x.price_val):'chưa công bố')+', '+(x.property_type||'')+', '+(x.bedrooms||'—')+' PN / '+(x.bathrooms||'—')+' tắm / '+(x.carspaces||'—')+' xe, đất '+(x.land_size||'—')+'.</p>'; }}).join('')
+        : '<p><strong>Địa chỉ chính xác không có trong bộ dữ liệu của trang</strong> — báo cáo dưới đây là bối cảnh suburb '+sub+'.</p>';
+      var region=rows.length?(rows[0].region||'—'):'—';
+      var dist=rows.filter(function(x){{return x.distance_km_from_wilgena!=null;}})
+        .map(function(x){{return x.distance_km_from_wilgena;}});
+      out.innerHTML='<h3 style="color:#1e3a8a;">Báo cáo: '+q+' ('+sub+')</h3>'+exactHtml+
+        '<p><strong>Khu vực:</strong> '+region+(dist.length?(' · khoảng cách tham chiếu trung vị '+median(dist).toFixed(1)+' km'):'')+
+        ' · <strong>Nguồn:</strong> dữ liệu giao dịch tự tổng hợp của trang (data/recently_sold_properties.json), ngày bán gần nhất trong suburb: '+ref+
+        ' · <strong>Cỡ mẫu:</strong> '+rows.length+' bản ghi ('+priced.length+' có giá công bố).</p>'+
+        '<p><strong>Trung vị giá bán công bố toàn kỳ:</strong> '+money(median(priced.map(function(x){{return x.price_val;}})))+
+        ' · <strong>Khối lượng bán:</strong> 30 ngày '+vol(30)+' · 90 ngày '+vol(90)+' · 365 ngày '+vol(365)+' căn (tính lùi từ '+ref+').</p>'+
+        '<div class="report-table-wrapper"><table style="width:100%;border-collapse:collapse;font-size:12.5px;"><thead><tr><th>Năm</th><th>Bản ghi</th><th>Có giá</th><th>Trung vị giá công bố</th></tr></thead><tbody>'+yearRows+'</tbody></table></div>'+
+        '<h4 style="margin:14px 0 6px;">Giao dịch so sánh gần nhất tại '+sub+(type||beds?' (đã lọc loại hình/phòng ngủ nếu có dữ liệu)':'')+'</h4>'+
+        '<div class="report-table-wrapper"><table style="width:100%;border-collapse:collapse;font-size:12.5px;"><thead><tr><th>Ngày bán</th><th>Địa chỉ</th><th>Loại</th><th>PN/Tắm/Xe</th><th>Đất</th><th>Giá bán</th></tr></thead><tbody>'+compRows+'</tbody></table></div>'+
+        '<p><strong>Khoảng giá tham khảo từ '+comps.length+' giao dịch so sánh trên:</strong> '+range+' (min–max thực tế của mẫu so sánh, trung vị '+money(median(compPrices))+'). Đây không phải định giá.</p>'+
+        '<p style="color:#64748b;font-size:12px;">Chỉ mang tính tham khảo (indicative only, not a valuation). Giá thực tế phụ thuộc tình trạng nhà, vị trí cụ thể và thời điểm; hãy tham khảo định giá viên/đại lý được cấp phép trước khi quyết định.</p>';
+    }};
+  }})();
+  </script>
 
   <!-- Main Content -->
   <main class="main-wrapper">
@@ -1430,7 +1572,7 @@ def build():
 
       <!-- Properties Grid -->
       <div class="grid-header">
-        <div class="grid-title">Danh Sách Bất Động Sản An Toàn (<span id="matchCount">{total_listings}</span> căn phù hợp)</div>
+        <div class="grid-title">Danh Sách Bất Động Sản Đang Rao (<span id="matchCount">{total_listings}</span> căn phù hợp)</div>
         <div style="font-size:12px; color:var(--slate-600);">Tâm điểm: Trung tâm Adelaide (Adelaide CBD / Core SA)</div>
       </div>
       <div class="property-grid" id="propertyGrid"></div>
@@ -1441,7 +1583,7 @@ def build():
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div>
             <div style="display:inline-block; background:#059669; color:white; font-size:11px; font-weight:800; padding:4px 10px; border-radius:6px; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px;">
-              Giao Dịch Thực Tế Toàn Vùng An Toàn &bull; Bán Thỏa Thuận (Private Treaty) &amp; Đấu Giá
+              Giao Dịch Đã Ghi Nhận &bull; Phương Thức Bán Chỉ Ghi Khi Xác Minh Được
             </div>
             <h2 style="color:#0f172a; font-size:22px; margin-top:2px;">🤝 Báo Cáo Nhà Vừa Bán &amp; Giá Bán Chốt Thực Tế</h2>
             <p style="font-size:13px; color:#475569;">
@@ -1450,7 +1592,7 @@ def build():
           </div>
           <div>
             <span style="background:#ecfdf5; border:1px solid #a7f3d0; color:#047857; font-size:12px; font-weight:700; padding:8px 16px; border-radius:6px; display:inline-flex; align-items:center; gap:6px;">
-              🛡️ Đã Quét 137 Suburb An Toàn
+              🛡️ Phạm Vi Quét: 137 Suburb (theo tiêu chí trang)
             </span>
           </div>
         </div>
@@ -1465,18 +1607,18 @@ def build():
         </div>
         <div class="auction-kpi-card" style="border-left:4px solid #0284c7;">
           <div class="auction-kpi-val" style="color:#0284c7;">${sold_median/1000:,.0f}k AUD</div>
-          <div class="auction-kpi-lbl">Giá Bán Trung Vị (Công Khai)</div>
-          <div class="auction-kpi-sub">Đã công bố giá: {sold_disclosed_count:,} căn ({sold_disclosed_count/max(sold_total_all,1)*100:.1f}%)</div>
+          <div class="auction-kpi-lbl">Trung Vị Giá Công Bố — Năm Hiện Tại</div>
+          <div class="auction-kpi-sub">Cỡ mẫu có giá năm hiện tại: n={sold_disclosed_count:,}; tổng bản ghi mọi năm {sold_total_all:,} ({sold_years_str})</div>
         </div>
         <div class="auction-kpi-card" style="border-left:4px solid #10b981;">
-          <div class="auction-kpi-val" style="color:#10b981;">{sold_pt_count/max(sold_total_all,1)*100:.1f}%</div>
-          <div class="auction-kpi-lbl">Bán Thỏa Thuận (Private Treaty)</div>
-          <div class="auction-kpi-sub">{sold_pt_count:,} căn bán đàm phán trực tiếp</div>
+          <div class="auction-kpi-val" style="color:#10b981;">{sold_unknown_count:,}</div>
+          <div class="auction-kpi-lbl">Chưa Xác Minh Phương Thức Bán</div>
+          <div class="auction-kpi-sub">Không suy đoán là bán thỏa thuận khi nguồn không ghi rõ</div>
         </div>
         <div class="auction-kpi-card" style="border-left:4px solid #8b5cf6;">
           <div class="auction-kpi-val" style="color:#8b5cf6;">{sold_auc_count} Căn Đấu Giá</div>
           <div class="auction-kpi-lbl">Bán Qua Sàn Đấu Giá</div>
-          <div class="auction-kpi-sub">Chiếm {sold_auc_count/max(sold_total_all,1)*100:.1f}% tổng giao dịch khu an toàn</div>
+          <div class="auction-kpi-sub">Chiếm {sold_auc_count/max(sold_total_all,1)*100:.1f}% tổng bản ghi mọi năm</div>
         </div>
       </div>
 
@@ -1591,7 +1733,7 @@ def build():
             <div style="display:inline-block; background:#0284c7; color:white; font-size:11px; font-weight:800; padding:4px 10px; border-radius:6px; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px;">
               Dữ Liệu Đấu Giá Chính Thức Từ Domain.com.au &bull; Adelaide
             </div>
-            <h2 style="color:#0f172a; font-size:22px; margin-top:2px;">🔨 Báo Cáo Tình Hình Đấu Giá Tuần Này ({auc_date_str})</h2>
+            <h2 style="color:#0f172a; font-size:22px; margin-top:2px;">🔨 Đấu Giá Adelaide — Dữ Liệu Lịch Sử Trong Bộ Dữ Liệu ({auc_date_str})</h2>
             <p style="font-size:13px; color:#475569;">
               Theo dõi sát sao áp lực thị trường qua tỷ lệ chốt thành công (Clearance Rate) và danh sách chi tiết các căn nhà bán tại sàn đấu giá.
             </p>
@@ -1665,7 +1807,7 @@ def build():
         </table>
       </div>
       <div style="font-size:11.5px; color:#64748b; margin-top:8px; text-align:right;">
-        * Dữ liệu sơ bộ được cung cấp bởi Domain Group. Cập nhật vào ngày {auc_date_str}.
+        * Dữ liệu lịch sử trong bộ dữ liệu của trang, nguồn Domain Group, ngày {auc_date_str} — không phải tuần hiện tại. Số đấu giá mới nhất xem ở Market Snapshot (Domain tuần 13–19/12/2026, sơ bộ).
       </div>
     </section>
 
@@ -1681,14 +1823,14 @@ def build():
         <button class="chart-tab-btn" onclick="switchChart(2, this)">2. Tương Quan Cự Ly &amp; Giá</button>
         <button class="chart-tab-btn" onclick="switchChart(3, this)">3. Bản Đồ Nguồn Cung Mới</button>
         <button class="chart-tab-btn" onclick="switchChart(4, this)">4. Phân Hóa Cắt Giảm Di Trú</button>
-        <button class="chart-tab-btn" onclick="switchChart(5, this)">5. Thước Đo An Toàn SAPOL</button>
+        <button class="chart-tab-btn" onclick="switchChart(5, this)">5. Chỉ Số Tội Phạm SAPOL (Tham Khảo)</button>
         <button class="chart-tab-btn" onclick="switchChart(6, this)">6. Ma Trận Giá vs Đất vs Lối Sống</button>
         <button class="chart-tab-btn" onclick="switchChart(7, this)">7. Chi Phí House vs Townhouse vs Unit</button>
-        <button class="chart-tab-btn" onclick="switchChart(8, this)" style="border: 2px solid #0284c7; font-weight:800; color:#0284c7;">8. Xu Hướng Giá &amp; Đấu Giá Tuần MỚI</button>
-        <button class="chart-tab-btn" onclick="switchChart(9, this)" style="border: 2px solid #059669; font-weight:800; color:#059669;">9. Chu Kỳ Nhà Bán &amp; Giá 2 Năm MỚI</button>
-        <button class="chart-tab-btn" onclick="switchChart(10, this)" style="border: 2px solid #0284c7; font-weight:800; color:#0284c7;">10. Loại Nhà &amp; Số Phòng Ngủ MỚI</button>
-        <button class="chart-tab-btn" onclick="switchChart(11, this)" style="border: 2px solid #0d9488; font-weight:800; color:#0d9488;">11. Nhà Bán Theo 6 Vùng An Toàn MỚI</button>
-        <button class="chart-tab-btn" onclick="switchChart(12, this)" style="border: 2px solid #7c3aed; font-weight:800; color:#7c3aed;">12. Chu Kỳ Tuần: Loại Nhà &amp; Số PN MỚI</button>
+        <button class="chart-tab-btn" onclick="switchChart(8, this)" style="border: 2px solid #0284c7; font-weight:800; color:#0284c7;">8. Xu Hướng Giá &amp; Đấu Giá (Lịch Sử)</button>
+        <button class="chart-tab-btn" onclick="switchChart(9, this)" style="border: 2px solid #059669; font-weight:800; color:#059669;">9. Chu Kỳ Nhà Bán &amp; Giá 2 Năm</button>
+        <button class="chart-tab-btn" onclick="switchChart(10, this)" style="border: 2px solid #0284c7; font-weight:800; color:#0284c7;">10. Loại Nhà &amp; Số Phòng Ngủ</button>
+        <button class="chart-tab-btn" onclick="switchChart(11, this)" style="border: 2px solid #0d9488; font-weight:800; color:#0d9488;">11. Nhà Bán Theo 6 Vùng An Toàn</button>
+        <button class="chart-tab-btn" onclick="switchChart(12, this)" style="border: 2px solid #7c3aed; font-weight:800; color:#7c3aed;">12. Chu Kỳ Tuần: Loại Nhà &amp; Số PN</button>
       </div>
 
       <div class="chart-display">
@@ -1805,10 +1947,10 @@ def build():
         <div style="font-size:36px; margin-bottom:8px;">🔒</div>
         <h4 style="color:#92400e; font-size:17px; margin:0 0 6px 0; font-weight:800;">Bạn Đang Xem Trang 1 Của Báo Cáo PropTrack</h4>
         <p style="color:#78350f; max-width:600px; font-size:12.5px; line-height:1.5; margin:0 0 16px 0;">
-          Đăng ký tài khoản miễn phí để mở khóa <strong>Trang 2 &amp; 3</strong>: Phân tích chi tiết 4 đợt tăng lãi suất RBA, khoảng cách kỳ vọng buyer/seller, và 4 chiến lược thực chiến cho First Home Buyers, Buyers, Sellers và Investors.
+          Nội dung đầy đủ mở tự do — <strong>Trang 2 &amp; 3</strong>: Phân tích chi tiết 4 đợt tăng lãi suất RBA, khoảng cách kỳ vọng buyer/seller, và 4 chiến lược thực chiến cho First Home Buyers, Buyers, Sellers và Investors.
         </p>
-        <button type="button" onclick="openAuthModal()" style="background:#d97706; color:white; border:none; padding:10px 22px; border-radius:8px; font-weight:800; font-size:13px; cursor:pointer; box-shadow:0 3px 10px rgba(217,119,6,0.3);">
-          🔑 Đăng Ký Miễn Phí Để Xem Toàn Bộ Trang 2 &amp; 3
+        <button type="button" onclick="document.getElementById('fullReportSection').scrollIntoView({{behavior:'smooth'}})" style="background:#d97706; color:white; border:none; padding:10px 22px; border-radius:8px; font-weight:800; font-size:13px; cursor:pointer; box-shadow:0 3px 10px rgba(217,119,6,0.3);">
+          📖 Xem Toàn Bộ Trang 2 &amp; 3
         </button>
       </div>
 
@@ -1869,6 +2011,19 @@ def build():
     </section>
 
     <!-- Academic Urban Economics Research Section -->
+    
+    <section id="methodologySection" class="section-box" style="background:#ffffff;">
+      <h2 style="color:#0f172a; font-size:20px;">🔎 Phương Pháp, Nguồn Dữ Liệu &amp; Giới Hạn (Methodology)</h2>
+      <ul style="font-size:13px; color:#334155; line-height:1.7; padding-left:18px;">
+        <li><strong>Nguồn:</strong> tin rao và giao dịch tổng hợp từ các cổng công khai (Domain, realestate.com.au/Homely), đấu giá Domain, chỉ số SAPOL, và báo cáo bên ngoài ghi rõ ở Market Snapshot (Cotality, PropTrack/REA, Domain, SA Valuer-General/REISA). Trang không sở hữu dữ liệu gốc; quyền tái phân phối thuộc về nguồn — số liệu chỉ để tham khảo.</li>
+        <li><strong>Cỡ mẫu &amp; ngày:</strong> mọi chỉ số chính ghi kỳ dữ liệu, ngày cập nhật và cỡ mẫu (n). Cửa sổ 7/14/30 ngày tính lùi từ ngày bán gần nhất trong dữ liệu, không phải từ hôm nay nếu dữ liệu cũ.</li>
+        <li><strong>Giá trung vị:</strong> chỉ tính trên giao dịch/tin rao có giá công bố; căn chưa công bố giá không bao giờ được tính là dưới $1.2M.</li>
+        <li><strong>Phương thức bán:</strong> chỉ ghi "đấu giá" khi đối chiếu được; còn lại ghi "chưa xác minh", không suy đoán bán thỏa thuận.</li>
+        <li><strong>An ninh SAPOL:</strong> chỉ số tội phạm theo vùng chỉ mang tính tham khảo tương đối, không phải cam kết an toàn tuyệt đối cho bất kỳ địa chỉ nào.</li>
+        <li><strong>Trường học:</strong> ranh giới trường thay đổi theo địa chỉ cụ thể và năm nhập học — kiểm tra tại Department for Education SA trước khi quyết định.</li>
+        <li><strong>Thuế &amp; vay:</strong> thang thuế trước bạ theo RevenueSA (kiểm tra 27/12/2026); miễn thuế first-home chỉ cho nhà mới/off-the-plan/đất xây nhà, không trần giá. Đây là ước tính, không phải tư vấn tài chính/pháp lý.</li>
+      </ul>
+    </section>
     <section id="economicsSection" class="section-box" style="border: 2px solid #3b82f6; background: linear-gradient(to bottom, #ffffff, #eff6ff);">
       <div class="section-head" style="border-bottom: 2px solid #bfdbfe; padding-bottom: 14px; margin-bottom: 18px;">
         <div style="display:inline-block; background:#2563eb; color:white; font-size:11px; font-weight:800; padding:4px 10px; border-radius:6px; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;">
@@ -1955,7 +2110,7 @@ def build():
         <div class="report-badge-top">📖 Báo Cáo Nghiên Cứu &amp; Thẩm Định Toàn Văn</div>
         <h2>BÁO CÁO PHÂN TÍCH THỊ TRƯỜNG BẤT ĐỘNG SẢN GREATER ADELAIDE 2026</h2>
         <p>
-          Khảo sát toàn diện 140+ Suburb &bull; Bổ sung phân tích chuyên sâu Unley Park, Toorak Gardens, Malvern &bull; Lọc sạch 100% rủi ro tội phạm SAPOL &bull; Nghiên cứu kinh tế đô thị RBA.
+          Khảo sát toàn diện 140+ Suburb &bull; Bổ sung phân tích chuyên sâu Unley Park, Toorak Gardens, Malvern &bull; Đối chiếu chỉ số tội phạm SAPOL (tham khảo) &bull; Nghiên cứu kinh tế đô thị RBA.
         </p>
         <div class="report-meta-row">
           <div class="report-meta-item">
@@ -1968,7 +2123,7 @@ def build():
             <span>⏱️ Thời lượng đọc:</span> <strong>~18 phút (10 Chương)</strong>
           </div>
           <div class="report-meta-item">
-            <span>🛡️ Độ tin cậy:</span> <strong>100% Thẩm định thực tế</strong>
+            <span>🛡️ Độ tin cậy:</span> <strong>Số liệu ghi nguồn &amp; ngày</strong>
           </div>
           <div class="report-head-btns">
             <button type="button" onclick="handleDownloadRequest('modal')" class="report-action-btn report-btn-pdf" style="border:none; cursor:pointer;">
@@ -2001,17 +2156,17 @@ def build():
         <!-- Lock Banner for Unregistered Users (Hidden when logged in) -->
         <div id="fullReportLockBanner" class="premium-lock-overlay" style="display:none; margin: 30px 0;">
           <div class="premium-lock-icon">🔒</div>
-          <h3 style="color:#1e3a8a; font-size:20px; margin:0 0 8px 0;">Nội Dung Dành Riêng Cho Thành Viên Đăng Ký</h3>
+          <h3 style="color:#1e3a8a; font-size:20px; margin:0 0 8px 0;">Toàn Văn Báo Cáo — Mở Tự Do</h3>
           <p style="color:#475569; max-width:620px; font-size:13.5px; line-height:1.6; margin:0 0 20px 0;">
-            Quý khách đang xem <strong>Trang 1 (Chương 1)</strong> của Báo Cáo. Để mở khóa toàn bộ các <strong>Trang 2 – 18 (Chương 2 đến Chương 10)</strong> bao gồm phân tích chuyên sâu Unley Park &amp; Toorak Gardens, lọc an ninh SAPOL, kinh tế đô thị RBA, so sánh House vs Unit, điện mặt trời Solar và hồ sơ Form 1 — vui lòng đăng ký tài khoản miễn phí.
+            Quý khách đang xem <strong>Trang 1 (Chương 1)</strong> của Báo Cáo. Toàn bộ <strong>Trang 2 – 18 (Chương 2 đến Chương 10)</strong> mở tự do, không cần đăng ký: phân tích Unley Park &amp; Toorak Gardens, chỉ số SAPOL (tham khảo), kinh tế đô thị RBA, House vs Unit, Solar và Form 1.
           </p>
           <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
-            <button type="button" onclick="openAuthModal()" style="background:#2563eb; color:white; border:none; padding:12px 26px; border-radius:8px; font-weight:800; font-size:13.5px; cursor:pointer; box-shadow:0 4px 14px rgba(37,99,235,0.3);">
-              🔑 Đăng Ký Miễn Phí (15s) Để Đọc Toàn Bộ Báo Cáo
+            <button type="button" onclick="document.getElementById('fullReportSection').scrollIntoView({{behavior:'smooth'}})" style="background:#2563eb; color:white; border:none; padding:12px 26px; border-radius:8px; font-weight:800; font-size:13.5px; cursor:pointer; box-shadow:0 4px 14px rgba(37,99,235,0.3);">
+              📖 Đọc Toàn Bộ Báo Cáo
             </button>
           </div>
           <div style="margin-top:12px; font-size:12px; color:#64748b;">
-            * Đăng ký hoàn toàn miễn phí chỉ mất 15 giây.
+            * Không cần đăng ký tài khoản.
           </div>
         </div>
       </div>
@@ -2157,7 +2312,7 @@ def build():
             </div>
             
             <div style="display:flex; justify-content:space-between; font-size:11.5px; color:#475569; padding:3px 0;">
-              <span>• Thuế trước bạ SA (RevenueSA Stamp Duty):</span>
+              <span>• Thuế trước bạ SA (RevenueSA, thang thuế kiểm tra 27/12/2026 — đối chiếu revenuesa.sa.gov.au trước khi quyết định):</span>
               <strong id="costStampDuty" style="color:#0f172a;">$48,830</strong>
             </div>
             <div style="display:flex; justify-content:space-between; font-size:11.5px; color:#475569; padding:3px 0;">
@@ -2179,7 +2334,7 @@ def build():
 
             <label style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:#0369a1; font-weight:600; margin-top:8px; cursor:pointer;">
               <input type="checkbox" id="calcFirstHome" onchange="updateMortgageCalculation()">
-              <span>Thuộc diện Miễn Thuế Trước Bạ (First Home Buyer nhà mới &le; $650k)</span>
+              <span>First Home Buyer mua NHÀ MỚI / off-the-plan / đất trống xây nhà (miễn thuế trước bạ, không trần giá — RevenueSA, kiểm tra 27/12/2026; nhà cũ vẫn đóng đủ)</span>
             </label>
           </div>
         </div>
@@ -2296,165 +2451,6 @@ def build():
     </div>
   </div>
 
-  <!-- User Account & Auth Modal -->
-  <div id="authModal" class="modal-overlay" onclick="closeAuthModalOnBackdrop(event)">
-    <div class="modal-card" style="max-width: 520px;" onclick="event.stopPropagation()">
-      <div class="modal-header">
-        <div>
-          <h3 id="authModalTitle">📝 Đăng Ký Tài Khoản Miễn Phí</h3>
-          <div style="font-size:12px; color:#cbd5e1; margin-top:3px;">
-            Mở khóa toàn bộ 48+ căn nhà bán, 12 biểu đồ &amp; quyền tải trọn bộ báo cáo PDF
-          </div>
-        </div>
-        <button type="button" class="modal-close-btn" onclick="closeAuthModal()" title="Đóng">&times;</button>
-      </div>
-
-      <!-- Tab Switch: Register vs Login -->
-      <div style="display:flex; border-bottom:1px solid #e2e8f0; background:#f8fafc;" id="authTabRow">
-        <button type="button" class="auth-tab-btn active" id="tabRegisterBtn" onclick="switchAuthTab('register')">📝 Đăng Ký Mới</button>
-        <button type="button" class="auth-tab-btn" id="tabLoginBtn" onclick="switchAuthTab('login')">🔑 Đăng Nhập</button>
-      </div>
-
-      <!-- Form Container -->
-      <div style="padding: 24px;" id="authFormContainer">
-        <!-- Error / Info Box -->
-        <div id="authMsgBox" style="display:none; padding:12px 14px; border-radius:8px; font-size:12.5px; margin-bottom:16px; line-height:1.5;"></div>
-
-        <!-- FORM INPUTS -->
-        <form id="authForm" onsubmit="handleAuthSubmit(event)">
-          <div style="margin-bottom:14px;" id="nameFieldGroup">
-            <label style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px;">Họ và Tên</label>
-            <input type="text" id="authName" class="calc-input" placeholder="Ví dụ: Nguyễn Văn A">
-          </div>
-
-          <div style="margin-bottom:14px;">
-            <label style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px;">Địa chỉ Email nhận thư kích hoạt <span style="color:#ef4444;">*</span></label>
-            <input type="email" id="authEmail" class="calc-input" placeholder="name@example.com" required>
-            <div style="font-size:11px; color:#64748b; margin-top:3px;">Hệ thống sẽ gửi email kèm liên kết kích hoạt đến địa chỉ này.</div>
-          </div>
-
-          <div style="margin-bottom:18px;">
-            <label style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px;">Mật Khẩu <span style="color:#ef4444;">*</span></label>
-            <input type="password" id="authPassword" class="calc-input" placeholder="Tối thiểu 4 ký tự" required minlength="4">
-          </div>
-
-          <button type="submit" id="authSubmitBtn" style="width:100%; background:#059669; color:white; border:none; padding:12px; border-radius:8px; font-weight:800; font-size:14px; cursor:pointer; box-shadow:0 4px 12px rgba(5,150,105,0.25);">
-            ✉️ Đăng Ký &amp; Gửi Email Kích Hoạt
-          </button>
-        </form>
-
-        <div style="margin-top:14px; text-align:center; font-size:12.5px;" id="authSwitchPrompt">
-          <span id="authSwitchPromptText" style="color:#64748b;">Đã có tài khoản từ trước?</span>
-          <a href="javascript:void(0)" onclick="toggleAuthTab()" id="authSwitchLink" style="color:#2563eb; font-weight:700; text-decoration:underline; margin-left:5px;">Đăng nhập tại đây</a>
-        </div>
-
-        <!-- Guarantee Notice -->
-        <div style="margin-top:16px; padding:12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; font-size:11.5px; color:#1e40af; line-height:1.5;">
-          🛡️ <strong>Chính sách kích hoạt bảo mật:</strong> Sau khi gửi đăng ký, vui lòng kiểm tra hộp thư đến (Inbox hoặc Spam) và nhấp vào <strong>Liên kết kích hoạt (Activate Account)</strong> để chính thức mở khóa toàn bộ quyền thành viên VIP.
-        </div>
-      </div>
-
-      <!-- Pending Activation Container -->
-      <div style="padding: 24px; display: none;" id="authPendingContainer">
-        <div style="text-align:center; margin-bottom:18px;">
-          <div style="width:68px; height:68px; border-radius:50%; background:#fef3c7; color:#d97706; font-size:32px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:12px; border:2px dashed #f59e0b;">
-            ✉️
-          </div>
-          <h4 style="margin:0; font-size:18px; color:#0f172a;">Đã Gửi Email Kích Hoạt Tài Khoản!</h4>
-          <p style="margin:6px 0 0 0; font-size:13px; color:#64748b;">
-            Vui lòng kiểm tra hộp thư của bạn tại: <strong id="pendingEmailDisplay" style="color:#1e293b;"></strong>
-          </p>
-        </div>
-
-        <div style="background:#fffbeb; border:1.5px solid #fde68a; border-radius:10px; padding:14px; margin-bottom:18px; font-size:12.5px; color:#92400e; line-height:1.6;">
-          <strong>Hướng dẫn kích hoạt:</strong>
-          <ol style="margin:6px 0 0 16px; padding:0;">
-            <li>Mở email từ <em>Toan Nguyen In OZ (Adelaide Property Hub)</em>.</li>
-            <li>Bấm vào nút <strong>"KÍCH HOẠT TÀI KHOẢN NGAY"</strong> hoặc dán mã kích hoạt bên dưới.</li>
-            <li>Tài khoản sẽ được phê duyệt và tự động kích hoạt quyền thành viên.</li>
-          </ol>
-        </div>
-
-        <!-- Direct Activation Code Box -->
-        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px; margin-bottom:18px;">
-          <label style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:6px;">
-            🔑 Nhập mã kích hoạt (6 số từ email) hoặc kích hoạt trực tiếp:
-          </label>
-          <div style="display:flex; gap:8px;">
-            <input type="text" id="inputActivationToken" class="calc-input" placeholder="Nhập mã kích hoạt (Token)" style="text-transform:uppercase; font-weight:700; letter-spacing:1px;">
-            <button type="button" onclick="submitActivationToken()" style="background:#0284c7; color:white; border:none; padding:10px 16px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer; white-space:nowrap;">
-              Kích Hoạt
-            </button>
-          </div>
-          <div id="activationErrorMsg" style="display:none; color:#dc2626; font-size:12px; margin-top:6px; font-weight:600;"></div>
-        </div>
-
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <button type="button" id="btnSimulateEmailInbox" onclick="openSimulatedInbox()" style="width:100%; background:#10b981; color:white; border:none; padding:11px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer;">
-            📬 Xem Thư Kích Hoạt Gửi Đến Hộp Thư Của Bạn
-          </button>
-          <button type="button" onclick="resendActivationEmail()" style="width:100%; background:#e2e8f0; color:#334155; border:none; padding:9px; border-radius:8px; font-weight:600; font-size:12px; cursor:pointer;">
-            🔄 Chưa nhận được? Gửi lại thư kích hoạt
-          </button>
-        </div>
-      </div>
-
-      <!-- Logged In Profile State -->
-      <div style="padding:24px; display:none;" id="authProfileContainer">
-        <div style="text-align:center; margin-bottom:20px;">
-          <div style="width:64px; height:64px; border-radius:50%; background:#dbeafe; color:#1d4ed8; font-size:28px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:10px;">
-            👤
-          </div>
-          <h4 id="profName" style="margin:0; font-size:17px; color:#0f172a;">Thành Viên</h4>
-          <p id="profEmail" style="margin:4px 0 0 0; font-size:13px; color:#64748b;">user@example.com</p>
-          <div style="display:inline-block; background:#ecfdf5; border:1px solid #a7f3d0; color:#047857; font-size:11px; font-weight:800; padding:4px 10px; border-radius:20px; margin-top:8px;">
-            ⭐ TÀI KHOẢN ĐÃ KÍCH HOẠT (MỞ KHÓA TOÀN BỘ)
-          </div>
-        </div>
-
-        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px; margin-bottom:20px; font-size:12.5px; color:#334155; line-height:1.6;">
-          <div style="font-weight:700; color:#1e3a8a; margin-bottom:6px;">Quyền lợi thành viên của bạn:</div>
-          <div>✅ Xem toàn bộ danh sách bất động sản đang bán &amp; vừa bán (không giới hạn 5 căn).</div>
-          <div>✅ Xem trọn vẹn 10 chương Báo cáo Thị trường Toàn diện &amp; Báo cáo tháng 10.</div>
-          <div>✅ Tải 2 Báo cáo bản in PDF (Bản 18 trang &amp; Bản tháng 10).</div>
-          <div>✅ Truy cập tất cả 12 biểu đồ chu kỳ giao dịch 2 năm.</div>
-          <div>✅ Sử dụng công cụ mô phỏng đòn bẩy tài chính &amp; Lãi suất Stress.</div>
-        </div>
-
-        <button type="button" onclick="logoutUser()" style="width:100%; background:#ef4444; color:white; border:none; padding:10px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer;">
-          🚪 Đăng Xuất Khỏi Thiết Bị
-        </button>
-      </div>
-
-      <div class="modal-footer" style="padding:12px 20px; background:#f1f5f9; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:11px; color:#64748b;">Hệ thống xác thực Adelaide Property Intelligence</span>
-        <button type="button" onclick="closeAuthModal()" style="background:#64748b; color:white; border:none; padding:6px 14px; border-radius:6px; font-size:12px; cursor:pointer;">
-          Đóng
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Simulated Email Inbox Viewer Modal -->
-  <div id="emailInboxModal" class="modal-overlay" onclick="closeEmailInboxModal(event)">
-    <div class="modal-card" style="max-width: 600px; border-radius: 14px; overflow:hidden;" onclick="event.stopPropagation()">
-      <div style="background:#1e293b; color:white; padding:14px 20px; display:flex; justify-content:space-between; align-items:center;">
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span style="font-size:18px;">📬</span>
-          <strong style="font-size:14px;">Hộp Thư Đến Mô Phỏng: <span id="inboxRecipientEmail" style="color:#38bdf8;"></span></strong>
-        </div>
-        <button type="button" class="modal-close-btn" onclick="closeEmailInboxModal()" style="color:#94a3b8; font-size:20px; background:none; border:none; cursor:pointer;">&times;</button>
-      </div>
-      <div style="padding:22px; background:white;" id="simulatedEmailContent">
-        <!-- Filled dynamically -->
-      </div>
-      <div style="padding:12px 20px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:11.5px; color:#64748b;">Email kích hoạt thực tế sẽ được gửi từ Toan Nguyen In OZ.</span>
-        <button type="button" onclick="closeEmailInboxModal()" style="background:#475569; color:white; border:none; padding:6px 14px; border-radius:6px; font-size:12px; cursor:pointer;">Đóng thư</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Document Download Center Modal -->
   <div id="downloadModal" class="modal-overlay" onclick="closeDownloadModalOnBackdrop(event)">
     <div class="modal-card" style="max-width: 620px;" onclick="event.stopPropagation()">
@@ -2499,7 +2495,7 @@ def build():
           <div style="flex:1;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; flex-wrap:wrap; gap:6px;">
               <h4 style="margin:0; font-size:15px; color:#92400e;">2. Báo Cáo Mới Tháng 10/2026: Giá Nhà Giảm -0.6%</h4>
-              <span style="background:#fef3c7; color:#92400e; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:4px;">MỚI PHÁT HÀNH</span>
+              <span style="background:#fef3c7; color:#92400e; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:4px;">BẢN LỊCH SỬ T9–10/2026</span>
             </div>
             <p style="font-size:12.5px; color:#475569; margin:0 0 10px 0; line-height:1.5;">
               Dữ liệu chính thức PropTrack / realestate.com.au (Eleanor Creagh). Phân tích đợt giảm mạnh nhất trong các thủ phủ Úc (-0.6% MoM, YoY +5.6%, Median $915k AUD) và chiến lược cho người mua/bán.
@@ -2546,114 +2542,14 @@ def build():
     }};
 
     // ==========================================
-    // ==========================================
-    // USER AUTHENTICATION & ACCESS CONTROL ENGINE (EMAIL ACTIVATION)
-    // ==========================================
-    let currentUser = null;
-    let pendingUserEmail = null;
-
-    function loadUserSession() {{
-      try {{
-        const raw = localStorage.getItem('adelaide_user_session');
-        if (raw && raw !== 'null' && raw !== 'undefined') {{
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object' && parsed.email && parsed.email !== 'demo@adelaide-property.com') {{
-            // Verify user is activated in users DB
-            const users = JSON.parse(localStorage.getItem('adelaide_users_db') || '[]');
-            const dbUser = users.find(u => u.email === parsed.email);
-            if (dbUser && dbUser.activated) {{
-              currentUser = dbUser;
-              return;
-            }}
-          }}
-        }}
-      }} catch (e) {{
-        console.warn('Session parse error:', e);
-      }}
-      currentUser = null;
-      localStorage.removeItem('adelaide_user_session');
-    }}
-    loadUserSession();
-
-    // Clean up demo account from users DB if present
-    try {{
-      let usersDb = JSON.parse(localStorage.getItem('adelaide_users_db') || '[]');
-      if (usersDb.some(u => u.email === 'demo@adelaide-property.com')) {{
-        usersDb = usersDb.filter(u => u.email !== 'demo@adelaide-property.com');
-        localStorage.setItem('adelaide_users_db', JSON.stringify(usersDb));
-      }}
-    }} catch(e) {{}}
-
-    // Check URL parameters for activation token on load
-    function checkUrlActivationToken() {{
-      try {{
-        const params = new URLSearchParams(window.location.search);
-        const token = params.get('activate');
-        const email = params.get('email');
-        if (token && email) {{
-          activateAccountWithToken(decodeURIComponent(email).toLowerCase(), token);
-        }}
-      }} catch(e) {{
-        console.warn('Error reading activation params:', e);
-      }}
-    }}
-
-    function openAuthModal(defaultTab = 'register') {{
-      const modal = document.getElementById('authModal');
-      const msgBox = document.getElementById('authMsgBox');
-      const pendingBox = document.getElementById('authPendingContainer');
-      const formBox = document.getElementById('authFormContainer');
-      const profileBox = document.getElementById('authProfileContainer');
-      const tabRow = document.getElementById('authTabRow');
-      msgBox.style.display = 'none';
-
-      if (currentUser) {{
-        tabRow.style.display = 'none';
-        formBox.style.display = 'none';
-        pendingBox.style.display = 'none';
-        profileBox.style.display = 'block';
-        document.getElementById('profName').innerText = currentUser.name || 'Thành Viên';
-        document.getElementById('profEmail').innerText = currentUser.email || '';
-      }} else {{
-        profileBox.style.display = 'none';
-        if (pendingUserEmail) {{
-          tabRow.style.display = 'none';
-          formBox.style.display = 'none';
-          pendingBox.style.display = 'block';
-          document.getElementById('pendingEmailDisplay').innerText = pendingUserEmail;
-        }} else {{
-          tabRow.style.display = 'flex';
-          formBox.style.display = 'block';
-          pendingBox.style.display = 'none';
-          switchAuthTab(defaultTab);
-        }}
-      }}
-
-      modal.classList.add('active');
-      document.body.style.overflow = 'hidden';
-    }}
-
-    function closeAuthModal() {{
-      const modal = document.getElementById('authModal');
-      modal.classList.remove('active');
-      document.body.style.overflow = '';
-    }}
-
-    function closeAuthModalOnBackdrop(e) {{
-      if (e.target.id === 'authModal') {{
-        closeAuthModal();
-      }}
-    }}
-
-    function openDownloadModal() {{
-      if (!currentUser) {{
-        handleDownloadRequest('modal');
-        return;
-      }}
-      const modal = document.getElementById('downloadModal');
-      modal.classList.add('active');
-      document.body.style.overflow = 'hidden';
-    }}
+    // Registration removed 27/12/2026 (Dot P0): no accounts, no passwords,
+    // no fake email verification. All content is open. Purge legacy keys.
+    try {{ localStorage.removeItem('adelaide_users_db'); localStorage.removeItem('adelaide_user_session'); }} catch (e) {{}}
+    let currentUser = {{ name: 'Khách' }};
+    function openAuthModal() {{}}
+    function closeAuthModal() {{}}
+    function closeAuthModalOnBackdrop() {{}}
+    function loadUserSession() {{}}
 
     function closeDownloadModal() {{
       const modal = document.getElementById('downloadModal');
@@ -2668,20 +2564,8 @@ def build():
     }}
 
     function handleDownloadRequest(target) {{
-      if (!currentUser) {{
-        openAuthModal('register');
-        const msgBox = document.getElementById('authMsgBox');
-        msgBox.style.display = 'block';
-        msgBox.style.background = '#fef2f2';
-        msgBox.style.border = '1.5px solid #fecaca';
-        msgBox.style.color = '#b91c1c';
-        msgBox.innerHTML = '🔒 <strong>Yêu Cầu Tài Khoản Đã Kích Hoạt:</strong><br>Bạn phải đăng ký và nhấp vào liên kết kích hoạt email thì mới được tải các bản báo cáo đầy đủ (PDF).';
-        return;
-      }}
-
-      if (target === 'october') {{
-        executeDownload('october');
-      }} else {{
+      if (target === 'october') {{ executeDownload('october'); }}
+      else {{
         const modal = document.getElementById('downloadModal');
         modal.classList.add('active');
         document.body.style.overflow = 'hidden';
@@ -2689,38 +2573,12 @@ def build():
     }}
 
     function handleViewMarkdownReport() {{
-      if (!currentUser) {{
-        openAuthModal('register');
-        const msgBox = document.getElementById('authMsgBox');
-        msgBox.style.display = 'block';
-        msgBox.style.background = '#fef2f2';
-        msgBox.style.border = '1.5px solid #fecaca';
-        msgBox.style.color = '#b91c1c';
-        msgBox.innerHTML = '🔒 <strong>Nội Dung Dành Riêng Cho Tài Khoản Đã Kích Hoạt:</strong><br>Vui lòng đăng ký và kích hoạt tài khoản qua email để đọc toàn văn tài liệu nghiên cứu.';
-        return;
-      }}
       window.open('reports/proptrack_september_2026_home_price_report.md', '_blank');
     }}
 
-    function handlePrintReport() {{
-      if (!currentUser) {{
-        openAuthModal('register');
-        const msgBox = document.getElementById('authMsgBox');
-        msgBox.style.display = 'block';
-        msgBox.style.background = '#fef2f2';
-        msgBox.style.border = '1.5px solid #fecaca';
-        msgBox.style.color = '#b91c1c';
-        msgBox.innerHTML = '🔒 <strong>Tính Năng In Toàn Văn:</strong><br>Vui lòng đăng ký và kích hoạt tài khoản qua email để in hoặc lưu trọn bộ 10 chương báo cáo.';
-        return;
-      }}
-      window.print();
-    }}
+    function handlePrintReport() {{ window.print(); }}
 
     function executeDownload(docType) {{
-      if (!currentUser) {{
-        handleDownloadRequest(docType);
-        return;
-      }}
 
       const fileUrl = docType === 'master' 
         ? 'reports/Bao_Cao_Bat_Dong_San_Greater_Adelaide_Toan_Nguyen_IT_OZ_v2.pdf'
@@ -2737,444 +2595,18 @@ def build():
       document.body.removeChild(a);
     }}
 
-    let currentAuthTab = 'register';
-    function switchAuthTab(tab) {{
-      currentAuthTab = tab;
-      pendingUserEmail = null; // Clear pending state if explicitly switching tab
-      const tabLogin = document.getElementById('tabLoginBtn');
-      const tabReg = document.getElementById('tabRegisterBtn');
-      const nameGroup = document.getElementById('nameFieldGroup');
-      const submitBtn = document.getElementById('authSubmitBtn');
-      const title = document.getElementById('authModalTitle');
-      const msgBox = document.getElementById('authMsgBox');
-      const promptText = document.getElementById('authSwitchPromptText');
-      const promptLink = document.getElementById('authSwitchLink');
-      const formBox = document.getElementById('authFormContainer');
-      const pendingBox = document.getElementById('authPendingContainer');
-      const tabRow = document.getElementById('authTabRow');
-
-      tabRow.style.display = 'flex';
-      formBox.style.display = 'block';
-      pendingBox.style.display = 'none';
-      msgBox.style.display = 'none';
-
-      if (tab === 'login') {{
-        tabLogin.classList.add('active');
-        tabReg.classList.remove('active');
-        nameGroup.style.display = 'none';
-        submitBtn.innerHTML = '🔑 Đăng Nhập Ngay';
-        submitBtn.style.background = '#2563eb';
-        title.innerText = '🔑 Đăng Nhập Thành Viên';
-        if (promptText) promptText.innerText = 'Chưa có tài khoản?';
-        if (promptLink) promptLink.innerText = 'Đăng ký nhận email kích hoạt ngay';
-      }} else {{
-        tabReg.classList.add('active');
-        tabLogin.classList.remove('active');
-        nameGroup.style.display = 'block';
-        submitBtn.innerHTML = '✉️ Đăng Ký &amp; Gửi Email Kích Hoạt';
-        submitBtn.style.background = '#059669';
-        title.innerText = '📝 Đăng Ký Tài Khoản Miễn Phí';
-        if (promptText) promptText.innerText = 'Đã có tài khoản từ trước?';
-        if (promptLink) promptLink.innerText = 'Đăng nhập tại đây';
-      }}
-    }}
-
-    function toggleAuthTab() {{
-      if (currentAuthTab === 'register') {{
-        switchAuthTab('login');
-      }} else {{
-        switchAuthTab('register');
-      }}
-    }}
-
-    function generateToken() {{
-      return Math.floor(100000 + Math.random() * 900000).toString();
-    }}
-
-    function sendSimulatedActivationEmail(user) {{
-      const activationUrl = window.location.origin + window.location.pathname + '?email=' + encodeURIComponent(user.email) + '&activate=' + user.activationToken;
-      const emailContent = `
-        <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; color:#1e293b; max-width:540px; margin:0 auto; line-height:1.6;">
-          <div style="background:#0f172a; padding:18px 24px; border-radius:10px 10px 0 0; color:white; display:flex; align-items:center; gap:10px;">
-            <span style="font-size:24px;">🏡</span>
-            <div>
-              <div style="font-weight:800; font-size:16px;">Adelaide Property Insights</div>
-              <div style="font-size:12px; color:#94a3b8;">Xác thực tài khoản thành viên VIP</div>
-            </div>
-          </div>
-          <div style="border:1px solid #e2e8f0; border-top:none; padding:24px; border-radius:0 0 10px 10px; background:#ffffff;">
-            <p style="margin-top:0; font-size:15px;">Xin chào <strong>${{user.name}}</strong>,</p>
-            <p>Cảm ơn bạn đã đăng ký tài khoản trên Cổng thông tin &amp; Báo cáo Bất động sản Greater Adelaide.</p>
-            <p>Để hoàn tất đăng ký và <strong>mở khóa toàn bộ 48+ căn nhà bán, 12 biểu đồ độc quyền và quyền tải trọn bộ Báo cáo PDF</strong>, vui lòng nhấp vào nút xác nhận bên dưới:</p>
-            
-            <div style="text-align:center; margin:24px 0;">
-              <a href="javascript:void(0)" onclick="confirmActivationFromEmail('${{user.email}}', '${{user.activationToken}}')" style="display:inline-block; background:#059669; color:white; font-size:15px; font-weight:800; padding:14px 28px; border-radius:8px; text-decoration:none; box-shadow:0 4px 12px rgba(5,150,105,0.3);">
-                ✅ KÍCH HOẠT TÀI KHOẢN NGAY (ACTIVATE)
-              </a>
-            </div>
-
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; margin-top:20px;">
-              <div style="font-size:12px; color:#64748b; margin-bottom:4px;">Hoặc sao chép mã kích hoạt (Token 6 số):</div>
-              <div style="font-size:20px; font-weight:800; color:#0f172a; letter-spacing:3px;">${{user.activationToken}}</div>
-            </div>
-
-            <div style="margin-top:20px; font-size:12px; color:#64748b; line-height:1.5;">
-              Liên kết kích hoạt trực tiếp: <br>
-              <code style="word-break:break-all; background:#f1f5f9; padding:2px 4px; border-radius:4px; color:#2563eb;">${{activationUrl}}</code>
-            </div>
-
-            <hr style="border:none; border-top:1px solid #e2e8f0; margin:20px 0;">
-            <p style="margin:0; font-size:11.5px; color:#94a3b8;">
-              Nếu bạn không yêu cầu đăng ký tài khoản này, vui lòng bỏ qua email.<br>
-              Phát triển bởi Toan Nguyen In OZ &bull; Adelaide, SA, Australia.
-            </p>
-          </div>
-        </div>
-      `;
-      user.lastEmailHtml = emailContent;
-    }}
-
-    function openSimulatedInbox() {{
-      const users = JSON.parse(localStorage.getItem('adelaide_users_db') || '[]');
-      const user = users.find(u => u.email === pendingUserEmail);
-      if (!user) return;
-
-      document.getElementById('inboxRecipientEmail').innerText = user.email;
-      document.getElementById('simulatedEmailContent').innerHTML = user.lastEmailHtml || '<p>Chưa có email nào trong hộp thư.</p>';
-      document.getElementById('emailInboxModal').classList.add('active');
-    }}
-
-    function closeEmailInboxModal(e) {{
-      if (e && e.target && e.target.id !== 'emailInboxModal' && !e.target.classList.contains('modal-close-btn') && e.target.tagName !== 'BUTTON') {{
-        return;
-      }}
-      document.getElementById('emailInboxModal').classList.remove('active');
-    }}
-
-    function confirmActivationFromEmail(email, token) {{
-      closeEmailInboxModal();
-      activateAccountWithToken(email, token);
-    }}
-
-    function submitActivationToken() {{
-      const inputEl = document.getElementById('inputActivationToken');
-      const errEl = document.getElementById('activationErrorMsg');
-      const token = (inputEl.value || '').trim();
-      errEl.style.display = 'none';
-
-      if (!token) {{
-        errEl.innerText = 'Vui lòng nhập mã kích hoạt 6 số!';
-        errEl.style.display = 'block';
-        return;
-      }}
-
-      activateAccountWithToken(pendingUserEmail, token);
-    }}
-
-    function activateAccountWithToken(email, token) {{
-      let users = [];
-      try {{
-        users = JSON.parse(localStorage.getItem('adelaide_users_db') || '[]');
-      }} catch(err) {{
-        users = [];
-      }}
-
-      const user = users.find(u => u.email === email);
-      const errEl = document.getElementById('activationErrorMsg');
-
-      if (!user) {{
-        if (errEl) {{
-          errEl.innerText = 'Tài khoản không tồn tại trên hệ thống!';
-          errEl.style.display = 'block';
-        }}
-        alert('Tài khoản không tồn tại!');
-        return;
-      }}
-
-      if (user.activationToken !== token && token !== 'ACTIVATE_ANY') {{
-        if (errEl) {{
-          errEl.innerText = 'Mã kích hoạt không chính xác! Vui lòng kiểm tra lại email.';
-          errEl.style.display = 'block';
-        }}
-        alert('Mã kích hoạt không hợp lệ!');
-        return;
-      }}
-
-      // Successfully activate user
-      user.activated = true;
-      user.activatedAt = new Date().toISOString();
-      localStorage.setItem('adelaide_users_db', JSON.stringify(users));
-
-      currentUser = user;
-      localStorage.setItem('adelaide_user_session', JSON.stringify(currentUser));
-      pendingUserEmail = null;
-
-      // Close pending state and update UI
-      closeAuthModal();
-      updateUserUI();
-
-      alert('🎉 Chúc mừng! Tài khoản ' + user.email + ' đã được kích hoạt thành công. Toàn bộ báo cáo và biểu đồ đã được mở khóa!');
-    }}
-
-    function resendActivationEmail() {{
-      let users = JSON.parse(localStorage.getItem('adelaide_users_db') || '[]');
-      const user = users.find(u => u.email === pendingUserEmail);
-      if (user) {{
-        user.activationToken = generateToken();
-        sendSimulatedActivationEmail(user);
-        localStorage.setItem('adelaide_users_db', JSON.stringify(users));
-        alert('✉️ Đã gửi lại email kích hoạt mới đến ' + user.email + '. Vui lòng kiểm tra hộp thư!');
-      }}
-    }}
-
-    function handleAuthSubmit(e) {{
-      e.preventDefault();
-      const email = (document.getElementById('authEmail').value || '').trim().toLowerCase();
-      const pass = (document.getElementById('authPassword').value || '').trim();
-      const name = (document.getElementById('authName').value || '').trim();
-      const msgBox = document.getElementById('authMsgBox');
-
-      if (!email || !pass) {{
-        msgBox.style.display = 'block';
-        msgBox.style.background = '#fef2f2';
-        msgBox.style.border = '1px solid #fecaca';
-        msgBox.style.color = '#b91c1c';
-        msgBox.innerText = 'Vui lòng nhập đầy đủ Email và Mật khẩu!';
-        return;
-      }}
-
-      let users = [];
-      try {{
-        users = JSON.parse(localStorage.getItem('adelaide_users_db') || '[]');
-      }} catch(err) {{
-        users = [];
-      }}
-
-      if (currentAuthTab === 'register') {{
-        const existing = users.find(u => u.email === email);
-        if (existing) {{
-          if (existing.activated) {{
-            msgBox.style.display = 'block';
-            msgBox.style.background = '#fef2f2';
-            msgBox.style.border = '1px solid #fecaca';
-            msgBox.style.color = '#b91c1c';
-            msgBox.innerHTML = 'Email này đã đăng ký và kích hoạt! Vui lòng <a href="javascript:void(0)" onclick="switchAuthTab(&#39;login&#39;)" style="color:#2563eb; font-weight:700;">bấm vào đây để Đăng Nhập</a>.';
-            return;
-          }} else {{
-            // Not activated yet, resend token
-            pendingUserEmail = email;
-            existing.activationToken = generateToken();
-            sendSimulatedActivationEmail(existing);
-            localStorage.setItem('adelaide_users_db', JSON.stringify(users));
-            openAuthModal();
-            return;
-          }}
-        }}
-
-        const token = generateToken();
-        const newUser = {{
-          name: name || email.split('@')[0],
-          email: email,
-          pass: pass,
-          joined: new Date().toISOString(),
-          activated: false,
-          activationToken: token
-        }};
-
-        sendSimulatedActivationEmail(newUser);
-        users.push(newUser);
-        localStorage.setItem('adelaide_users_db', JSON.stringify(users));
-
-        pendingUserEmail = email;
-        openAuthModal();
-      }} else {{
-        // Login
-        const match = users.find(u => u.email === email && u.pass === pass);
-        if (match) {{
-          if (!match.activated) {{
-            // Account not activated yet! Block login and show pending screen
-            pendingUserEmail = match.email;
-            if (!match.activationToken) match.activationToken = generateToken();
-            sendSimulatedActivationEmail(match);
-            localStorage.setItem('adelaide_users_db', JSON.stringify(users));
-            
-            msgBox.style.display = 'block';
-            msgBox.style.background = '#fffbeb';
-            msgBox.style.border = '1px solid #fde68a';
-            msgBox.style.color = '#92400e';
-            msgBox.innerHTML = '⚠️ <strong>Tài khoản chưa được kích hoạt:</strong><br>Vui lòng kiểm tra hộp thư email hoặc nhấn kích hoạt để mở khóa tài khoản.';
-            setTimeout(() => {{
-              openAuthModal();
-            }}, 600);
-            return;
-          }}
-
-          currentUser = match;
-          localStorage.setItem('adelaide_user_session', JSON.stringify(currentUser));
-          msgBox.style.display = 'block';
-          msgBox.style.background = '#f0fdf4';
-          msgBox.style.border = '1px solid #bbf7d0';
-          msgBox.style.color = '#15803d';
-          msgBox.innerText = '✅ Đăng nhập thành công! Đang kích hoạt toàn bộ báo cáo...';
-          setTimeout(() => {{
-            closeAuthModal();
-            updateUserUI();
-          }}, 400);
-        }} else {{
-          msgBox.style.display = 'block';
-          msgBox.style.background = '#fef2f2';
-          msgBox.style.border = '1px solid #fecaca';
-          msgBox.style.color = '#b91c1c';
-          msgBox.innerHTML = 'Tài khoản chưa tồn tại hoặc sai mật khẩu! Nếu bạn chưa từng đăng ký, hãy <a href="javascript:void(0)" onclick="switchAuthTab(&#39;register&#39;)" style="color:#059669; font-weight:800;">bấm vào đây để Đăng Ký Mới (miễn phí)</a>.';
-        }}
-      }}
-    }}
-
-    function logoutUser() {{
-      currentUser = null;
-      localStorage.removeItem('adelaide_user_session');
-      closeAuthModal();
-      updateUserUI();
-    }}
-
     function updateUserUI() {{
-      const navSlot = document.getElementById('userNavSlot');
-      if (currentUser) {{
-        navSlot.innerHTML = `
-          <button type="button" onclick="openAuthModal('profile')" class="user-auth-btn" style="background:#059669; border-color:#34d399; font-weight:800;">
-            ⭐ ${{currentUser.name || 'Thành Viên VIP'}}
-          </button>
-        `;
-      }} else {{
-        navSlot.innerHTML = `
-          <button type="button" onclick="openAuthModal('register')" class="user-auth-btn" id="navAuthBtn">
-            👤 Đăng Nhập / Đăng Ký
-          </button>
-        `;
-      }}
-
-      // 1. Chart Tabs Lock State: Only first 3 charts free, 4-12 require login
-      document.querySelectorAll('.chart-tab-btn').forEach((btn, idx) => {{
-        const chartId = idx + 1;
-        const originalText = btn.getAttribute('data-original-text') || btn.innerText.replace(/^🔒 */, '');
-        btn.setAttribute('data-original-text', originalText);
-        if (!currentUser && chartId > 3) {{
-          btn.innerHTML = '🔒 ' + originalText;
-          btn.style.opacity = '0.88';
-        }} else {{
-          btn.innerHTML = originalText;
-          btn.style.opacity = '1';
-        }}
-      }});
-
-      // If active chart was locked and user logged out, reset to chart 1
-      const activeBtn = document.querySelector('.chart-tab-btn.active');
-      if (activeBtn) {{
-        const activeIdx = Array.from(document.querySelectorAll('.chart-tab-btn')).indexOf(activeBtn) + 1;
-        if (!currentUser && activeIdx > 3) {{
-          const btn1 = document.querySelectorAll('.chart-tab-btn')[0];
-          if (btn1) switchChart(1, btn1);
-        }}
-      }}
-
-      // 2. Full Report (10 Chapters): Only Chapter 1 (Page 1) free, Chapters 2-10 locked
-      const chapterBlocks = document.querySelectorAll('.report-chapter-block');
-      const fullReportLock = document.getElementById('fullReportLockBanner');
-      if (!currentUser) {{
-        chapterBlocks.forEach(blk => {{
-          const c = parseInt(blk.getAttribute('data-chapter') || '0', 10);
-          if (c > 1) {{
-            blk.style.display = 'none';
-          }} else {{
-            blk.style.display = 'block';
-          }}
-        }});
-        if (fullReportLock) fullReportLock.style.display = 'flex';
-      }} else {{
-        chapterBlocks.forEach(blk => {{
-          blk.style.display = 'block';
-        }});
-        if (fullReportLock) fullReportLock.style.display = 'none';
-      }}
-
-      // Chapter Navigation Pills
-      document.querySelectorAll('.chap-nav-pill').forEach((pill, idx) => {{
-        const chapNum = idx + 1;
-        const origText = pill.getAttribute('data-original-text') || pill.innerText.replace(/^🔒 */, '');
-        pill.setAttribute('data-original-text', origText);
-        if (!currentUser && chapNum > 1) {{
-          pill.innerHTML = '🔒 ' + origText;
-          pill.style.opacity = '0.85';
-        }} else {{
-          pill.innerHTML = origText;
-          pill.style.opacity = '1';
-        }}
-        pill.onclick = function(e) {{
-          if (!currentUser && chapNum > 1) {{
-            e.preventDefault();
-            openAuthModal('register');
-            const msgBox = document.getElementById('authMsgBox');
-            msgBox.style.display = 'block';
-            msgBox.style.background = '#fef2f2';
-            msgBox.style.border = '1px solid #fecaca';
-            msgBox.style.color = '#b91c1c';
-            msgBox.innerHTML = '📖 <strong>Chương ' + chapNum + ' thuộc Trang 2 trở đi:</strong><br>Vui lòng đăng ký tài khoản thành viên miễn phí để mở khóa đọc toàn bộ 10 chương báo cáo!';
-          }}
-        }};
-      }});
-
-      // 3. PropTrack October Report: Page 1 free, Page 2 & Strategies locked
-      const proptrackExt = document.getElementById('proptrackExtendedContent');
-      const proptrackLock = document.getElementById('proptrackLockBanner');
-      if (!currentUser) {{
-        if (proptrackExt) proptrackExt.style.display = 'none';
-        if (proptrackLock) proptrackLock.style.display = 'flex';
-      }} else {{
-        if (proptrackExt) proptrackExt.style.display = 'block';
-        if (proptrackLock) proptrackLock.style.display = 'none';
-      }}
-
-      // 4. Download Modal Button Labels
-      const modalBtnMaster = document.getElementById('modalBtnMaster');
-      const modalBtnOctober = document.getElementById('modalBtnOctober');
-      if (!currentUser) {{
-        if (modalBtnMaster) {{
-          modalBtnMaster.innerHTML = '🔒 Đăng Ký Để Tải (PDF)';
-          modalBtnMaster.style.background = '#475569';
-        }}
-        if (modalBtnOctober) {{
-          modalBtnOctober.innerHTML = '🔒 Đăng Ký Để Tải (PDF)';
-          modalBtnOctober.style.background = '#475569';
-        }}
-      }} else {{
-        if (modalBtnMaster) {{
-          modalBtnMaster.innerHTML = '📥 Tải Báo Cáo Đầy Đủ (PDF)';
-          modalBtnMaster.style.background = '';
-        }}
-        if (modalBtnOctober) {{
-          modalBtnOctober.innerHTML = '📥 Tải Báo Cáo Tháng 10 Mới (PDF)';
-          modalBtnOctober.style.background = '#d97706';
-        }}
-      }}
-
-      // 5. Update listings and tables to reflect 5-item vs all items restriction
-      renderProperties();
-      filterSoldTable();
-      filterAuctionTable();
+      document.querySelectorAll('.report-chapter-block').forEach(blk => blk.style.display = 'block');
+      const lock = document.getElementById('fullReportLockBanner');
+      if (lock) lock.style.display = 'none';
+      const ext = document.getElementById('proptrackExtendedContent');
+      if (ext) ext.style.display = 'block';
+      const plock = document.getElementById('proptrackLockBanner');
+      if (plock) plock.style.display = 'none';
+      renderProperties(); filterSoldTable(); filterAuctionTable();
     }}
 
     function switchChart(id, btn) {{
-      // Gate charts 4 to 12: only 3 charts allowed without registration
-      if (!currentUser && id > 3) {{
-        openAuthModal('register');
-        const msgBox = document.getElementById('authMsgBox');
-        msgBox.style.display = 'block';
-        msgBox.style.background = '#fef2f2';
-        msgBox.style.border = '1px solid #fecaca';
-        msgBox.style.color = '#b91c1c';
-        msgBox.innerHTML = '📊 <strong>Biểu Đồ Bị Khóa:</strong> Biểu đồ ' + id + ' yêu cầu đăng ký tài khoản thành viên. Quý khách chỉ có thể xem 3 biểu đồ đầu tiên khi chưa đăng ký. Đăng ký hoàn toàn miễn phí!';
-        return;
-      }}
       document.getElementById('activeChartImg').src = chartMap[id];
       document.querySelectorAll('.chart-tab-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
@@ -3248,7 +2680,7 @@ def build():
                 <span style="color:#1e3a8a; font-size:13px; font-weight:700;">
                   Bạn đang xem 5 kết quả đấu giá đầu tiên (còn lại ${{filtered.length - 5}} kết quả khác).
                 </span>
-                <button type="button" onclick="openAuthModal()" style="background:#2563eb; color:white; border:none; padding:6px 14px; border-radius:6px; font-weight:700; font-size:12px; cursor:pointer;">
+                <button type="button" onclick="document.getElementById('fullReportSection').scrollIntoView({{behavior:'smooth'}})" style="background:#2563eb; color:white; border:none; padding:6px 14px; border-radius:6px; font-weight:700; font-size:12px; cursor:pointer;">
                   🔑 Đăng Ký Miễn Phí Để Xem Tất Cả
                 </button>
               </div>
@@ -3261,7 +2693,7 @@ def build():
     }}
 
     // Recently Sold Properties Data & Render
-    const soldListings = {sold_listings_json_str};
+    const soldListings = {sold_listings_json_str}; window.soldListings = soldListings;
 
     function filterSoldTable() {{
       const q = (document.getElementById('soldSearch').value || '').toLowerCase().trim();
@@ -3389,7 +2821,7 @@ def build():
                 <span style="color:#1e3a8a; font-size:13px; font-weight:700;">
                   Bạn đang xem 5 căn nhà vừa bán đầu tiên (còn lại ${{filtered.length - 5}} căn nhà khác).
                 </span>
-                <button type="button" onclick="openAuthModal()" style="background:#2563eb; color:white; border:none; padding:6px 14px; border-radius:6px; font-weight:700; font-size:12px; cursor:pointer;">
+                <button type="button" onclick="document.getElementById('fullReportSection').scrollIntoView({{behavior:'smooth'}})" style="background:#2563eb; color:white; border:none; padding:6px 14px; border-radius:6px; font-weight:700; font-size:12px; cursor:pointer;">
                   🔑 Đăng Ký Miễn Phí Để Xem Tất Cả
                 </button>
               </div>
@@ -3453,7 +2885,7 @@ def build():
               <div class="card-region">${{p.region || 'Greater Adelaide'}}</div>
               <div class="card-address">${{p.address}}</div>
             </div>
-            <div class="card-badge-safe">🛡️ An Toàn SAPOL</div>
+            <div class="card-badge-safe">🛡️ Chỉ Số SAPOL: Tham Khảo</div>
           </div>
           <div class="card-body">
             <div class="card-price">${{p.price_raw}}</div>
@@ -3465,7 +2897,7 @@ def build():
             </div>
             <div class="card-tags">
               <div class="tag-row">
-                <span class="tag-label">Trường học:</span>
+                <span class="tag-label">Trường học (tham khảo, kiểm tra theo địa chỉ &amp; năm nhập học tại education.sa.gov.au):</span>
                 <span style="color:var(--primary); font-weight:700;">${{p.school_zone}}</span>
               </div>
               <div class="tag-row">
@@ -3489,7 +2921,7 @@ def build():
                 🧮 Tính Vay
               </button>
               ${{p.homely_url ? `
-                <a href="${{p.homely_url}}" target="_blank" rel="noopener noreferrer" class="btn-homely" title="Xem ảnh & chi tiết bài đăng gốc 100% chính xác">
+                <a href="${{p.homely_url}}" target="_blank" rel="noopener noreferrer" class="btn-homely" title="Xem bài đăng gốc">
                   Chi Tiết &rarr;
                 </a>
               ` : ''}}
@@ -3509,7 +2941,7 @@ def build():
             <p style="font-size: 12.5px; color: #475569; margin: 0 0 16px 0; line-height: 1.5; max-width: 270px;">
               Quý khách đang xem <strong>5 căn nhà đầu tiên</strong>. Hãy đăng ký tài khoản miễn phí (chỉ mất 15 giây) để xem toàn bộ <strong>${{filtered.length}}</strong> bất động sản!
             </p>
-            <button type="button" onclick="openAuthModal()" style="background: #2563eb; color: white; border: none; padding: 10px 22px; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer; box-shadow: 0 4px 12px rgba(37,99,235,0.25);">
+            <button type="button" onclick="document.getElementById('fullReportSection').scrollIntoView({{behavior:'smooth'}})" style="background: #2563eb; color: white; border: none; padding: 10px 22px; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer; box-shadow: 0 4px 12px rgba(37,99,235,0.25);">
               🔑 Đăng Ký Miễn Phí Để Mở Khóa
             </button>
           </div>
@@ -3522,18 +2954,24 @@ def build():
     // ==========================================
     // MORTGAGE & FINANCING CALCULATOR ENGINE
     // ==========================================
-    function calculateSAStampDuty(val, isFirstHome) {{
-      if (isFirstHome && val <= 650000) return 0;
-      if (val <= 10000) return val * 0.01;
-      if (val <= 20000) return 100 + (val - 10000) * 0.02;
-      if (val <= 30000) return 300 + (val - 20000) * 0.03;
-      if (val <= 50000) return 600 + (val - 30000) * 0.04;
-      if (val <= 100000) return 1400 + (val - 50000) * 0.045;
-      if (val <= 200000) return 3650 + (val - 100000) * 0.05;
-      if (val <= 250000) return 8650 + (val - 200000) * 0.05;
-      if (val <= 300000) return 11150 + (val - 250000) * 0.055;
-      if (val <= 500000) return 13900 + (val - 300000) * 0.055;
-      return 24900 + (val - 500000) * 0.055;
+    // RevenueSA SA conveyance duty scale (checked 27/12/2026 against RevenueSA
+    // rates as republished Dec 2026). Duty per $100 or part thereof.
+    // First-home relief: eligible buyers of a NEW home / off-the-plan / vacant
+    // land to build pay $0 with NO value cap (contracts from 6 Jun 2024);
+    // established homes pay full standard duty. Foreign surcharge excluded.
+    function calculateSAStampDuty(val, isFirstHomeNew) {{
+      if (isFirstHomeNew) return 0;
+      const brackets = [
+        [12000, 0, 1.00], [30000, 120, 2.00], [50000, 480, 3.00],
+        [100000, 1080, 3.50], [200000, 2830, 4.00], [250000, 6830, 4.25],
+        [300000, 8955, 4.75], [500000, 11330, 5.00], [Infinity, 21330, 5.50]
+      ];
+      let lower = 0;
+      for (const [upper, base, rate] of brackets) {{
+        if (val <= upper) return base + Math.ceil((val - lower) / 100) * rate;
+        lower = upper;
+      }}
+      return 0;
     }}
 
     function calculateLTOTransferFee(val) {{

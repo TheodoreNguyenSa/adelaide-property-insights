@@ -1,9 +1,12 @@
 """Refresh the 'latest figures' block in reports/real_estate_market_report.md
-from the freshest scrape in data/. Run before build_website.py/generate_pdf.py
-so the dashboard report chapter and branded PDF carry current numbers.
-Historical analysis chapters are left untouched."""
+from the freshest scrape in data/ plus scripts/latest_external_reports.json.
+All statistics are recomputed from the listings themselves (per calendar year,
+inclusive windows anchored to the latest sold_date) - never trusted from a
+precomputed summary. Run before build_website.py/generate_pdf.py."""
 import pathlib
 BASE_DIR = pathlib.Path(__file__).resolve().parent.parent
+import collections
+import datetime
 import json
 import statistics
 
@@ -27,11 +30,12 @@ def money(n):
 
 def main():
     sold = load("recently_sold_properties.json") or {}
+    listings = sold.get("listings", [])
     summary = sold.get("summary", {})
-    auction = load("domain_weekly_auction_results.json") or {}
-    auc = auction.get("summary", {})
     active = load("active_listings_under_1.2m.json") or []
     expanded = load("expanded_safe_listings_under_1.2m.json") or []
+    ext_path = BASE_DIR / "scripts" / "latest_external_reports.json"
+    ext = json.loads(ext_path.read_text(encoding="utf-8")) if ext_path.exists() else {}
 
     updated = summary.get("last_updated", "")
     date_str = updated[:10]
@@ -39,38 +43,75 @@ def main():
         y, m, d = date_str.split("-")
         date_str = f"{d}/{m}/{y}"
 
-    prices = [p["price_min"] for p in active if p.get("price_min")]
-    active_median = statistics.median(prices) if prices else None
-    auc_date = (auction.get("auction_date") or "")[:10]
-    if auc_date:
-        y, m, d = auc_date.split("-")
-        auc_date = f"{d}/{m}/{y}"
-    clearance = auc.get("adjClearanceRate")
+    by_year = collections.Counter(x["sold_date"][:4] for x in listings if x.get("sold_date"))
+    ref_date = max((x["sold_date"] for x in listings), default="")
+    ref = datetime.date.fromisoformat(ref_date) if ref_date else None
+
+    def window(days):
+        if not ref:
+            return []
+        lo = str(ref - datetime.timedelta(days=days - 1))
+        return [x for x in listings if lo <= x["sold_date"] <= ref_date]
+
+    def median_priced(rows):
+        ps = [x["price_val"] for x in rows if x.get("price_val")]
+        return (int(statistics.median(ps)) if ps else None), len(ps)
 
     lines = [
         START,
         f"## 📅 SỐ LIỆU MỚI NHẤT (Cập nhật {date_str})",
         "",
-        f"*Tự động tổng hợp từ dữ liệu quét mới nhất ngày {date_str} — các chương phân tích bên dưới giữ nguyên bối cảnh lịch sử.*",
+        f"*Tự động tổng hợp từ dữ liệu quét mới nhất ngày {date_str}; cửa sổ 7/14/30 ngày tính lùi từ ngày bán gần nhất trong dữ liệu ({ref_date}). Các chương phân tích bên dưới giữ nguyên bối cảnh lịch sử.*",
         "",
-        f"- **Nhà vừa bán 7 ngày qua:** {summary.get('total_sold_last_7_days', '—')} căn · **14 ngày:** {summary.get('total_sold_last_14_days', '—')} căn · **30 ngày:** {summary.get('total_sold_last_30_days', '—')} căn",
-        f"- **Giá bán trung vị (công khai):** {money(summary.get('median_sold_price'))} · Đã công bố giá: {summary.get('disclosed_price_count', 0):,} căn",
-        f"- **Tổng giao dịch đã chốt trong khu vực an toàn (2026):** {summary.get('total_sold_all_2026', 0):,} căn (Bán thỏa thuận: {summary.get('private_treaty_count', 0):,} · Đấu giá: {summary.get('auction_count', 0):,})",
     ]
+    for days in (7, 14, 30):
+        rows = window(days)
+        med, npriced = median_priced(rows)
+        lines.append(
+            f"- **Nhà vừa bán {days} ngày gần nhất:** {len(rows)} căn"
+            f" (có giá công bố: {npriced}, trung vị giá công bố: {money(med)})"
+        )
+    for year in sorted(by_year):
+        rows = [x for x in listings if x["sold_date"].startswith(year)]
+        med, npriced = median_priced(rows)
+        auc = sum(1 for x in rows if "Auction" in x.get("sale_type", ""))
+        lines.append(
+            f"- **Giao dịch năm {year}:** {len(rows):,} bản ghi"
+            f" (có giá công bố: {npriced:,}, trung vị giá công bố: {money(med)};"
+            f" đấu giá xác minh: {auc}, còn lại chưa xác minh phương thức bán)"
+        )
+    lines.append(
+        f"- **Tổng bản ghi mọi năm trong bộ dữ liệu:** {len(listings):,} "
+        f"({', '.join(f'{y}: {by_year[y]:,}' for y in sorted(by_year))}) — không phải riêng năm 2026."
+    )
+
+    def shortlist(rows, label):
+        verified = [p for p in rows if p.get("price_min") and p["price_min"] <= 1_200_000]
+        unknown = [p for p in rows if not p.get("price_min")]
+        over = [p for p in rows if p.get("price_min") and p["price_min"] > 1_200_000]
+        prices = [p["price_min"] for p in verified]
+        med = statistics.median(prices) if prices else None
+        return (
+            f"- **{label}:** {len(verified)} căn có giá kiểm chứng ≤ $1.2M"
+            + (f" (trung vị giá rao {money(med)})" if med else "")
+            + f"; {len(unknown)} căn chưa công bố giá (không tính là dưới $1.2M)"
+            + (f"; {len(over)} căn giá trên $1.2M" if over else "")
+            + f". Tổng danh sách: {len(rows)} căn."
+        )
+
     if active:
-        lines.append(
-            f"- **Nhà 3 phòng ngủ dưới $1.2M đang chào bán (danh sách rút gọn):** {len(active)} căn"
-            + (f", giá rao trung vị {money(active_median)}" if active_median else "")
-        )
+        lines.append(shortlist(active, "Nhà 3 phòng ngủ đang chào bán (danh sách rút gọn)"))
     if expanded:
-        lines.append(f"- **Bất động sản an toàn đang chào bán (quét mở rộng):** {len(expanded)} căn")
-    if auc:
-        lines.append(
-            f"- **Đấu giá Domain gần nhất trong dữ liệu ({auc_date}):** tỷ lệ chốt {clearance * 100:.1f}%, "
-            f"giá trung vị {money(auc.get('median'))}, {auc.get('numberSold', '—')}/{auc.get('numberListedForAuction', '—')} căn đã bán"
-            if clearance is not None else
-            f"- **Đấu giá Domain gần nhất trong dữ liệu ({auc_date}):** giá trung vị {money(auc.get('median'))}"
-        )
+        lines.append(shortlist(expanded, "Bất động sản đang chào bán (quét mở rộng)"))
+
+    if ext.get("reports"):
+        lines += ["", f"### Báo cáo thị trường bên ngoài mới nhất (kiểm tra {ext.get('checked','')})", "",
+                  f"*{ext.get('note_vi','')}*", ""]
+        for r in ext["reports"]:
+            lines.append(
+                f"- **{r['publisher']} — {r['name']}** (kỳ: {r['period']}; công bố: {r['published']}): "
+                f"{r['figures_vi']} Nguồn: {r['url']}"
+            )
     lines += ["", END, ""]
     block = "\n".join(lines)
 
@@ -81,14 +122,10 @@ def main():
         _, after = rest.split(END, 1)
         text = before + block.rstrip("\n") + after
     else:
-        # Insert after the title block (first horizontal rule)
         idx = text.find("\n---\n")
-        if idx == -1:
-            text = block + "\n" + text
-        else:
-            text = text[: idx + 5] + "\n" + block + text[idx + 5 :]
+        text = block + "\n" + text if idx == -1 else text[: idx + 5] + "\n" + block + text[idx + 5 :]
     md_path.write_text(text, encoding="utf-8")
-    print(f"Latest-data block updated in {md_path} (data date {date_str})")
+    print(f"Latest-data block updated (data date {date_str}, ref {ref_date}, years {dict(sorted(by_year.items()))})")
 
 
 if __name__ == "__main__":

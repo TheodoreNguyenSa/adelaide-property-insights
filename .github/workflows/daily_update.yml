@@ -2,7 +2,9 @@ name: Daily Adelaide Property Intelligence Update
 
 on:
   schedule:
-    # 6:00 AM ACST (Adelaide UTC+9:30) is 20:30 UTC previous day
+    # ~06:00 Adelaide year-round: 19:30 UTC = 06:00 ACDT (UTC+10:30, DST),
+    # 20:30 UTC = 06:00 ACST (UTC+9:30). Guard step below skips the wrong one.
+    - cron: '30 19 * * *'
     - cron: '30 20 * * *'
   push:
     branches:
@@ -25,36 +27,50 @@ jobs:
   update-and-deploy:
     runs-on: ubuntu-latest
     steps:
+      - name: DST guard (scheduled runs only fire at 06:00 Adelaide)
+        id: dstguard
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          HOUR=$(TZ=Australia/Adelaide date +%H)
+          echo "Adelaide hour: $HOUR"
+          if [ "$HOUR" = "06" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; echo "Duplicate DST slot - remaining steps skipped"; fi
       - name: Checkout repository
+        if: steps.dstguard.outputs.run == 'true'
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Set up Python
+        if: steps.dstguard.outputs.run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: 'pip'
 
       - name: Install dependencies
+        if: steps.dstguard.outputs.run == 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           playwright install --with-deps chromium
 
       - name: Run Safe Listings & Market Scraper
+        if: steps.dstguard.outputs.run == 'true'
         run: |
           python scripts/scrape_expanded_safe.py
 
       - name: Scrape Domain Adelaide Weekly Auction Results
+        if: steps.dstguard.outputs.run == 'true'
         run: |
           python scripts/scrape_domain_auction.py
 
       - name: Scrape All Recently Sold Properties (Private Treaty & Auction)
+        if: steps.dstguard.outputs.run == 'true'
         run: |
           python scripts/scrape_sold_properties.py
 
       - name: Guard Against Empty Sold Data
+        if: steps.dstguard.outputs.run == 'true'
         run: |
           python - <<'PYEOF'
           import json, subprocess, sys
@@ -74,6 +90,7 @@ jobs:
           PYEOF
 
       - name: Generate Analytical Charts
+        if: steps.dstguard.outputs.run == 'true'
         run: |
           python scripts/generate_charts.py
           python scripts/generate_expanded_charts.py
@@ -84,18 +101,22 @@ jobs:
           python scripts/generate_chart12_weekly_breakdown_type_bed.py
 
       - name: Refresh Report Latest Figures
+        if: steps.dstguard.outputs.run == 'true'
         run: |
           python scripts/update_report_data.py
 
       - name: Build Web Dashboard (index.html)
+        if: steps.dstguard.outputs.run == 'true'
         run: |
           python scripts/build_website.py
 
       - name: Generate Branded PDF Report
+        if: steps.dstguard.outputs.run == 'true'
         run: |
           python scripts/generate_pdf.py
 
       - name: Send Daily Top Properties Email Digest
+        if: steps.dstguard.outputs.run == 'true'
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           RESEND_FROM: ${{ secrets.RESEND_FROM }}
@@ -108,6 +129,7 @@ jobs:
           python scripts/send_daily_email.py
 
       - name: Commit and Push Updated Data & Reports
+        if: steps.dstguard.outputs.run == 'true'
         run: |
           git config --local user.name "Toan Nguyen IT OZ (Bot)"
           git config --local user.email "toannguyenitoz@gmail.com"
@@ -120,13 +142,16 @@ jobs:
           fi
 
       - name: Setup GitHub Pages
+        if: steps.dstguard.outputs.run == 'true'
         uses: actions/configure-pages@v5
 
       - name: Upload Pages Artifact
+        if: steps.dstguard.outputs.run == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: '.'
 
       - name: Deploy to GitHub Pages
+        if: steps.dstguard.outputs.run == 'true'
         id: deployment
         uses: actions/deploy-pages@v4

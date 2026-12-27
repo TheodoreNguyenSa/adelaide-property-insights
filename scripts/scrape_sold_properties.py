@@ -394,7 +394,7 @@ def main():
                 if is_auction:
                     item['sale_type'] = 'Auction (Đấu giá)'
                 else:
-                    item['sale_type'] = 'Private Treaty (Bán thỏa thuận)'
+                    item['sale_type'] = 'Unknown (Chưa xác minh phương thức bán)'
                     
                 all_sold_listings.append(item)
                 
@@ -402,26 +402,38 @@ def main():
     all_sold_listings.sort(key=lambda x: (x['sold_date'], x.get('price_val') or 0), reverse=True)
     
     # Calculate statistics
-    now_date = date.today()
-    date_7d = str(now_date - timedelta(days=7))
-    date_14d = str(now_date - timedelta(days=14))
-    date_30d = str(now_date - timedelta(days=30))
-    
-    sold_7d = [x for x in all_sold_listings if x['sold_date'] >= date_7d]
-    sold_14d = [x for x in all_sold_listings if x['sold_date'] >= date_14d]
-    sold_30d = [x for x in all_sold_listings if x['sold_date'] >= date_30d]
+    # Cutoffs anchored to the latest sold_date in the data (inclusive windows),
+    # so a stale scrape never silently reports 'last 7 days' against today.
+    ref_date = max((x['sold_date'] for x in all_sold_listings), default=str(date.today()))
+    ref = date.fromisoformat(ref_date)
+    def window(days):
+        lo = str(ref - timedelta(days=days - 1))
+        return [x for x in all_sold_listings if lo <= x['sold_date'] <= ref_date]
+    sold_7d, sold_14d, sold_30d = window(7), window(14), window(30)
     
     disclosed_prices = [x['price_val'] for x in all_sold_listings if x['price_val']]
     median_price = int(sorted(disclosed_prices)[len(disclosed_prices)//2]) if disclosed_prices else 0
     
     private_treaty_count = sum(1 for x in all_sold_listings if 'Private Treaty' in x['sale_type'])
+    unknown_method_count = sum(1 for x in all_sold_listings if 'Unknown' in x['sale_type'])
+    import collections as _c, statistics as _st
+    _by_year = _c.Counter(x['sold_date'][:4] for x in all_sold_listings)
+    _med_year = {}
+    for _y in sorted(_by_year):
+        _ps = [x['price_val'] for x in all_sold_listings if x['sold_date'].startswith(_y) and x['price_val']]
+        _med_year[_y] = {'records': _by_year[_y], 'priced': len(_ps),
+                         'median_disclosed': int(_st.median(_ps)) if _ps else None}
     auction_count = sum(1 for x in all_sold_listings if 'Auction' in x['sale_type'])
     disclosed_count = len(disclosed_prices)
     undisclosed_count = len(all_sold_listings) - disclosed_count
     
     summary = {
         'last_updated': datetime.now().isoformat(),
-        'total_sold_all_2026': len(all_sold_listings),
+        'total_sold_all_years': len(all_sold_listings),
+        'records_by_year': dict(sorted(_by_year.items())),
+        'median_by_year': _med_year,
+        'reference_date': ref_date,
+        'unknown_sale_method_count': unknown_method_count,
         'total_sold_last_7_days': len(sold_7d),
         'total_sold_last_14_days': len(sold_14d),
         'total_sold_last_30_days': len(sold_30d),

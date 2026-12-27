@@ -9,14 +9,27 @@
 <!-- LATEST-DATA:START -->
 ## 📅 SỐ LIỆU MỚI NHẤT (Cập nhật 27/12/2026)
 
-*Tự động tổng hợp từ dữ liệu quét mới nhất ngày 27/12/2026 — các chương phân tích bên dưới giữ nguyên bối cảnh lịch sử.*
+*Tự động tổng hợp từ dữ liệu quét mới nhất ngày 27/12/2026; cửa sổ 7/14/30 ngày tính lùi từ ngày bán gần nhất trong dữ liệu (2026-12-25). Các chương phân tích bên dưới giữ nguyên bối cảnh lịch sử.*
 
-- **Nhà vừa bán 7 ngày qua:** 19 căn · **14 ngày:** 76 căn · **30 ngày:** 238 căn
-- **Giá bán trung vị (công khai):** $1,125,000 AUD · Đã công bố giá: 4,427 căn
-- **Tổng giao dịch đã chốt trong khu vực an toàn (2026):** 8,343 căn (Bán thỏa thuận: 8,326 · Đấu giá: 17)
-- **Nhà 3 phòng ngủ dưới $1.2M đang chào bán (danh sách rút gọn):** 47 căn, giá rao trung vị $1,000,000 AUD
-- **Bất động sản an toàn đang chào bán (quét mở rộng):** 377 căn
-- **Đấu giá Domain gần nhất trong dữ liệu (26/09/2026):** tỷ lệ chốt 39.2%, giá trung vị $917,750 AUD, 31/103 căn đã bán
+- **Nhà vừa bán 7 ngày gần nhất:** 23 căn (có giá công bố: 11, trung vị giá công bố: $953,000 AUD)
+- **Nhà vừa bán 14 ngày gần nhất:** 82 căn (có giá công bố: 35, trung vị giá công bố: $953,000 AUD)
+- **Nhà vừa bán 30 ngày gần nhất:** 247 căn (có giá công bố: 102, trung vị giá công bố: $938,125 AUD)
+- **Giao dịch năm 2024:** 1,481 bản ghi (có giá công bố: 739, trung vị giá công bố: $1,100,000 AUD; đấu giá xác minh: 1, còn lại chưa xác minh phương thức bán)
+- **Giao dịch năm 2025:** 3,050 bản ghi (có giá công bố: 1,662, trung vị giá công bố: $1,145,000 AUD; đấu giá xác minh: 1, còn lại chưa xác minh phương thức bán)
+- **Giao dịch năm 2026:** 3,812 bản ghi (có giá công bố: 2,026, trung vị giá công bố: $1,120,000 AUD; đấu giá xác minh: 15, còn lại chưa xác minh phương thức bán)
+- **Tổng bản ghi mọi năm trong bộ dữ liệu:** 8,343 (2024: 1,481, 2025: 3,050, 2026: 3,812) — không phải riêng năm 2026.
+- **Nhà 3 phòng ngủ đang chào bán (danh sách rút gọn):** 19 căn có giá kiểm chứng ≤ $1.2M (trung vị giá rao $1,000,000 AUD); 27 căn chưa công bố giá (không tính là dưới $1.2M); 1 căn giá trên $1.2M. Tổng danh sách: 47 căn.
+- **Bất động sản đang chào bán (quét mở rộng):** 196 căn có giá kiểm chứng ≤ $1.2M (trung vị giá rao $890,000 AUD); 174 căn chưa công bố giá (không tính là dưới $1.2M); 7 căn giá trên $1.2M. Tổng danh sách: 377 căn.
+
+### Báo cáo thị trường bên ngoài mới nhất (kiểm tra 27/12/2026)
+
+*Chỉ số tháng 12/2026 chưa công bố tại thời điểm kiểm tra 27/12/2026 (thường công bố đầu tháng 1/2027); kỳ mới nhất hiện có là tháng 11/2026.*
+
+- **Cotality (formerly CoreLogic) — Home Value Index** (kỳ: November 2026 (results to 30/11/2026); công bố: 01/12/2026): Adelaide: giá trị nhà ở trung vị $902,994; tháng -1.6%, quý -4.6%, năm +0.6%. Nhà riêng (houses) trung vị $962,292 (-1.6% tháng, +0.7% năm); căn hộ (units) $651,996 (-1.9% tháng, -0.3% năm). Nguồn: https://discover.cotality.com/hubfs/Article-Reports/COTALITY%20HVI%20DEC%202026%20FINAL.pdf
+- **PropTrack / realestate.com.au (REA Group) — Home Price Index / Home Price Report** (kỳ: November 2026; công bố: 01/12/2026): Adelaide (mọi loại nhà ở): trung vị $887,000; tháng -1.0% (giảm mạnh nhất trong các thủ phủ, tháng thứ hai liên tiếp), năm -0.4%, thấp hơn đỉnh -5.3%. Nguồn: https://cdn.rea-group.com/wp-content/uploads/2026/12/01091522/realestatecomau-Home-Price-Report-November-2026.pdf
+- **Domain — House Price Report** (kỳ: September quarter 2026; công bố: Quarterly (Sep 2026 quarter)): Adelaide: giá nhà riêng trung vị $1,095,429; căn hộ trung vị $584,389 (quý 9/2026, theo phương pháp của Domain). Nguồn: https://reastats.com/cities/adelaide
+- **Domain — Adelaide auction results (preliminary)** (kỳ: Week 13–19/12/2026 (latest before summer break 20/12–29/01); công bố: 19/12/2026): Đấu giá Adelaide tuần 13–19/12/2026 (sơ bộ): tỷ lệ chốt 22%, 32/148 kết quả báo cáo đã bán, giá trung vị $860,000. Domain tạm ngưng công bố 20/12–29/01. Nguồn: https://www.domain.com.au/auction-results/adelaide/
+- **SA Valuer-General / REISA — Median house sales by quarter** (kỳ: September quarter 2026; công bố: 16/10/2026): Nhà riêng khu vực đô thị Adelaide trung vị $950,000 (quý 9/2026; quý 6/2026: $975,000) theo thống kê giao dịch đã chốt của Valuer-General. Nguồn: https://www.valuergeneral.sa.gov.au/News-and-Publications/publisheddataandstatistics
 
 <!-- LATEST-DATA:END -->
 

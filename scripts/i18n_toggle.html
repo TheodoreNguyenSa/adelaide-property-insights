@@ -1,10 +1,11 @@
 <!-- Bilingual VI/EN toggle: dictionary-based, no network calls. Injected by scripts/build_website.py -->
 <style>
-  #langToggle{position:fixed;top:76px;right:16px;z-index:9999;display:flex;background:rgba(15,23,42,.95);border:1px solid rgba(56,189,248,.45);border-radius:999px;padding:3px;box-shadow:0 6px 20px rgba(15,23,42,.35);font-family:'Plus Jakarta Sans',-apple-system,sans-serif}
+  #langToggle{display:inline-flex;flex:none;background:rgba(30,41,59,.95);border:1px solid rgba(56,189,248,.45);border-radius:999px;padding:3px;font-family:'Plus Jakarta Sans',-apple-system,sans-serif}
+  .navbar{flex-wrap:wrap;gap:8px}
+  @media(max-width:720px){.nav-links{display:none}.navbar{padding:10px 12px}.brand-title{font-size:16px}#langToggle button{padding:5px 10px}}
   #langToggle button{border:0;background:transparent;color:#cbd5e1;font-weight:800;font-size:12px;letter-spacing:.5px;padding:6px 14px;border-radius:999px;cursor:pointer;transition:all .15s}
   #langToggle button.active{background:linear-gradient(135deg,#2563eb,#0284c7);color:#fff}
   #langToggle button:hover{color:#fff}
-  @media(max-width:640px){#langToggle{top:auto;bottom:16px;right:12px}}
 </style>
 <div id="langToggle" role="group" aria-label="Language / Ngôn ngữ">
   <button type="button" data-lang="vi">VI</button>
@@ -14,6 +15,75 @@
 (function(){
 "use strict";
 var DICT = {
+"Adelaide: giá trị nhà ở trung vị $902,994; tháng -1.6%, quý -4.6%, năm +0.6%. Nhà riêng (houses) trung vị $962,292 (-1.6% tháng, +0.7% năm); căn hộ (units) $651,996 (-1.9% tháng, -0.3% năm).":"Adelaide median dwelling value $902,994; -1.6% month, -4.6% quarter, +0.6% year. Houses $962,292 (-1.6% m, +0.7% y); units $651,996 (-1.9% m, -0.3% y).",
+"Adelaide (mọi loại nhà ở): trung vị $887,000; tháng -1.0% (giảm mạnh nhất trong các thủ phủ, tháng thứ hai liên tiếp), năm -0.4%, thấp hơn đỉnh -5.3%.":"Adelaide all dwellings median $887,000; -1.0% month (largest capital-city fall, second month running), -0.4% year, -5.3% from peak.",
+"Adelaide: giá nhà riêng trung vị $1,095,429; căn hộ trung vị $584,389 (quý 9/2026, theo phương pháp của Domain).":"Adelaide median house price $1,095,429; median unit price $584,389 (September quarter 2026, Domain methodology).",
+"Đấu giá Adelaide tuần 13–19/12/2026 (sơ bộ): tỷ lệ chốt 22%, 32/148 kết quả báo cáo đã bán, giá trung vị $860,000. Domain tạm ngưng công bố 20/12–29/01.":"Adelaide auctions week 13–19 Dec 2026 (preliminary): 22% clearance, 32 sold of 148 reported, median $860,000. Domain pauses reporting 20 Dec–29 Jan.",
+"Nhà riêng khu vực đô thị Adelaide trung vị $950,000 (quý 9/2026; quý 6/2026: $975,000) theo thống kê giao dịch đã chốt của Valuer-General.":"Metropolitan Adelaide median house sale price $950,000 (Sep quarter 2026; Jun quarter 2026: $975,000), Valuer-General settled-sales statistics.",
+"5. Chỉ Số Tội Phạm SAPOL (Tham Khảo)":"5. SAPOL Crime Index (Reference)",
+"8. Xu Hướng Giá & Đấu Giá (Lịch Sử)":"8. Price & Auction Trends (Historical)",
+"9. Chu Kỳ Nhà Bán & Giá 2 Năm":"9. Two-Year Sales & Price Cycle",
+"10. Loại Nhà & Số Phòng Ngủ":"10. Property Type & Bedrooms",
+"11. Nhà Bán Theo 6 Vùng An Toàn":"11. Sales by 6 Regions",
+"12. Chu Kỳ Tuần: Loại Nhà & Số PN":"12. Weekly Cycle: Type & Bedrooms",
+"📈 BĐ 9: Chu Kỳ 2 Năm →":"📈 Chart 9: Two-Year Cycle →",
+"🏡 BĐ 10: Loại Nhà & PN →":"🏡 Chart 10: Type & Bedrooms →",
+"🛡️ BĐ 11: 6 Vùng An Toàn →":"🛡️ Chart 11: 6 Regions →",
+"📆 BĐ 12: Tuần Loại Nhà & PN →":"📆 Chart 12: Weekly Type & Bedrooms →",
+"Nguồn:":"Sources:",
+"Cỡ mẫu & ngày:":"Sample size & dates:",
+"Phương thức bán:":"Sale method:",
+"Thuế & vay:":"Duty & loans:",
+"tin rao và giao dịch tổng hợp từ các cổng công khai (Domain, realestate.com.au/Homely), đấu giá Domain, chỉ số SAPOL, và báo cáo bên ngoài ghi rõ ở Market Snapshot (Cotality, PropTrack/REA, Domain, SA Valuer-General/REISA). Trang không sở hữu dữ liệu gốc; quyền tái phân phối thuộc về nguồn — số liệu chỉ để tham khảo.":"listings and transactions compiled from public portals (Domain, realestate.com.au/Homely), Domain auctions, SAPOL indices, and the external reports cited in Market Snapshot (Cotality, PropTrack/REA, Domain, SA Valuer-General/REISA). This site does not own the source data; redistribution rights remain with the sources — figures are indicative only.",
+"mọi chỉ số chính ghi kỳ dữ liệu, ngày cập nhật và cỡ mẫu (n). Cửa sổ 7/14/30 ngày tính lùi từ ngày bán gần nhất trong dữ liệu, không phải từ hôm nay nếu dữ liệu cũ.":"every headline metric shows its data period, update date and sample size (n). 7/14/30-day windows count back from the latest sold date in the data, not from today if the data is older.",
+"chỉ tính trên giao dịch/tin rao có giá công bố; căn chưa công bố giá không bao giờ được tính là dưới $1.2M.":"calculated only from sales/listings with a disclosed price; undisclosed-price homes are never counted as under $1.2M.",
+"chỉ ghi \"đấu giá\" khi đối chiếu được; còn lại ghi \"chưa xác minh\", không suy đoán bán thỏa thuận.":"only labelled \"auction\" when cross-verified; everything else is \"not verified\", never assumed private treaty.",
+"chỉ số tội phạm theo vùng chỉ mang tính tham khảo tương đối, không phải cam kết an toàn tuyệt đối cho bất kỳ địa chỉ nào.":"area crime indices are a relative reference only, not a guarantee of absolute safety for any address.",
+"ranh giới trường thay đổi theo địa chỉ cụ thể và năm nhập học — kiểm tra tại Department for Education SA trước khi quyết định.":"school zones vary by exact address and intake year — check with the Department for Education SA before deciding.",
+"thang thuế trước bạ theo RevenueSA (kiểm tra 27/12/2026); miễn thuế first-home chỉ cho nhà mới/off-the-plan/đất xây nhà, không trần giá. Đây là ước tính, không phải tư vấn tài chính/pháp lý.":"stamp duty scale per RevenueSA (checked 27/12/2026); first-home relief applies only to new/off-the-plan/vacant-land builds, with no value cap. Estimates only, not financial or legal advice.",
+"🏠 Báo Cáo Căn Nhà Theo Địa Chỉ":"🏠 Address Property Report",
+"Nhập địa chỉ hoặc chọn suburb để tạo báo cáo từ dữ liệu giao dịch của trang. Chỉ mang tính tham khảo, không phải định giá.":"Enter an address or pick a suburb to generate a report from this site's transaction data. Indicative only, not a valuation.",
+"Tạo Báo Cáo":"Generate Report",
+"In Báo Cáo":"Print Report",
+
+"📉 Số Liệu Mới Nhất (T11/2026)":"📉 Latest Figures (Nov 2026)",
+"📉 Số Liệu Mới Nhất T11/2026":"📉 Latest Figures Nov 2026",
+"📥 Tải Báo Cáo PDF":"📥 Download PDF Report",
+"🧮 Bảng Tính Vay & Chi Phí Mua Nhà":"🧮 Mortgage & Buying-Cost Calculator",
+"CỔNG PHÂN TÍCH BẤT ĐỘNG SẢN GREATER ADELAIDE":"GREATER ADELAIDE PROPERTY ANALYSIS PORTAL",
+"Lọc Theo SAPOL*":"SAPOL-Referenced Screening*",
+"Tham khảo chỉ số tội phạm SAPOL; loại trừ Elizabeth, Salisbury, Morphett Vale. *Không phải cam kết an toàn tuyệt đối.":"SAPOL crime indices are a relative reference only; Elizabeth, Salisbury and Morphett Vale excluded. *Not a guarantee of absolute safety.",
+"5 Trường Top":"5 Top Schools",
+"📉 Market Snapshot — Số Liệu Thị Trường Mới Nhất":"📉 Market Snapshot — Latest Market Figures",
+"Nguồn / Báo cáo":"Source / Report","Kỳ dữ liệu":"Data period","Số liệu Adelaide":"Adelaide figures","Liên kết":"Link","Nguồn":"Source",
+"Dữ liệu tự tổng hợp của trang":"This site's own compiled data",
+"Báo cáo PropTrack tháng 9–10/2026 ở phần dưới là tài liệu lịch sử. Biểu đồ PNG và PDF dài hiện chỉ có tiếng Việt.":"The Sep–Oct 2026 PropTrack report below is historical. Chart PNGs and the long-form PDF are currently Vietnamese only.",
+"Ven Biển Henley/Brighton":"Henley/Brighton Coast",
+"Danh Sách Bất Động Sản Đang Rao (":"Current Listings (",
+"Giao Dịch Đã Ghi Nhận • Phương Thức Bán Chỉ Ghi Khi Xác Minh Được":"Recorded Transactions • Sale Method Shown Only When Verified",
+"Theo dõi sát sao các bất động sản vừa giao dịch thành công trên 137 vùng an toàn tại Adelaide. Đầy đủ cả hình thức đàm phán thông thường và đấu giá.":"Recent completed transactions across the 137 suburbs in scope. Sale method is shown only where verified.",
+"🛡️ Phạm Vi Quét: 137 Suburb (theo tiêu chí trang)":"🛡️ Scope: 137 Suburbs (site criteria)",
+"Trung Vị Giá Công Bố — Năm Hiện Tại":"Median Disclosed Price — Current Year",
+"Chưa Xác Minh Phương Thức Bán":"Sale Method Not Verified",
+"Không suy đoán là bán thỏa thuận khi nguồn không ghi rõ":"Never assumed to be private treaty when the source does not say so",
+"Bán Qua Sàn Đấu Giá":"Sold at Auction",
+"Mọi hình thức":"All sale methods","Bán thỏa thuận (Private Treaty)":"Private Treaty (verified only)","Bán đấu giá (Auction)":"Auction",
+"Mọi trạng thái giá":"All price statuses","Đã công bố giá":"Price disclosed","Chờ công bố (Bảo mật)":"Price undisclosed",
+"Ngày bán mới nhất":"Most recent sale date","Ngày bán & Địa chỉ / Suburb":"Sale date & Address / Suburb",
+"Loại hình / Phòng":"Type / Rooms","Hình thức bán":"Sale method","Mức giá chốt":"Sold price","Thao tác":"Action",
+"Dữ Liệu Đấu Giá Chính Thức Từ Domain.com.au • Adelaide":"Official Auction Data From Domain.com.au • Adelaide",
+"🔨 Đấu Giá Adelaide — Dữ Liệu Lịch Sử Trong Bộ Dữ Liệu (26/09/2026)":"🔨 Adelaide Auctions — Historical Data in This Dataset (26/09/2026)",
+"Theo dõi sát sao áp lực thị trường qua tỷ lệ chốt thành công (Clearance Rate) và danh sách chi tiết các căn nhà bán tại sàn đấu giá.":"Clearance rate and detailed auction results. This dataset is historical; see Market Snapshot for the latest week.",
+"Xem trang gốc trên Domain.com.au →":"View original on Domain.com.au →",
+"Tỷ Lệ Chốt Thành Công":"Clearance Rate","Giá Trung Vị Đấu Giá":"Median Auction Price",
+"Căn Đã Bán / Đưa Ra Đấu Giá":"Sold / Listed for Auction","Bán trước + Bán tại sàn":"Sold prior + sold at auction",
+"Không Đạt Giá Kỳ Vọng (Passed In)":"Passed In",
+"🔎 Phương Pháp, Nguồn Dữ Liệu & Giới Hạn (Methodology)":"🔎 Methodology, Sources & Limitations",
+"Toàn Văn Báo Cáo — Mở Tự Do":"Full Report — Open Access",
+"📖 Đọc Toàn Bộ Báo Cáo":"📖 Read the Full Report",
+"📖 Xem Toàn Bộ Trang 2 & 3":"📖 View All of Pages 2 & 3",
+"Thuộc diện Miễn Thuế Trước Bạ":"First-home stamp duty relief",
+
 "Toan Nguyen In OZ | Cổng Thông Tin Bất Động Sản Greater Adelaide":"Toan Nguyen In OZ | Greater Adelaide Property Intelligence Portal",
 "🏡 Tìm Nhà (0)":"🏡 Find a Home (0)",
 "📉 Báo Cáo Tháng 9 (-0.6%)":"📉 September Report (-0.6%)",
@@ -318,6 +388,31 @@ var DICT = {
 };
 /* Pattern rules for strings containing live numbers/dates */
 var PATTERNS = [
+[/^🛡️ Dữ Liệu Có Nguồn & Ngày Rõ Ràng • Cập nhật lúc (.+)$/,"🛡️ Sourced & Dated Data • Updated $1"],
+[/^Hệ thống tự động tổng hợp (\d+) tin rao \(trong đó (\d+) căn có giá kiểm chứng ≤ \$1\.2M AUD, (\d+) căn chưa công bố giá\).*$/,"Automatically compiled $1 listings ($2 with verified price ≤ $1.2M AUD, $3 price undisclosed), cross-checked against public school zones and SAPOL indices (reference only, not a guarantee of absolute safety)."],
+[/^Vừa Bán \((\d+) căn\/30 ngày tới (.+) • Trung vị giá công bố 30 ngày \$(.+)k, n=(\d+)\)$/,"Recently sold ($1 in 30 days to $2 • 30-day median disclosed price $$$3k, n=$4)"],
+[/^Báo cáo bên ngoài mới nhất \(kiểm tra (.+)\)\. Chỉ số tháng 12\/2026 chưa công bố.*$/,"Latest external reports (checked $1). December 2026 indices had not been published as at $1 (usually released in early January); the latest available period is November 2026. Every metric shows its source, data period and publication date; different methodologies give different results and are not directly comparable."],
+[/^\(cập nhật (.+), ngày bán gần nhất (.+)\): 7 ngày (\d+) căn · 14 ngày (\d+) căn · 30 ngày (\d+) căn \(trung vị giá công bố 30 ngày \$(.+) AUD, cỡ mẫu có giá n=(\d+)\)\. Tổng bản ghi mọi năm: ([\d,]+) \((.+)\) — trung vị giá công bố năm hiện tại \$(.+) AUD \(n=([\d,]+)\)\. Đấu giá xác minh: (\d+); chưa xác minh phương thức bán: ([\d,]+)\. Tin rao: (\d+) căn giá kiểm chứng ≤ \$1\.2M, (\d+) căn chưa công bố giá, (\d+) căn trên \$1\.2M\.$/,"(updated $1, latest sold date $2): 7 days $3 · 14 days $4 · 30 days $5 (30-day median disclosed price $$$6 AUD, priced sample n=$7). All-years records: $8 ($9) — current-year median disclosed price $$$10 AUD (n=$11). Verified auctions: $12; sale method not verified: $13. Listings: $14 verified ≤ $1.2M, $15 price undisclosed, $16 over $1.2M."],
+[/^\* Dữ liệu lịch sử trong bộ dữ liệu của trang, nguồn Domain Group, ngày (.+) — không phải tuần hiện tại\..*$/,"* Historical data in this site's dataset, source Domain Group, dated $1 — not the current week. See Market Snapshot for the latest auction week (Domain 13–19/12/2026, preliminary)."],
+
+[/^🏡 Tìm Nhà \((\d+)\)$/,"🏡 Find a Home ($1)"],
+[/^🤝 Nhà Vừa Bán \((\d+)\)$/,"🤝 Recently Sold ($1)"],
+[/^🔨 Đấu Giá \(Dữ Liệu (.+)\)$/,"🔨 Auctions (Data $1)"],
+[/^🔍 Khảo Sát (\d+) Nhà Đang Bán$/,"🔍 Browse $1 Current Listings"],
+[/^🤝 Xem (\d+) Nhà Vừa Bán \(30 ngày\)$/,"🤝 View $1 Recently Sold (30 days)"],
+[/^(\d+) Căn$/,"$1 Homes"],
+[/^(\d+) Căn \(7 Ngày\)$/,"$1 Homes (7 Days)"],
+[/^Tin Rao Đang Chào Bán \((\d+) giá ≤ \$1\.2M · (\d+) chưa công bố giá\)$/,"Current Listings ($1 verified ≤ $1.2M · $2 price undisclosed)"],
+[/^Giá Rao Trung Vị \(chỉ (\d+) căn giá kiểm chứng ≤ \$1\.2M\)$/,"Median Asking Price (only $1 verified ≤ $1.2M)"],
+[/^Tất cả \((\d+)\)$/,"All ($1)"],
+[/^14 ngày: (\d+) căn • 30 ngày: (\d+) căn$/,"14 days: $1 · 30 days: $2"],
+[/^(\d+) Căn Đấu Giá$/,"$1 Auction Sales"],
+[/^Trong (\d+) ngày qua \((\d+) căn\)$/,"Last $1 days ($2 homes)"],
+[/^Tất cả \((\d+) căn\)$/,"All ($1 homes)"],
+[/^Công bố: (.+)$/,"Published: $1"],
+[/^Cỡ mẫu có giá năm hiện tại: n=([\d,]+); tổng bản ghi mọi năm ([\d,]+) \((.+)\)$/,"Current-year priced sample: n=$1; all-years records $2 ($3)"],
+[/^Chiếm ([\d.]+)% tổng bản ghi mọi năm$/,"$1% of all-years records"],
+
  [/^📅 SỐ LIỆU MỚI NHẤT \(Cập nhật (.+)\)$/,"📅 LATEST FIGURES (Updated $1)"],
  [/^Nhà vừa bán 7 ngày qua:$/,"Homes sold in past 7 days:"],
  [/^🏡 Tìm Nhà \((\d+)\)$/,"🏡 Find a Home ($1)"],
@@ -459,10 +554,26 @@ function setLang(lang){
   current=lang;
   try{ localStorage.setItem('adelaide-property-lang',lang); }catch(e){}
   document.documentElement.lang = lang==='en' ? 'en' : 'vi';
-  document.querySelectorAll('#langToggle button').forEach(function(b){ b.classList.toggle('active',b.dataset.lang===lang); });
+  var slot=document.getElementById('langToggleSlot');
+if(slot){ slot.appendChild(document.getElementById('langToggle')); }
+var notice=document.createElement('div');
+notice.id='enLongformNotice';
+notice.style.cssText='display:none;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:10px 16px;font-size:13px;text-align:center;font-weight:600';
+notice.textContent='English mode: navigation, tables, Market Snapshot and calculator are translated. The long-form 10-chapter report, chart images and PDFs remain in Vietnamese.';
+var nav=document.querySelector('.navbar');
+if(nav&&nav.parentNode){ nav.parentNode.insertBefore(notice,nav.nextSibling); }
+document.querySelectorAll('#langToggle button').forEach(function(b){ b.classList.toggle('active',b.dataset.lang===lang); });
   applyTo(document.body,lang);
   if(document.title) document.title = lang==='en' ? translateText("Toan Nguyen In OZ | Cổng Thông Tin Bất Động Sản Greater Adelaide") : "Toan Nguyen In OZ | Cổng Thông Tin Bất Động Sản Greater Adelaide";
 }
+var slot=document.getElementById('langToggleSlot');
+if(slot){ slot.appendChild(document.getElementById('langToggle')); }
+var notice=document.createElement('div');
+notice.id='enLongformNotice';
+notice.style.cssText='display:none;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:10px 16px;font-size:13px;text-align:center;font-weight:600';
+notice.textContent='English mode: navigation, tables, Market Snapshot and calculator are translated. The long-form 10-chapter report, chart images and PDFs remain in Vietnamese.';
+var nav=document.querySelector('.navbar');
+if(nav&&nav.parentNode){ nav.parentNode.insertBefore(notice,nav.nextSibling); }
 document.querySelectorAll('#langToggle button').forEach(function(b){
   b.addEventListener('click',function(){ setLang(b.dataset.lang); });
 });
