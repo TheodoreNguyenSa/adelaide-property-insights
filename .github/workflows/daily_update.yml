@@ -54,6 +54,25 @@ jobs:
         run: |
           python scripts/scrape_sold_properties.py
 
+      - name: Guard Against Empty Sold Data
+        run: |
+          python - <<'PYEOF'
+          import json, subprocess, sys
+          try:
+              with open('data/recently_sold_properties.json', encoding='utf-8') as f:
+                  listings = json.load(f).get('listings', [])
+          except Exception as e:
+              listings = []
+              print(f'::warning::Could not read sold data ({e})')
+          if not listings:
+              print('::warning::Sold scraper returned 0 listings; restoring previous data so charts keep yesterday\'s figures.')
+              subprocess.run(['git', 'checkout', '--',
+                              'data/recently_sold_properties.json',
+                              'data/recently_sold_properties.csv'], check=False)
+          else:
+              print(f'Sold listings OK: {len(listings)}')
+          PYEOF
+
       - name: Generate Analytical Charts
         run: |
           python scripts/generate_charts.py
