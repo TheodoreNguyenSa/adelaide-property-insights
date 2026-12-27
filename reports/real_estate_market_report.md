@@ -15,6 +15,7 @@
 - **Giá bán trung vị (công khai):** $1,125,000 AUD · Đã công bố giá: 4,427 căn
 - **Tổng giao dịch đã chốt trong khu vực an toàn (2026):** 8,343 căn (Bán thỏa thuận: 8,326 · Đấu giá: 17)
 - **Nhà 3 phòng ngủ dưới $1.2M đang chào bán (danh sách rút gọn):** 47 căn, giá rao trung vị $1,000,000 AUD
+- **Bất động sản an toàn đang chào bán (quét mở rộng):** 377 căn
 - **Đấu giá Domain gần nhất trong dữ liệu (26/09/2026):** tỷ lệ chốt 39.2%, giá trung vị $917,750 AUD, 31/103 căn đã bán
 
 <!-- LATEST-DATA:END -->
