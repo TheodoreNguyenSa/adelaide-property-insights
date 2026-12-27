@@ -83,6 +83,10 @@ jobs:
           python scripts/generate_charts10_11_sold_breakdown.py
           python scripts/generate_chart12_weekly_breakdown_type_bed.py
 
+      - name: Refresh Report Latest Figures
+        run: |
+          python scripts/update_report_data.py
+
       - name: Build Web Dashboard (index.html)
         run: |
           python scripts/build_website.py

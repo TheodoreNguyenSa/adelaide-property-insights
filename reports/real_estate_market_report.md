@@ -6,6 +6,19 @@
 
 ---
 
+<!-- LATEST-DATA:START -->
+## 📅 SỐ LIỆU MỚI NHẤT (Cập nhật 27/12/2026)
+
+*Tự động tổng hợp từ dữ liệu quét mới nhất ngày 27/12/2026 — các chương phân tích bên dưới giữ nguyên bối cảnh lịch sử.*
+
+- **Nhà vừa bán 7 ngày qua:** 19 căn · **14 ngày:** 76 căn · **30 ngày:** 238 căn
+- **Giá bán trung vị (công khai):** $1,125,000 AUD · Đã công bố giá: 4,427 căn
+- **Tổng giao dịch đã chốt trong khu vực an toàn (2026):** 8,343 căn (Bán thỏa thuận: 8,326 · Đấu giá: 17)
+- **Nhà 3 phòng ngủ dưới $1.2M đang chào bán (danh sách rút gọn):** 47 căn, giá rao trung vị $1,000,000 AUD
+- **Đấu giá Domain gần nhất trong dữ liệu (26/09/2026):** tỷ lệ chốt 39.2%, giá trung vị $917,750 AUD, 31/103 căn đã bán
+
+<!-- LATEST-DATA:END -->
+
 ## MỤC LỤC
 1. [TỔNG QUAN BỘ DỮ LIỆU TOÀN VÙNG (375 BẤT ĐỘNG SẢN AN TOÀN TRÊN 140+ SUBURB)](#1-tổng-quan-bộ-dữ-liệu-toàn-vùng-375-bất-động-sản-an-toàn-trên-140-suburb)
 2. [LÝ GIẢI BỨC TRANH NGUỒN HÀNG TẠI CÁC SUBURB THƯỢNG LƯU (UNLEY PARK, TOORAK GARDENS, MALVERN)](#2-lý-giải-bức-tranh-nguồn-hàng-tại-các-suburb-thượng-lưu-unley-park-toorak-gardens-malvern)

@@ -3739,6 +3739,13 @@ def build():
 </body>
 </html>
 """
+    # Inject bilingual VI/EN toggle (dictionary-based, see scripts/i18n_toggle.html)
+    i18n_path = BASE_DIR / 'scripts' / 'i18n_toggle.html'
+    if i18n_path.exists():
+        snippet = i18n_path.read_text(encoding='utf-8')
+        if 'id="langToggle"' not in html_content:
+            html_content = html_content.replace('</body>', snippet + '\n</body>', 1)
+
     with open(OUTPUT_INDEX, 'w', encoding='utf-8') as f:
         f.write(html_content)
     print(f"Interactive website successfully built at: {OUTPUT_INDEX}")
