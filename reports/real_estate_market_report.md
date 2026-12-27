@@ -18,8 +18,8 @@
 - **Giao dịch năm 2025:** 3,050 bản ghi (có giá công bố: 1,662, trung vị giá công bố: $1,145,000 AUD; đấu giá xác minh: 1, còn lại chưa xác minh phương thức bán)
 - **Giao dịch năm 2026:** 3,812 bản ghi (có giá công bố: 2,026, trung vị giá công bố: $1,120,000 AUD; đấu giá xác minh: 15, còn lại chưa xác minh phương thức bán)
 - **Tổng bản ghi mọi năm trong bộ dữ liệu:** 8,343 (2024: 1,481, 2025: 3,050, 2026: 3,812) — không phải riêng năm 2026.
-- **Nhà 3 phòng ngủ đang chào bán (danh sách rút gọn):** 19 căn có giá kiểm chứng ≤ $1.2M (trung vị giá rao $1,000,000 AUD); 27 căn chưa công bố giá (không tính là dưới $1.2M); 1 căn giá trên $1.2M. Tổng danh sách: 47 căn.
-- **Bất động sản đang chào bán (quét mở rộng):** 196 căn có giá kiểm chứng ≤ $1.2M (trung vị giá rao $890,000 AUD); 174 căn chưa công bố giá (không tính là dưới $1.2M); 7 căn giá trên $1.2M. Tổng danh sách: 377 căn.
+- **Nhà 3 phòng ngủ đang chào bán (danh sách rút gọn):** 19 căn giá rao cận dưới ≤ $1.2M (trong đó 3 căn khoảng giá vượt $1.2M) (trung vị giá rao $1,000,000 AUD); 27 căn chưa công bố giá (không tính là dưới $1.2M); 1 căn giá trên $1.2M. Tổng danh sách: 47 căn.
+- **Bất động sản đang chào bán (quét mở rộng):** 196 căn giá rao cận dưới ≤ $1.2M (trong đó 12 căn khoảng giá vượt $1.2M) (trung vị giá rao $890,000 AUD); 174 căn chưa công bố giá (không tính là dưới $1.2M); 7 căn giá trên $1.2M. Tổng danh sách: 377 căn.
 
 ### Báo cáo thị trường bên ngoài mới nhất (kiểm tra 27/12/2026)
 
@@ -27,11 +27,13 @@
 
 - **Cotality (formerly CoreLogic) — Home Value Index** (kỳ: November 2026 (results to 30/11/2026); công bố: 01/12/2026): Adelaide: giá trị nhà ở trung vị $902,994; tháng -1.6%, quý -4.6%, năm +0.6%. Nhà riêng (houses) trung vị $962,292 (-1.6% tháng, +0.7% năm); căn hộ (units) $651,996 (-1.9% tháng, -0.3% năm). Nguồn: https://discover.cotality.com/hubfs/Article-Reports/COTALITY%20HVI%20DEC%202026%20FINAL.pdf
 - **PropTrack / realestate.com.au (REA Group) — Home Price Index / Home Price Report** (kỳ: November 2026; công bố: 01/12/2026): Adelaide (mọi loại nhà ở): trung vị $887,000; tháng -1.0% (giảm mạnh nhất trong các thủ phủ, tháng thứ hai liên tiếp), năm -0.4%, thấp hơn đỉnh -5.3%. Nguồn: https://cdn.rea-group.com/wp-content/uploads/2026/12/01091522/realestatecomau-Home-Price-Report-November-2026.pdf
-- **Domain — House Price Report** (kỳ: September quarter 2026; công bố: Quarterly (Sep 2026 quarter)): Adelaide: giá nhà riêng trung vị $1,095,429; căn hộ trung vị $584,389 (quý 9/2026, theo phương pháp của Domain). Nguồn: https://reastats.com/cities/adelaide
+- **Domain — House Price Report** (kỳ: September quarter 2026; công bố: Quarterly (Sep 2026 quarter)): Adelaide: giá nhà riêng trung vị $1,095,429; căn hộ trung vị $584,389 (quý 9/2026, theo phương pháp của Domain). Nguồn: https://www.domain.com.au/news/sydney-house-prices-fall-82000-in-90-days-1571984/
 - **Domain — Adelaide auction results (preliminary)** (kỳ: Week 13–19/12/2026 (latest before summer break 20/12–29/01); công bố: 19/12/2026): Đấu giá Adelaide tuần 13–19/12/2026 (sơ bộ): tỷ lệ chốt 22%, 32/148 kết quả báo cáo đã bán, giá trung vị $860,000. Domain tạm ngưng công bố 20/12–29/01. Nguồn: https://www.domain.com.au/auction-results/adelaide/
 - **SA Valuer-General / REISA — Median house sales by quarter** (kỳ: September quarter 2026; công bố: 16/10/2026): Nhà riêng khu vực đô thị Adelaide trung vị $950,000 (quý 9/2026; quý 6/2026: $975,000) theo thống kê giao dịch đã chốt của Valuer-General. Nguồn: https://www.valuergeneral.sa.gov.au/News-and-Publications/publisheddataandstatistics
 
 <!-- LATEST-DATA:END -->
+
+> **Lưu ý niên đại:** 10 chương phân tích bên dưới viết theo dữ liệu khảo sát gốc (375 căn / 140+ suburb). Số liệu mới nhất ở khối đầu báo cáo và Market Snapshot trên trang; khi hai nơi khác nhau, lấy số mới nhất.
 
 ## MỤC LỤC
 1. [TỔNG QUAN BỘ DỮ LIỆU TOÀN VÙNG (375 BẤT ĐỘNG SẢN AN TOÀN TRÊN 140+ SUBURB)](#1-tổng-quan-bộ-dữ-liệu-toàn-vùng-375-bất-động-sản-an-toàn-trên-140-suburb)
@@ -143,7 +145,7 @@ Phân tích toàn diện hơn 7,000 giao dịch thực tế đã chốt (Bao g�
 ![Chart 9: 2-Year Weekly Sales Volume and Sold Price History](charts/chart9_2year_weekly_sales_volume_price.png)
 
 ### 📊 Biểu đồ 10: Phân Tích Lượng Nhà Đã Bán & Giá Chốt Theo Loại Hình (House, Townhouse, Unit, Apartment) & Số Phòng Ngủ
-Phân tích chi tiết trên toàn bộ 8,121 giao dịch thực tế đã chốt trong khu vực 137 suburb an toàn:
+Phân tích chi tiết trên bộ giao dịch khảo sát gốc (8,121 giao dịch tại thời điểm viết chương, khu vực 137 suburb theo tiêu chí trang; số liệu hiện hành xem khối SỐ LIỆU MỚI NHẤT ở đầu báo cáo):
 - **Khối lượng bán theo loại hình (Volume by Property Type):**
   - **House (Nhà riêng biệt lập):** Chiếm ưu thế tuyệt đối với **5,930 căn (73.0%)** tổng giao dịch.
   - **Unit / Villa (Căn hộ thấp tầng):** Đứng thứ hai với **1,317 căn (16.2%)**, đóng vai trò phân khúc thanh khoản cao cho người mua nhà lần đầu và người về hưu (downsizers).
@@ -315,7 +317,7 @@ Theo báo cáo chính thống *PropTrack Home Price Report* của Chuyên gia Ki
    - *Trường học:* **Unley High School Prestigious Zone**.
 2. **[3/40 Windsor Road, Glenunga SA 5064](https://www.homely.com.au/homes/3-40-windsor-road-glenunga-sa-5064/13354639)**  
    - *Giá:* **$1,050,000 - $1,100,000** | 3PN • 2WC • 1Xe (Villa Trệt)
-   - *Trường học:* **100% Zoned Glenunga International High (GIHS)** | Cự ly: **1.24 km**.
+   - *Trường học:* **Trong vùng tuyển sinh Glenunga International High (GIHS) theo dữ liệu khảo sát gốc — kiểm tra lại theo địa chỉ & năm nhập học tại education.sa.gov.au** | Cự ly: **1.24 km**.
 3. **[6/2 Cross Street, Fullarton SA 5063](https://www.homely.com.au/homes/6-2-cross-street-fullarton-sa-5063/13455168)**  
    - *Giá:* **$850,000 - $920,000** | 3PN • 1WC • 1Xe (Courtyard Home)
    - *Trường học:* Dual Zone GIHS / Unley High | Cự ly: **1.24 km**.

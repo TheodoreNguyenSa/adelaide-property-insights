@@ -384,15 +384,26 @@ var DICT = {
 "Tính toán chi phí & dòng tiền vay mua căn nhà này":"Calculate loan cost & cash flow for this home",
 "Tính toán chi phí & số tiền trả mỗi tuần/năm cho căn nhà này":"Calculate cost & weekly/yearly repayments for this home",
 "Xem ảnh & chi tiết bài đăng gốc 100% chính xác":"View photos & details of the original listing",
-"Tìm bài đăng căn nhà này trên sàn Domain.com.au qua Google":"Find this home's listing on Domain.com.au via Google"
+"Tìm bài đăng căn nhà này trên sàn Domain.com.au qua Google":"Find this home's listing on Domain.com.au via Google",
+"Báo Cáo Theo Địa Chỉ":"Address Report",
+"Chưa xác minh phương thức bán":"Sale method not verified",
+"❓ Chưa Xác Minh":"❓ Not Verified",
+"100 giao dịch gần nhất (mọi năm, xếp theo ngày bán)":"Latest 100 sales (all years, by sold date)",
+"Hiển thị":"Showing","Xem thêm":"Load more",
+"Giá rao cận dưới ≤ $1.2M (khoảng giá có thể vượt $1.2M)":"Asking-price lower bound ≤ $1.2M (range may exceed $1.2M)",
+"Giả định (sửa được)":"Assumption (editable)",
+"Chi phí chưa gồm: điều chỉnh council/water/ESL, phí PEXA, bảo hiểm, lãi vay.":"Excluded: council/water/ESL adjustments, PEXA fee, insurance, loan interest.",
+"Phí chuyển nhượng Land Services SA (Real Property (Fees) Notice 2026, áp dụng từ 01/07/2026, kiểm tra 27/12/2026 — landservices.com.au):":"Land Services SA transfer registration fee (Real Property (Fees) Notice 2026, from 1 Jul 2026, checked 27 Dec 2026 — landservices.com.au):",
+"Chương dài viết theo dữ liệu khảo sát gốc; số liệu mới nhất ở Market Snapshot và khối đầu báo cáo.":"Long-form chapters use the original survey data; latest figures are in the Market Snapshot and the report header block.",
+"mọi năm":"all years","gần nhất":"latest",
 };
 /* Pattern rules for strings containing live numbers/dates */
 var PATTERNS = [
 [/^🛡️ Dữ Liệu Có Nguồn & Ngày Rõ Ràng • Cập nhật lúc (.+)$/,"🛡️ Sourced & Dated Data • Updated $1"],
-[/^Hệ thống tự động tổng hợp (\d+) tin rao \(trong đó (\d+) căn có giá kiểm chứng ≤ \$1\.2M AUD, (\d+) căn chưa công bố giá\).*$/,"Automatically compiled $1 listings ($2 with verified price ≤ $1.2M AUD, $3 price undisclosed), cross-checked against public school zones and SAPOL indices (reference only, not a guarantee of absolute safety)."],
+[/^Hệ thống tự động tổng hợp (\d+) tin rao \(trong đó (\d+) căn có giá kiểm chứng ≤ \$1\.2M AUD, (\d+) căn chưa công bố giá\).*$/,"Automatically compiled $1 listings ($2 with verified price ≤ $$1.2M AUD, $3 price undisclosed), cross-checked against public school zones and SAPOL indices (reference only, not a guarantee of absolute safety)."],
 [/^Vừa Bán \((\d+) căn\/30 ngày tới (.+) • Trung vị giá công bố 30 ngày \$(.+)k, n=(\d+)\)$/,"Recently sold ($1 in 30 days to $2 • 30-day median disclosed price $$$3k, n=$4)"],
 [/^Báo cáo bên ngoài mới nhất \(kiểm tra (.+)\)\. Chỉ số tháng 12\/2026 chưa công bố.*$/,"Latest external reports (checked $1). December 2026 indices had not been published as at $1 (usually released in early January); the latest available period is November 2026. Every metric shows its source, data period and publication date; different methodologies give different results and are not directly comparable."],
-[/^\(cập nhật (.+), ngày bán gần nhất (.+)\): 7 ngày (\d+) căn · 14 ngày (\d+) căn · 30 ngày (\d+) căn \(trung vị giá công bố 30 ngày \$(.+) AUD, cỡ mẫu có giá n=(\d+)\)\. Tổng bản ghi mọi năm: ([\d,]+) \((.+)\) — trung vị giá công bố năm hiện tại \$(.+) AUD \(n=([\d,]+)\)\. Đấu giá xác minh: (\d+); chưa xác minh phương thức bán: ([\d,]+)\. Tin rao: (\d+) căn giá kiểm chứng ≤ \$1\.2M, (\d+) căn chưa công bố giá, (\d+) căn trên \$1\.2M\.$/,"(updated $1, latest sold date $2): 7 days $3 · 14 days $4 · 30 days $5 (30-day median disclosed price $$$6 AUD, priced sample n=$7). All-years records: $8 ($9) — current-year median disclosed price $$$10 AUD (n=$11). Verified auctions: $12; sale method not verified: $13. Listings: $14 verified ≤ $1.2M, $15 price undisclosed, $16 over $1.2M."],
+[/^\(cập nhật (.+), ngày bán gần nhất (.+)\): 7 ngày (\d+) căn · 14 ngày (\d+) căn · 30 ngày (\d+) căn \(trung vị giá công bố 30 ngày \$(.+) AUD, cỡ mẫu có giá n=(\d+)\)\. Tổng bản ghi mọi năm: ([\d,]+) \((.+)\) — trung vị giá công bố năm hiện tại \$(.+) AUD \(n=([\d,]+)\)\. Đấu giá xác minh: (\d+); chưa xác minh phương thức bán: ([\d,]+)\. Tin rao: (\d+) căn giá kiểm chứng ≤ \$1\.2M, (\d+) căn chưa công bố giá, (\d+) căn trên \$1\.2M\.$/,"(updated $1, latest sold date $2): 7 days $3 · 14 days $4 · 30 days $5 (30-day median disclosed price $$$6 AUD, priced sample n=$7). All-years records: $8 ($9) — current-year median disclosed price $$$10 AUD (n=$11). Verified auctions: $12; sale method not verified: $13. Listings: $14 verified ≤ $$1.2M, $15 price undisclosed, $16 over $1.2M."],
 [/^\* Dữ liệu lịch sử trong bộ dữ liệu của trang, nguồn Domain Group, ngày (.+) — không phải tuần hiện tại\..*$/,"* Historical data in this site's dataset, source Domain Group, dated $1 — not the current week. See Market Snapshot for the latest auction week (Domain 13–19/12/2026, preliminary)."],
 
 [/^🏡 Tìm Nhà \((\d+)\)$/,"🏡 Find a Home ($1)"],
@@ -402,8 +413,8 @@ var PATTERNS = [
 [/^🤝 Xem (\d+) Nhà Vừa Bán \(30 ngày\)$/,"🤝 View $1 Recently Sold (30 days)"],
 [/^(\d+) Căn$/,"$1 Homes"],
 [/^(\d+) Căn \(7 Ngày\)$/,"$1 Homes (7 Days)"],
-[/^Tin Rao Đang Chào Bán \((\d+) giá ≤ \$1\.2M · (\d+) chưa công bố giá\)$/,"Current Listings ($1 verified ≤ $1.2M · $2 price undisclosed)"],
-[/^Giá Rao Trung Vị \(chỉ (\d+) căn giá kiểm chứng ≤ \$1\.2M\)$/,"Median Asking Price (only $1 verified ≤ $1.2M)"],
+[/^Tin Rao Đang Chào Bán \((\d+) giá ≤ \$1\.2M · (\d+) chưa công bố giá\)$/,"Current Listings ($1 verified ≤ $$1.2M · $2 price undisclosed)"],
+[/^Giá Rao Trung Vị \(chỉ (\d+) căn giá kiểm chứng ≤ \$1\.2M\)$/,"Median Asking Price (only $1 verified ≤ $$1.2M)"],
 [/^Tất cả \((\d+)\)$/,"All ($1)"],
 [/^14 ngày: (\d+) căn • 30 ngày: (\d+) căn$/,"14 days: $1 · 30 days: $2"],
 [/^(\d+) Căn Đấu Giá$/,"$1 Auction Sales"],
@@ -484,7 +495,12 @@ var PATTERNS = [
  [/^Nhà riêng biệt lập, Đất ([\d,]+) m²$/,"Detached house, $1 m² land"],
  [/^Nhà riêng có đất ([\d,]+) m²$/,"House on $1 m² land"],
  [/^139 vùng ngoại ô$/,"139 suburbs"],
- [/^([\d,]+) vùng ngoại ô$/,"$1 suburbs"]
+ [/^([\d,]+) vùng ngoại ô$/,"$1 suburbs"],
+[/^Hệ thống tự động tổng hợp (\d+) tin rao \(trong đó (\d+) căn giá rao cận dưới ≤ \$1\.2M AUD \(trong đó (\d+) căn khoảng giá vượt \$1\.2M\), (\d+) căn chưa công bố giá\).*$/,"Automatically compiled $1 listings ($2 with asking-price lower bound ≤ $$1.2M AUD, of which $3 ranges exceed $$1.2M; $4 price undisclosed), cross-checked against public school zones and SAPOL indices (reference only, not a guarantee of absolute safety)."],
+[/^Tin Rao Đang Chào Bán \((\d+) giá rao cận dưới ≤ \$1\.2M, (\d+) khoảng giá vượt · (\d+) chưa công bố giá\)$/,"Current Listings ($1 asking-price lower bound ≤ $$1.2M, $2 ranges exceed · $3 price undisclosed)"],
+[/^Giá Rao Trung Vị \(chỉ (\d+) căn giá rao cận dưới ≤ \$1\.2M\)$/,"Median Asking Price (only $1 asking-price lower bound ≤ $$1.2M)"],
+[/^Hiển thị (\d+) \/ ([\d,]+)$/,"Showing $1 / $2"],
+[/^Năm hiện tại: (\d+) · Lịch sử: (\d+) · Chiếm ([\d.]+)% tổng bản ghi mọi năm$/,"Current year: $1 · Historical: $2 · $3% of all-years records"]
 ];
 /* Phrase fallbacks inside longer prose (longest first at runtime) */
 var PHRASES = [
@@ -517,7 +533,7 @@ function translateText(t){
   if(!trimmed) return t;
   var lead=t.slice(0,t.length-t.trimStart().length), trail=t.slice(t.trimEnd().length);
   if(Object.prototype.hasOwnProperty.call(DICT,trimmed)) return lead+DICT[trimmed]+trail;
-  for(var i=0;i<PATTERNS.length;i++){ if(PATTERNS[i][0].test(trimmed)) return lead+trimmed.replace(PATTERNS[i][0],PATTERNS[i][1])+trail; }
+  for(var i=0;i<PATTERNS.length;i++){ if(PATTERNS[i]&&PATTERNS[i][0].test(trimmed)) return lead+trimmed.replace(PATTERNS[i][0],function(){var args=arguments;return PATTERNS[i][1].replace(/\$\$|\$(\d{1,2})/g,function(m,g){return m==='$$'?'$':(args[+g]||'');});})+trail; }
   if(!/[À-ỹ]/.test(trimmed)) return t;
   var out=trimmed, changed=false;
   for(var j=0;j<PHRASES.length;j++){ if(out.indexOf(PHRASES[j][0])!==-1){ out=out.split(PHRASES[j][0]).join(PHRASES[j][1]); changed=true; } }
@@ -556,9 +572,9 @@ function setLang(lang){
   document.documentElement.lang = lang==='en' ? 'en' : 'vi';
   var slot=document.getElementById('langToggleSlot');
 if(slot){ slot.appendChild(document.getElementById('langToggle')); }
-var notice=document.createElement('div');
+var notice=document.getElementById('enLongformNotice')||document.createElement('div');
 notice.id='enLongformNotice';
-notice.style.cssText='display:none;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:10px 16px;font-size:13px;text-align:center;font-weight:600';
+notice.style.cssText='display:'+(lang==='en'?'block':'none')+';background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:10px 16px;font-size:13px;text-align:center;font-weight:600';
 notice.textContent='English mode: navigation, tables, Market Snapshot and calculator are translated. The long-form 10-chapter report, chart images and PDFs remain in Vietnamese.';
 var nav=document.querySelector('.navbar');
 if(nav&&nav.parentNode){ nav.parentNode.insertBefore(notice,nav.nextSibling); }
@@ -568,9 +584,9 @@ document.querySelectorAll('#langToggle button').forEach(function(b){ b.classList
 }
 var slot=document.getElementById('langToggleSlot');
 if(slot){ slot.appendChild(document.getElementById('langToggle')); }
-var notice=document.createElement('div');
+var notice=document.getElementById('enLongformNotice')||document.createElement('div');
 notice.id='enLongformNotice';
-notice.style.cssText='display:none;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:10px 16px;font-size:13px;text-align:center;font-weight:600';
+notice.style.cssText='display:'+(current==='en'?'block':'none')+';background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:10px 16px;font-size:13px;text-align:center;font-weight:600';
 notice.textContent='English mode: navigation, tables, Market Snapshot and calculator are translated. The long-form 10-chapter report, chart images and PDFs remain in Vietnamese.';
 var nav=document.querySelector('.navbar');
 if(nav&&nav.parentNode){ nav.parentNode.insertBefore(notice,nav.nextSibling); }

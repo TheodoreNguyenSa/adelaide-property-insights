@@ -1,0 +1,128 @@
+<!-- Address report module JS (injected by build_website.py). Locale-aware, XSS-safe. -->
+<script>
+(function(){
+'use strict';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+window.__escHtml=esc;
+function lang(){try{return localStorage.getItem('adelaide-property-lang')==='en'?'en':'vi';}catch(e){return 'vi';}}
+var L={
+vi:{enter:'Vui lòng nhập địa chỉ hoặc suburb.',notFoundSub:'Không tìm thấy suburb này trong dữ liệu của trang. Hãy chọn một suburb từ danh sách gợi ý.',
+report:'Báo cáo',exact:'Địa chỉ khớp chính xác trong dữ liệu',soldOn:'bán ngày',price:'giá',undisclosed:'chưa công bố',bed:'PN',bath:'tắm',car:'xe',land:'đất',
+choose:'Có nhiều bản ghi khớp địa chỉ này. Hãy chọn đúng căn:',notExact:'Địa chỉ chính xác không có trong bộ dữ liệu của trang — báo cáo dưới đây là bối cảnh suburb',
+region:'Khu vực',distRef:'khoảng cách tham chiếu trung vị',source:'Nguồn',sourceTxt:'dữ liệu giao dịch tự tổng hợp của trang (data/recently_sold_properties.json), ngày bán gần nhất trong suburb',
+sample:'Cỡ mẫu',records:'bản ghi',priced:'có giá công bố',medianAll:'Trung vị giá bán công bố toàn kỳ',volume:'Khối lượng bán',days:'ngày',homes:'căn',backFrom:'tính lùi từ',
+year:'Năm',recordsH:'Bản ghi',pricedH:'Có giá',medianH:'Trung vị giá công bố',comps:'Giao dịch so sánh gần nhất tại',compWhy:'Tiêu chí so sánh: cùng suburb, có giá công bố, bán trong 12 tháng gần nhất tính từ ngày bán mới nhất của suburb',
+filtered:'đã lọc đúng loại hình/phòng ngủ đã chọn',few:'Chỉ có',few2:'giao dịch đáp ứng đủ tiêu chí lọc trong 12 tháng; danh sách dưới đây giữ nguyên bộ lọc (không tự bỏ lọc). Bỏ bớt bộ lọc để xem thêm.',
+unfilteredNote:'Không áp dụng bộ lọc loại hình/phòng ngủ.',
+dateH:'Ngày bán',addrH:'Địa chỉ',typeH:'Loại',roomsH:'PN/Tắm/Xe',landH:'Đất',priceH:'Giá bán',distH:'Cách trung tâm',methodH:'Phương thức',
+range:'Khoảng giá tham khảo từ',range2:'giao dịch so sánh trên',rangeNote:'min–max thực tế của mẫu so sánh, trung vị',notVal:'Đây không phải định giá.',
+disclaimer:'Chỉ mang tính tham khảo (indicative only, not a valuation). Giá thực tế phụ thuộc tình trạng nhà, vị trí cụ thể và thời điểm; hãy tham khảo định giá viên/đại lý được cấp phép trước khi quyết định.',
+unknown:'Chưa xác minh',auction:'Đấu giá (xác minh)',km:'km'},
+en:{enter:'Please enter an address or suburb.',notFoundSub:'This suburb was not found in the site dataset. Please choose a suburb from the suggestions.',
+report:'Report',exact:'Exact address match in the dataset',soldOn:'sold on',price:'price',undisclosed:'not disclosed',bed:'bed',bath:'bath',car:'car',land:'land',
+choose:'Multiple records match this address. Please choose the correct home:',notExact:'The exact address is not in the site dataset — the report below is suburb context for',
+region:'Region',distRef:'median reference distance',source:'Source',sourceTxt:'site-compiled sales dataset (data/recently_sold_properties.json), latest sold date in suburb',
+sample:'Sample size',records:'records',priced:'with disclosed price',medianAll:'Median disclosed sale price, all years',volume:'Sales volume',days:'days',homes:'homes',backFrom:'counted back from',
+year:'Year',recordsH:'Records',pricedH:'Priced',medianH:'Median disclosed price',comps:'Most recent comparable sales in',compWhy:'Comparable criteria: same suburb, disclosed price, sold within the last 12 months from the suburb\u2019s latest sold date',
+filtered:'filtered exactly by the selected property type/bedrooms',few:'Only',few2:'sales meet all filters within 12 months; the list below keeps your filters (filters are never silently dropped). Remove a filter to see more.',
+unfilteredNote:'No property-type/bedroom filter applied.',
+dateH:'Sold date',addrH:'Address',typeH:'Type',roomsH:'Bed/Bath/Car',landH:'Land',priceH:'Sale price',distH:'Distance to CBD',methodH:'Method',
+range:'Indicative range from the',range2:'comparable sales above',rangeNote:'actual min–max of the comparable sample, median',notVal:'This is not a valuation.',
+disclaimer:'Indicative only, not a valuation. Actual price depends on condition, exact location and timing; consult a licensed valuer/agent before deciding.',
+unknown:'Not verified',auction:'Auction (verified)',km:'km'}};
+function t(){return L[lang()];}
+function suburbs(){var s={};(window.soldListings||[]).forEach(function(x){if(x.suburb)s[x.suburb]=1;});return Object.keys(s).sort();}
+function fill(){var dl=document.getElementById('addrSuburbs');if(!dl)return;dl.textContent='';
+ suburbs().forEach(function(s){var o=document.createElement('option');o.value=s;dl.appendChild(o);});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fill);else fill();
+document.addEventListener('soldDataReady',fill);
+/* Normalisation keeps unit numbers: "1/5 Way Ave" -> "1 5 way ave"; a leading
+   "unit 1" / "u1" is kept as its own token, never dropped. */
+function norm(s){return (s||'').toLowerCase()
+ .replace(/\b(unit|u|apt|apartment|lot)\s*(\d+)/g,'unit $2')
+ .replace(/[/,]/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
+function money(n){return n?('$'+Math.round(n).toLocaleString('en-AU')+' AUD'):'—';}
+function median(a){if(!a.length)return null;a=a.slice().sort(function(x,y){return x-y;});
+ var m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2;}
+function method(x){return /auction/i.test(x.sale_type||'')?t().auction:t().unknown;}
+var pendingChoice=null;
+window.__addrChoose=function(i){
+ if(!pendingChoice||!pendingChoice[i])return;
+ var inp=document.getElementById('addrInput');inp.value=pendingChoice[i].address+', '+pendingChoice[i].suburb;
+ window.generateAddressReport(pendingChoice[i]);};
+window.generateAddressReport=function(chosen){
+ var T=t(),out=document.getElementById('addrReportOut');
+ var q=(document.getElementById('addrInput').value||'').trim();
+ var type=document.getElementById('addrType').value;
+ var beds=document.getElementById('addrBeds').value;
+ var data=window.soldListings||[];
+ if(!q){out.innerHTML='<p>'+esc(T.enter)+'</p>';return;}
+ var nq=norm(q);
+ /* Exact = full normalised address equality (unit included), optionally with
+    suburb appended. Prefix matches are NOT exact. */
+ function canon(addr,sub){var a=norm(addr).replace(/\bsa\s+\d{4}\b/g,' ').replace(/\s+/g,' ').trim();
+   var ns=norm(sub); if(ns&&a.slice(-ns.length)===ns)a=a.slice(0,-ns.length).trim(); return a;}
+ var nqCanon=canon(q,'');
+ suburbs().forEach(function(s){var ns=norm(s);
+   if(nqCanon.slice(-ns.length)===ns)nqCanon=nqCanon.slice(0,-ns.length).trim();});
+ var exact=data.filter(function(x){return canon(x.address,x.suburb)===nqCanon;});
+ var sub=null;
+ suburbs().forEach(function(s){if(nq.indexOf(norm(s))>=0&&(!sub||s.length>sub.length))sub=s;});
+ if(!sub&&exact.length)sub=exact[0].suburb;
+ if(!sub){out.innerHTML='<p>'+esc(T.notFoundSub)+'</p>';return;}
+ if(exact.length>1&&!chosen){
+   pendingChoice=exact;
+   out.innerHTML='<p><strong>'+esc(T.choose)+'</strong></p>'+exact.map(function(x,i){
+     return '<p><button type="button" onclick="window.__addrChoose('+i+')" style="padding:8px 14px;border:1.5px solid #2563eb;border-radius:8px;background:#eff6ff;font-weight:700;cursor:pointer;">'
+      +esc(x.address)+', '+esc(x.suburb)+' — '+esc(T.soldOn)+' '+esc(x.sold_date)+', '+esc(x.price_val?money(x.price_val):T.undisclosed)+'</button></p>';}).join('');
+   out.focus&&out.focus();return;}
+ var exactShown=chosen?[chosen]:exact;
+ var rows=data.filter(function(x){return x.suburb===sub;});
+ var ref=rows.reduce(function(a,x){return x.sold_date>a?x.sold_date:a;},'');
+ var refD=new Date(ref+'T00:00:00');
+ function vol(days){var lo=new Date(refD);lo.setDate(lo.getDate()-days+1);
+   return rows.filter(function(x){var d=new Date(x.sold_date+'T00:00:00');return d>=lo&&d<=refD;}).length;}
+ var priced=rows.filter(function(x){return x.price_val;});
+ var byYear={};rows.forEach(function(x){var y=x.sold_date.slice(0,4);(byYear[y]=byYear[y]||[]).push(x);});
+ var yearRows=Object.keys(byYear).sort().map(function(y){
+   var r=byYear[y],pr=r.filter(function(x){return x.price_val;});
+   return '<tr><td>'+esc(y)+'</td><td>'+r.length+'</td><td>'+pr.length+'</td><td>'+esc(money(median(pr.map(function(x){return x.price_val;}))))+'</td></tr>';}).join('');
+ /* Comparables: last 12 months, exact bedroom match 1-4, 5+ means >=5.
+    Filters are never silently dropped. */
+ var lo12=new Date(refD);lo12.setDate(lo12.getDate()-364);
+ function bedOk(x){if(!beds)return true;var b=+beds;return b>=5?(x.bedrooms>=5):(x.bedrooms===b);}
+ var comps=rows.filter(function(x){var d=new Date(x.sold_date+'T00:00:00');
+   return x.price_val&&d>=lo12&&d<=refD&&(!type||x.property_type===type)&&bedOk(x);})
+  .sort(function(a,b){return b.sold_date.localeCompare(a.sold_date);}).slice(0,10);
+ var compPrices=comps.map(function(x){return x.price_val;});
+ var range=compPrices.length?money(Math.min.apply(null,compPrices))+' – '+money(Math.max.apply(null,compPrices)):'—';
+ var compRows=comps.map(function(x){
+   return '<tr><td>'+esc(x.sold_date)+'</td><td>'+esc(x.address)+'</td><td>'+esc(x.property_type||'—')+'</td><td>'
+    +esc(x.bedrooms||'—')+'/'+esc(x.bathrooms||'—')+'/'+esc(x.carspaces||'—')+'</td><td>'+esc(x.land_size||'—')+'</td><td>'
+    +esc(x.distance_km_from_wilgena!=null?x.distance_km_from_wilgena+' '+T.km:'—')+'</td><td>'+esc(method(x))+'</td><td>'+esc(money(x.price_val))+'</td></tr>';}).join('');
+ var exactHtml=exactShown.length?exactShown.map(function(x){
+   return '<p><strong>'+esc(T.exact)+':</strong> '+esc(x.address)+', '+esc(x.suburb)+' — '+esc(T.soldOn)+' '+esc(x.sold_date)+', '+esc(T.price)+' '
+    +esc(x.price_val?money(x.price_val):T.undisclosed)+', '+esc(x.property_type||'')+', '+esc(x.bedrooms||'—')+' '+esc(T.bed)+' / '
+    +esc(x.bathrooms||'—')+' '+esc(T.bath)+' / '+esc(x.carspaces||'—')+' '+esc(T.car)+', '+esc(T.land)+' '+esc(x.land_size||'—')
+    +', '+esc(T.methodH)+': '+esc(method(x))+'.</p>';}).join('')
+  :'<p><strong>'+esc(T.notExact)+' '+esc(sub)+'.</strong></p>';
+ var region=rows.length?(rows[0].region||'—'):'—';
+ var dist=rows.filter(function(x){return x.distance_km_from_wilgena!=null;}).map(function(x){return x.distance_km_from_wilgena;});
+ var filterNote=(type||beds)?(' ('+T.filtered+')'):(' ('+T.unfilteredNote+')');
+ var fewNote=((type||beds)&&comps.length<3)?'<p style="color:#b45309;font-weight:600;">'+esc(T.few)+' '+comps.length+' '+esc(T.few2)+'</p>':'';
+ out.innerHTML='<h3 style="color:#1e3a8a;">'+esc(T.report)+': '+esc(q)+' ('+esc(sub)+')</h3>'+exactHtml
+  +'<p><strong>'+esc(T.region)+':</strong> '+esc(region)+(dist.length?(' · '+esc(T.distRef)+' '+median(dist).toFixed(1)+' '+esc(T.km)):'')
+  +' · <strong>'+esc(T.source)+':</strong> '+esc(T.sourceTxt)+': '+esc(ref)
+  +' · <strong>'+esc(T.sample)+':</strong> '+rows.length+' '+esc(T.records)+' ('+priced.length+' '+esc(T.priced)+').</p>'
+  +'<p><strong>'+esc(T.medianAll)+':</strong> '+esc(money(median(priced.map(function(x){return x.price_val;}))))
+  +' · <strong>'+esc(T.volume)+':</strong> 30 '+esc(T.days)+' '+vol(30)+' · 90 '+esc(T.days)+' '+vol(90)+' · 365 '+esc(T.days)+' '+vol(365)+' '+esc(T.homes)+' ('+esc(T.backFrom)+' '+esc(ref)+').</p>'
+  +'<div class="report-table-wrapper"><table style="width:100%;border-collapse:collapse;font-size:12.5px;"><thead><tr><th>'+esc(T.year)+'</th><th>'+esc(T.recordsH)+'</th><th>'+esc(T.pricedH)+'</th><th>'+esc(T.medianH)+'</th></tr></thead><tbody>'+yearRows+'</tbody></table></div>'
+  +'<h4 style="margin:14px 0 6px;">'+esc(T.comps)+' '+esc(sub)+esc(filterNote)+'</h4>'
+  +'<p style="font-size:12px;color:#64748b;">'+esc(T.compWhy)+'.</p>'+fewNote
+  +'<div class="report-table-wrapper"><table style="width:100%;border-collapse:collapse;font-size:12.5px;"><thead><tr><th>'+esc(T.dateH)+'</th><th>'+esc(T.addrH)+'</th><th>'+esc(T.typeH)+'</th><th>'+esc(T.roomsH)+'</th><th>'+esc(T.landH)+'</th><th>'+esc(T.distH)+'</th><th>'+esc(T.methodH)+'</th><th>'+esc(T.priceH)+'</th></tr></thead><tbody>'+compRows+'</tbody></table></div>'
+  +'<p><strong>'+esc(T.range)+' '+comps.length+' '+esc(T.range2)+':</strong> '+esc(range)+' ('+esc(T.rangeNote)+' '+esc(money(median(compPrices)))+'). '+esc(T.notVal)+'</p>'
+  +'<p style="color:#64748b;font-size:12px;">'+esc(T.disclaimer)+'</p>';
+ if(out.focus)out.focus();
+};
+})();
+</script>

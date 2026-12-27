@@ -87,12 +87,13 @@ def main():
 
     def shortlist(rows, label):
         verified = [p for p in rows if p.get("price_min") and p["price_min"] <= 1_200_000]
+        cross = [p for p in verified if p.get("price_max") and p["price_max"] > 1_200_000]
         unknown = [p for p in rows if not p.get("price_min")]
         over = [p for p in rows if p.get("price_min") and p["price_min"] > 1_200_000]
         prices = [p["price_min"] for p in verified]
         med = statistics.median(prices) if prices else None
         return (
-            f"- **{label}:** {len(verified)} căn có giá kiểm chứng ≤ $1.2M"
+            f"- **{label}:** {len(verified)} căn giá rao cận dưới ≤ $1.2M (trong đó {len(cross)} căn khoảng giá vượt $1.2M)"
             + (f" (trung vị giá rao {money(med)})" if med else "")
             + f"; {len(unknown)} căn chưa công bố giá (không tính là dưới $1.2M)"
             + (f"; {len(over)} căn giá trên $1.2M" if over else "")

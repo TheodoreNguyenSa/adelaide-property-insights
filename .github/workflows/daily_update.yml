@@ -27,50 +27,72 @@ jobs:
   update-and-deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: DST guard (scheduled runs only fire at 06:00 Adelaide)
+      - name: DST guard (choose by triggering cron, tolerate late queueing)
         id: dstguard
         run: |
           if [ "${{ github.event_name }}" != "schedule" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          HOUR=$(TZ=Australia/Adelaide date +%H)
-          echo "Adelaide hour: $HOUR"
-          if [ "$HOUR" = "06" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; echo "Duplicate DST slot - remaining steps skipped"; fi
+          # Decide from WHICH cron fired + current Adelaide UTC offset, not
+          # the wall-clock hour, so a late-queued run is not skipped.
+          OFFSET=$(TZ=Australia/Adelaide date +%z)
+          CRON="${{ github.event.schedule }}"
+          echo "Cron: $CRON Adelaide offset: $OFFSET"
+          # 19:30 UTC is 06:00 ACDT (+1030); 20:30 UTC is 06:00 ACST (+0930)
+          if { [ "$CRON" = "30 19 * * *" ] && [ "$OFFSET" = "+1030" ]; } || { [ "$CRON" = "30 20 * * *" ] && [ "$OFFSET" = "+0930" ]; }; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"; echo "Wrong-season DST slot - remaining steps skipped"
+          fi
+      - name: Idempotency guard (skip if today's data already committed)
+        id: idem
+        if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true' && github.event_name == 'schedule'
+        run: |
+          git fetch --depth 1 origin main 2>/dev/null || true
+          TODAY=$(TZ=Australia/Adelaide date +%F)
+          LAST=$(git log -1 --format=%cs origin/main 2>/dev/null || echo none)
+          MSG=$(git log -1 --format=%s origin/main 2>/dev/null || echo none)
+          echo "Today $TODAY last commit $LAST $MSG"
+          if [ "$LAST" = "$TODAY" ] && echo "$MSG" | grep -q 'daily market update'; then
+            echo "already=true" >> "$GITHUB_OUTPUT"; echo "Today's update already committed - skipping duplicate"
+          else
+            echo "already=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Checkout repository
-        if: steps.dstguard.outputs.run == 'true'
+        if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Set up Python
-        if: steps.dstguard.outputs.run == 'true'
+        if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: 'pip'
 
       - name: Install dependencies
-        if: steps.dstguard.outputs.run == 'true'
+        if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           playwright install --with-deps chromium
 
       - name: Run Safe Listings & Market Scraper
-        if: steps.dstguard.outputs.run == 'true'
+        if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
         run: |
           python scripts/scrape_expanded_safe.py
 
       - name: Scrape Domain Adelaide Weekly Auction Results
-        if: steps.dstguard.outputs.run == 'true'
+        if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
         run: |
           python scripts/scrape_domain_auction.py
 
       - name: Scrape All Recently Sold Properties (Private Treaty & Auction)
-        if: steps.dstguard.outputs.run == 'true'
+        if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
         run: |
           python scripts/scrape_sold_properties.py
 
       - name: Guard Against Empty Sold Data
-        if: steps.dstguard.outputs.run == 'true'
+        if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
         run: |
           python - <<'PYEOF'
           import json, subprocess, sys
@@ -89,8 +111,42 @@ jobs:
               print(f'Sold listings OK: {len(listings)}')
           PYEOF
 
+      - name: Data quality guards (schema, anomalies, staleness)
+        if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
+        run: |
+          python - <<'PYEOF'
+          import json, datetime, collections
+          def load(p):
+              try: return json.load(open(p, encoding='utf-8'))
+              except Exception as e: print(f'::warning::Cannot read {p}: {e}'); return None
+          sold = load('data/recently_sold_properties.json') or {}
+          rows = sold.get('listings', [])
+          assert rows, 'sold listings empty after guard'
+          for k in ('address','suburb','sold_date','sale_type'):
+              missing = sum(1 for x in rows if not x.get(k))
+              if missing: print(f'::warning::sold schema: {missing} rows missing {k}')
+          prices = [x['price_val'] for x in rows if x.get('price_val')]
+          weird = [p for p in prices if p < 50000 or p > 20000000]
+          if weird: print(f'::warning::price anomalies: {len(weird)} outside 50k-20m')
+          ref = max((x.get('sold_date','') for x in rows), default='')
+          age = (datetime.date.today() - datetime.date.fromisoformat(ref)).days if ref else 999
+          if age > 14: print(f'::warning::sold data stale: latest {ref} ({age} days)')
+          subs = collections.Counter(x.get('suburb') for x in rows)
+          print(f'sold OK: {len(rows)} rows, {len(subs)} suburbs, latest {ref}')
+          for name in ('expanded_safe_listings_under_1.2m','active_listings_under_1.2m'):
+              d = load(f'data/{name}.json')
+              n = len(d) if isinstance(d, list) else 0
+              if n == 0: print(f'::warning::{name} empty - dashboard will show updating state')
+              else: print(f'{name} OK: {n}')
+          auc = load('data/domain_weekly_auction_results.json') or {}
+          adate = str(auc.get('auction_date',''))[:10]
+          if adate:
+              aage = (datetime.date.today() - datetime.date.fromisoformat(adate)).days
+              if aage > 21: print(f'::warning::auction data stale/historical: {adate} ({aage} days) - labelled historical on site, not hidden')
+          PYEOF
+
       - name: Generate Analytical Charts
-        if: steps.dstguard.outputs.run == 'true'
+        if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
         run: |
           python scripts/generate_charts.py
           python scripts/generate_expanded_charts.py
@@ -101,22 +157,22 @@ jobs:
           python scripts/generate_chart12_weekly_breakdown_type_bed.py
 
       - name: Refresh Report Latest Figures
-        if: steps.dstguard.outputs.run == 'true'
+        if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
         run: |
           python scripts/update_report_data.py
 
       - name: Build Web Dashboard (index.html)
-        if: steps.dstguard.outputs.run == 'true'
+        if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
         run: |
           python scripts/build_website.py
 
       - name: Generate Branded PDF Report
-        if: steps.dstguard.outputs.run == 'true'
+        if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
         run: |
           python scripts/generate_pdf.py
 
       - name: Send Daily Top Properties Email Digest
-        if: steps.dstguard.outputs.run == 'true'
+        if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           RESEND_FROM: ${{ secrets.RESEND_FROM }}
@@ -129,7 +185,7 @@ jobs:
           python scripts/send_daily_email.py
 
       - name: Commit and Push Updated Data & Reports
-        if: steps.dstguard.outputs.run == 'true'
+        if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
         run: |
           git config --local user.name "Toan Nguyen IT OZ (Bot)"
           git config --local user.email "toannguyenitoz@gmail.com"
@@ -142,16 +198,16 @@ jobs:
           fi
 
       - name: Setup GitHub Pages
-        if: steps.dstguard.outputs.run == 'true'
+        if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
         uses: actions/configure-pages@v5
 
       - name: Upload Pages Artifact
-        if: steps.dstguard.outputs.run == 'true'
+        if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: '.'
 
       - name: Deploy to GitHub Pages
-        if: steps.dstguard.outputs.run == 'true'
+        if: steps.dstguard.outputs.run == 'true' && steps.idem.outputs.already != 'true'
         id: deployment
         uses: actions/deploy-pages@v4

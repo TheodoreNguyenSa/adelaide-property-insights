@@ -94,7 +94,7 @@ def generate_chart10(listings):
     ax1.set_yticklabels([type_display[t] for t in types_order], fontsize=11, fontweight='600')
     ax1.invert_yaxis()
     ax1.set_xlabel('Số Lượng Căn Nhà Đã Bán (Transactions)', fontsize=11, fontweight='bold', color='#1e293b')
-    ax1.set_title('A. Khối Lượng Nhà Bán Theo Loại Hình (Total: 8,121 Căn)', fontsize=13, fontweight='bold', color='#0f172a', pad=12)
+    ax1.set_title('A. Khối Lượng Nhà Bán Theo Loại Hình (Khảo sát gốc)', fontsize=13, fontweight='bold', color='#0f172a', pad=12)
     ax1.xaxis.set_major_formatter(ticker.StrMethodFormatter('{x:,.0f}'))
     ax1.set_xlim(0, max(vols) * 1.22)
     
