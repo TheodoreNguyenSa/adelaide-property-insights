@@ -4532,6 +4532,8 @@ setLang(current);
 <script>
 window.amplitude.init('aa2b05c5f74d0ba9a4724736c9cb8aea', {
   autocapture: false,
+  fetchRemoteConfig: false,
+  sessionReplay: { sampleRate: 0 },
   trackingOptions: { ipAddress: false, language: false, platform: false },
   identityStorage: 'none'
 });
