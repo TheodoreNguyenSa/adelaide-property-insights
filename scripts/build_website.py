@@ -3343,6 +3343,13 @@ def build():
         if 'id="langToggle"' not in html_content:
             html_content = html_content.replace('</body>', snippet + '\n</body>', 1)
 
+    # Inject Amplitude analytics (anonymous page-view counting only,
+    # see scripts/amplitude_analytics.html)
+    amp_path = BASE_DIR / 'scripts' / 'amplitude_analytics.html'
+    if amp_path.exists() and 'cdn.amplitude.com' not in html_content:
+        html_content = html_content.replace(
+            '</body>', amp_path.read_text(encoding='utf-8') + '\n</body>', 1)
+
     with open(OUTPUT_INDEX, 'w', encoding='utf-8') as f:
         f.write(html_content)
     print(f"Interactive website successfully built at: {OUTPUT_INDEX}")

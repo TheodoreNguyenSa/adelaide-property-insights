@@ -4524,5 +4524,19 @@ setLang(current);
 })();
 </script>
 
+<!-- Amplitude analytics: anonymous page-view counting only.
+     No session replay, no autocapture, no IP/language/platform tracking,
+     no persistent identity storage, no user IDs, and no typed addresses
+     or other personal data are sent. -->
+<script src="https://cdn.amplitude.com/script/aa2b05c5f74d0ba9a4724736c9cb8aea.js"></script>
+<script>
+window.amplitude.init('aa2b05c5f74d0ba9a4724736c9cb8aea', {
+  autocapture: false,
+  trackingOptions: { ipAddress: false, language: false, platform: false },
+  identityStorage: 'none'
+});
+window.amplitude.track('page_view', { app: 'property-dashboard', path: location.pathname });
+</script>
+
 </body>
 </html>
