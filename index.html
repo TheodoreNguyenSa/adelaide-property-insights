@@ -4726,5 +4726,170 @@ setLang(current);
 })();
 </script>
 
+<!-- Supabase Auth module (injected by build_website.py).
+     Public anon/publishable key only; never put a service-role key here. -->
+<style>
+#authNavBtn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;padding:7px 13px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer}
+#authNavBtn:hover{background:rgba(255,255,255,.28)}
+#authModal{position:fixed;inset:0;z-index:10001;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.72);backdrop-filter:blur(5px)}
+#authModal.active{display:flex}
+.auth-card{background:#fff;width:min(430px,100%);max-height:92vh;overflow:auto;border-radius:16px;box-shadow:0 25px 60px rgba(0,0,0,.3)}
+.auth-head{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:20px 22px;display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.auth-head h3{margin:0;font-size:19px}.auth-head p{margin:5px 0 0;color:#cbd5e1;font-size:12.5px;line-height:1.45}
+.auth-close{background:rgba(255,255,255,.16);border:0;color:#fff;width:34px;height:34px;border-radius:50%;font-size:22px;cursor:pointer;flex:none}
+.auth-tabs{display:flex;background:#f1f5f9}.auth-tab-btn{flex:1;padding:12px;border:0;background:#f1f5f9;color:#64748b;font-weight:800;cursor:pointer}
+.auth-tab-btn.active{background:#fff;color:#1e3a8a;box-shadow:inset 0 -3px #2563eb}
+.auth-body{padding:20px 22px}.auth-body label{display:block;font-size:13px;font-weight:700;color:#334155;margin:12px 0 6px}
+.auth-body input{width:100%;box-sizing:border-box;padding:12px 13px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:14px}
+.auth-submit{width:100%;margin-top:18px;padding:13px;border:0;border-radius:10px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-weight:900;cursor:pointer}
+.auth-submit:disabled{opacity:.55;cursor:not-allowed}
+.auth-link{border:0;background:none;color:#2563eb;font-weight:700;cursor:pointer;padding:0}
+.auth-msg{display:none;margin-top:14px;padding:11px 12px;border-radius:10px;font-size:13px;line-height:1.45}
+.auth-msg.error{display:block;background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.auth-msg.success{display:block;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+.auth-user{display:none;text-align:center}.auth-user strong{word-break:break-all}
+.auth-logout{margin-top:16px;padding:11px 18px;border:0;border-radius:10px;background:#0f172a;color:#fff;font-weight:800;cursor:pointer}
+</style>
+<div id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" onclick="closeAuthModalOnBackdrop(event)">
+  <div class="auth-card" onclick="event.stopPropagation()">
+    <div class="auth-head">
+      <div><h3 id="authModalTitle">Đăng Ký Tài Khoản</h3><p id="authModalSub">Tạo tài khoản miễn phí để đăng nhập trên Adelaide Property Dashboard.</p></div>
+      <button type="button" class="auth-close" onclick="closeAuthModal()" aria-label="Đóng">&times;</button>
+    </div>
+    <div class="auth-tabs" id="authTabs">
+      <button type="button" class="auth-tab-btn" id="authTabLogin" onclick="switchAuthTab('login')">🔑 Đăng Nhập</button>
+      <button type="button" class="auth-tab-btn active" id="authTabRegister" onclick="switchAuthTab('register')">📝 Đăng Ký Mới</button>
+    </div>
+    <div class="auth-body">
+      <form id="authForm">
+        <div id="authNameWrap">
+          <label for="authName" id="authNameLabel">Họ và tên</label>
+          <input id="authName" type="text" autocomplete="name" placeholder="Nguyễn Văn A">
+        </div>
+        <label for="authEmail" id="authEmailLabel">Địa chỉ Email nhận thư kích hoạt</label>
+        <input id="authEmail" type="email" autocomplete="email" required placeholder="email@example.com">
+        <label for="authPassword" id="authPasswordLabel">Mật khẩu</label>
+        <input id="authPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Tối thiểu 8 ký tự">
+        <button class="auth-submit" id="authSubmitBtn" type="submit">📝 Đăng Ký &amp; Gửi Email Kích Hoạt</button>
+        <p id="authSwitchText" style="font-size:13px;color:#475569;text-align:center">Đã có tài khoản? <button type="button" class="auth-link" onclick="switchAuthTab('login')">Đăng nhập tại đây</button></p>
+        <p id="authForgotWrap" style="display:none;font-size:13px;text-align:center"><button type="button" class="auth-link" id="authForgotBtn">Quên mật khẩu?</button></p>
+      </form>
+      <div id="authPendingContainer" class="auth-msg" role="status"></div>
+      <div id="authMsgBox" class="auth-msg" role="alert"></div>
+      <div id="authUserPanel" class="auth-user">
+        <p id="authSignedInText">Bạn đang đăng nhập bằng</p>
+        <p><strong id="authUserEmail"></strong></p>
+        <button type="button" class="auth-logout" id="authLogoutBtn">Đăng Xuất</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+'use strict';
+var SUPABASE_URL='https://amisjsqvzrhofcxhxtfo.supabase.co';
+var SUPABASE_ANON_KEY='sb_publishable_yjNCMRF-NNTI4DpCOoi2LQ_laVVPi7h';
+var mode='register',client=null,currentUser=null;
+var L={
+vi:{login:'Đăng Nhập',register:'Đăng Ký Tài Khoản',loginSub:'Đăng nhập để tiếp tục sử dụng tài khoản của bạn.',registerSub:'Tạo tài khoản miễn phí để đăng nhập trên Adelaide Property Dashboard.',name:'Họ và tên',emailRegister:'Địa chỉ Email nhận thư kích hoạt',email:'Email',password:'Mật khẩu',submitLogin:'🔑 Đăng Nhập',submitRegister:'📝 Đăng Ký & Gửi Email Kích Hoạt',have:'Đã có tài khoản?',loginHere:'Đăng nhập tại đây',noAccount:'Chưa có tài khoản?',registerHere:'Đăng ký tại đây',forgot:'Quên mật khẩu?',signedIn:'Bạn đang đăng nhập bằng',logout:'Đăng Xuất',nav:'👤 Đăng Nhập / Đăng Ký',checkEmail:'Đăng ký đã nhận. Hãy mở email kích hoạt rồi quay lại đăng nhập.',resetSent:'Đã gửi email đặt lại mật khẩu. Hãy kiểm tra hộp thư.',invalid:'Email hoặc mật khẩu chưa đúng.',exists:'Email này đã có tài khoản. Hãy đăng nhập hoặc đặt lại mật khẩu.',weak:'Mật khẩu cần tối thiểu 8 ký tự.',generic:'Chưa xử lý được yêu cầu. Vui lòng thử lại.',notConfigured:'Đăng nhập chưa được kích hoạt trên máy chủ.'},
+en:{login:'Log In',register:'Register',loginSub:'Log in to continue using your account.',registerSub:'Create a free account for Adelaide Property Dashboard.',name:'Full name',emailRegister:'Email address for the activation email',email:'Email',password:'Password',submitLogin:'🔑 Log In',submitRegister:'📝 Register & Send Activation Email',have:'Already have an account?',loginHere:'Log in here',noAccount:'No account yet?',registerHere:'Register here',forgot:'Forgot password?',signedIn:'You are signed in as',logout:'Log Out',nav:'👤 Log In / Register',checkEmail:'Registration received. Open the activation email, then return to log in.',resetSent:'Password reset email sent. Please check your inbox.',invalid:'Email or password is incorrect.',exists:'This email already has an account. Log in or reset your password.',weak:'Password must be at least 8 characters.',generic:'The request could not be completed. Please try again.',notConfigured:'Login is not activated on the server yet.'}};
+function lang(){try{return localStorage.getItem('adelaide-property-lang')==='en'?'en':'vi';}catch(e){return 'vi';}}
+function t(){return L[lang()];}
+function $(id){return document.getElementById(id);}
+function configured(){return /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(SUPABASE_URL)&&SUPABASE_ANON_KEY.length>30&&SUPABASE_ANON_KEY.indexOf('__')!==0;}
+function getClient(){
+ if(client)return client;
+ if(!configured()||!window.supabase||!window.supabase.createClient)return null;
+ client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ return client;
+}
+function showMsg(text,kind){
+ var box=$('authMsgBox');box.textContent=text||'';box.className='auth-msg'+(text?' '+(kind||'error'):'');
+}
+function friendlyError(error){
+ var m=String((error&&error.message)||error||'').toLowerCase();
+ if(/invalid login|invalid credentials/.test(m))return t().invalid;
+ if(/already registered|already exists|user already/.test(m))return t().exists;
+ if(/password.*(least|short|weak)/.test(m))return t().weak;
+ return (error&&error.message)||t().generic;
+}
+function render(){
+ var T=t(),logged=!!currentUser;
+ $('authModalTitle').textContent=logged?T.signedIn:(mode==='login'?T.login:T.register);
+ $('authModalSub').textContent=mode==='login'?T.loginSub:T.registerSub;
+ $('authTabs').style.display=logged?'none':'flex';
+ $('authForm').style.display=logged?'none':'block';
+ $('authUserPanel').style.display=logged?'block':'none';
+ $('authSignedInText').textContent=T.signedIn;
+ $('authUserEmail').textContent=currentUser?(currentUser.email||''):'';
+ $('authLogoutBtn').textContent=T.logout;
+ $('authTabLogin').textContent='🔑 '+T.login;
+ $('authTabRegister').textContent='📝 '+T.register;
+ $('authTabLogin').classList.toggle('active',mode==='login');
+ $('authTabRegister').classList.toggle('active',mode==='register');
+ $('authNameWrap').style.display=mode==='register'?'block':'none';
+ $('authNameLabel').textContent=T.name;
+ $('authEmailLabel').textContent=mode==='register'?T.emailRegister:T.email;
+ $('authPasswordLabel').textContent=T.password;
+ $('authPassword').autocomplete=mode==='register'?'new-password':'current-password';
+ $('authSubmitBtn').textContent=mode==='login'?T.submitLogin:T.submitRegister;
+ $('authForgotWrap').style.display=mode==='login'?'block':'none';
+ $('authForgotBtn').textContent=T.forgot;
+ $('authSwitchText').innerHTML=(mode==='register'?T.have:T.noAccount)+' <button type="button" class="auth-link" onclick="switchAuthTab(\''+(mode==='register'?'login':'register')+'\')">'+(mode==='register'?T.loginHere:T.registerHere)+'</button>';
+ var nav=$('authNavBtn');if(nav)nav.textContent=currentUser?('👤 '+(currentUser.email||T.logout)):T.nav;
+}
+window.switchAuthTab=function(next){mode=next==='login'?'login':'register';showMsg('');render();};
+window.openAuthModal=function(){render();$('authModal').classList.add('active');setTimeout(function(){var f=currentUser?$('authLogoutBtn'):$('authEmail');if(f)f.focus();},30);};
+window.closeAuthModal=function(){$('authModal').classList.remove('active');};
+window.closeAuthModalOnBackdrop=function(ev){if(ev.target===$('authModal'))window.closeAuthModal();};
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape')window.closeAuthModal();});
+document.addEventListener('langchange',render);window.addEventListener('langchange',render);
+function redirectUrl(){return window.location.origin+window.location.pathname;}
+$('authForm').addEventListener('submit',function(ev){
+ ev.preventDefault();showMsg('');
+ var c=getClient();if(!c){showMsg(t().notConfigured);return;}
+ var email=$('authEmail').value.trim(),password=$('authPassword').value,name=$('authName').value.trim();
+ var btn=$('authSubmitBtn');btn.disabled=true;
+ var work=mode==='register'
+  ?c.auth.signUp({email:email,password:password,options:{emailRedirectTo:redirectUrl(),data:{full_name:name}}})
+  :c.auth.signInWithPassword({email:email,password:password});
+ work.then(function(res){
+  btn.disabled=false;
+  if(res.error){showMsg(friendlyError(res.error));return;}
+  if(mode==='register'&&!(res.data&&res.data.session)){
+   var pending=$('authPendingContainer');pending.textContent=t().checkEmail;pending.className='auth-msg success';
+   switchAuthTab('login');return;
+  }
+  currentUser=res.data&&res.data.user;render();window.closeAuthModal();
+ }).catch(function(err){btn.disabled=false;showMsg(friendlyError(err));});
+});
+$('authForgotBtn').addEventListener('click',function(){
+ var c=getClient(),email=$('authEmail').value.trim();
+ if(!c){showMsg(t().notConfigured);return;}
+ if(!email){showMsg(t().email);$('authEmail').focus();return;}
+ c.auth.resetPasswordForEmail(email,{redirectTo:redirectUrl()}).then(function(res){
+  showMsg(res.error?friendlyError(res.error):t().resetSent,res.error?'error':'success');
+ });
+});
+$('authLogoutBtn').addEventListener('click',function(){
+ var c=getClient();if(!c)return;
+ c.auth.signOut().then(function(){currentUser=null;render();window.closeAuthModal();});
+});
+function init(){
+ var slot=document.querySelector('.nav-actions');
+ if(slot&&!$('authNavBtn')){
+  var btn=document.createElement('button');btn.type='button';btn.id='authNavBtn';btn.onclick=window.openAuthModal;
+  slot.insertBefore(btn,slot.firstChild);
+ }
+ render();
+ var c=getClient();if(!c)return;
+ c.auth.getSession().then(function(res){currentUser=res.data&&res.data.session?res.data.session.user:null;render();});
+ c.auth.onAuthStateChange(function(_event,session){currentUser=session?session.user:null;render();});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+
 </body>
 </html>
