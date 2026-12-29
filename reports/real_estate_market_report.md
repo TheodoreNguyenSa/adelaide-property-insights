@@ -15,11 +15,11 @@
 - **Nhà vừa bán 14 ngày gần nhất:** 79 căn (có giá công bố: 36, trung vị giá công bố: $977,500 AUD)
 - **Nhà vừa bán 30 ngày gần nhất:** 241 căn (có giá công bố: 105, trung vị giá công bố: $953,000 AUD)
 - **Giao dịch năm 2024:** 1,481 bản ghi (có giá công bố: 739, trung vị giá công bố: $1,100,000 AUD; đấu giá xác minh: 0, còn lại chưa xác minh phương thức bán)
-- **Giao dịch năm 2025:** 3,048 bản ghi (có giá công bố: 1,660, trung vị giá công bố: $1,145,000 AUD; đấu giá xác minh: 0, còn lại chưa xác minh phương thức bán)
-- **Giao dịch năm 2026:** 3,814 bản ghi (có giá công bố: 2,028, trung vị giá công bố: $1,120,000 AUD; đấu giá xác minh: 10, còn lại chưa xác minh phương thức bán)
-- **Tổng bản ghi mọi năm trong bộ dữ liệu:** 8,343 (2024: 1,481, 2025: 3,048, 2026: 3,814) — không phải riêng năm 2026.
+- **Giao dịch năm 2025:** 3,026 bản ghi (có giá công bố: 1,645, trung vị giá công bố: $1,150,000 AUD; đấu giá xác minh: 0, còn lại chưa xác minh phương thức bán)
+- **Giao dịch năm 2026:** 3,811 bản ghi (có giá công bố: 2,028, trung vị giá công bố: $1,120,000 AUD; đấu giá xác minh: 10, còn lại chưa xác minh phương thức bán)
+- **Tổng bản ghi mọi năm trong bộ dữ liệu:** 8,318 (2024: 1,481, 2025: 3,026, 2026: 3,811) — không phải riêng năm 2026.
 - **Nhà 3 phòng ngủ đang chào bán (danh sách rút gọn):** 19 căn giá rao cận dưới ≤ $1.2M (trong đó 3 căn khoảng giá vượt $1.2M) (trung vị giá rao $1,000,000 AUD); 27 căn chưa công bố giá (không tính là dưới $1.2M); 1 căn giá trên $1.2M. Tổng danh sách: 47 căn.
-- **Bất động sản đang chào bán (quét mở rộng):** 196 căn giá rao cận dưới ≤ $1.2M (trong đó 13 căn khoảng giá vượt $1.2M) (trung vị giá rao $890,000 AUD); 173 căn chưa công bố giá (không tính là dưới $1.2M); 7 căn giá trên $1.2M. Tổng danh sách: 376 căn.
+- **Bất động sản đang chào bán (quét mở rộng):** 195 căn giá rao cận dưới ≤ $1.2M (trong đó 13 căn khoảng giá vượt $1.2M) (trung vị giá rao $890,000 AUD); 172 căn chưa công bố giá (không tính là dưới $1.2M); 7 căn giá trên $1.2M. Tổng danh sách: 374 căn.
 
 ### Báo cáo thị trường bên ngoài mới nhất (kiểm tra 29/12/2026)
 
