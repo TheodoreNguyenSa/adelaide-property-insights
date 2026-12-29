@@ -7,19 +7,19 @@
 ---
 
 <!-- LATEST-DATA:START -->
-## 📅 SỐ LIỆU MỚI NHẤT (Cập nhật 27/12/2026)
+## 📅 SỐ LIỆU MỚI NHẤT (Cập nhật 29/12/2026)
 
-*Tự động tổng hợp từ dữ liệu quét mới nhất ngày 27/12/2026; cửa sổ 7/14/30 ngày tính lùi từ ngày bán gần nhất trong dữ liệu (2026-12-25). Các chương phân tích bên dưới giữ nguyên bối cảnh lịch sử.*
+*Tự động tổng hợp từ dữ liệu quét mới nhất ngày 29/12/2026; cửa sổ 7/14/30 ngày tính lùi từ ngày bán gần nhất trong dữ liệu (2026-12-26). Các chương phân tích bên dưới giữ nguyên bối cảnh lịch sử.*
 
-- **Nhà vừa bán 7 ngày gần nhất:** 23 căn (có giá công bố: 11, trung vị giá công bố: $953,000 AUD)
-- **Nhà vừa bán 14 ngày gần nhất:** 82 căn (có giá công bố: 35, trung vị giá công bố: $953,000 AUD)
-- **Nhà vừa bán 30 ngày gần nhất:** 247 căn (có giá công bố: 102, trung vị giá công bố: $938,125 AUD)
+- **Nhà vừa bán 7 ngày gần nhất:** 21 căn (có giá công bố: 9, trung vị giá công bố: $975,000 AUD)
+- **Nhà vừa bán 14 ngày gần nhất:** 79 căn (có giá công bố: 36, trung vị giá công bố: $977,500 AUD)
+- **Nhà vừa bán 30 ngày gần nhất:** 241 căn (có giá công bố: 105, trung vị giá công bố: $953,000 AUD)
 - **Giao dịch năm 2024:** 1,481 bản ghi (có giá công bố: 739, trung vị giá công bố: $1,100,000 AUD; đấu giá xác minh: 0, còn lại chưa xác minh phương thức bán)
-- **Giao dịch năm 2025:** 3,050 bản ghi (có giá công bố: 1,662, trung vị giá công bố: $1,145,000 AUD; đấu giá xác minh: 0, còn lại chưa xác minh phương thức bán)
-- **Giao dịch năm 2026:** 3,812 bản ghi (có giá công bố: 2,026, trung vị giá công bố: $1,120,000 AUD; đấu giá xác minh: 10, còn lại chưa xác minh phương thức bán)
-- **Tổng bản ghi mọi năm trong bộ dữ liệu:** 8,343 (2024: 1,481, 2025: 3,050, 2026: 3,812) — không phải riêng năm 2026.
+- **Giao dịch năm 2025:** 3,048 bản ghi (có giá công bố: 1,660, trung vị giá công bố: $1,145,000 AUD; đấu giá xác minh: 0, còn lại chưa xác minh phương thức bán)
+- **Giao dịch năm 2026:** 3,814 bản ghi (có giá công bố: 2,028, trung vị giá công bố: $1,120,000 AUD; đấu giá xác minh: 10, còn lại chưa xác minh phương thức bán)
+- **Tổng bản ghi mọi năm trong bộ dữ liệu:** 8,343 (2024: 1,481, 2025: 3,048, 2026: 3,814) — không phải riêng năm 2026.
 - **Nhà 3 phòng ngủ đang chào bán (danh sách rút gọn):** 19 căn giá rao cận dưới ≤ $1.2M (trong đó 3 căn khoảng giá vượt $1.2M) (trung vị giá rao $1,000,000 AUD); 27 căn chưa công bố giá (không tính là dưới $1.2M); 1 căn giá trên $1.2M. Tổng danh sách: 47 căn.
-- **Bất động sản đang chào bán (quét mở rộng):** 195 căn giá rao cận dưới ≤ $1.2M (trong đó 12 căn khoảng giá vượt $1.2M) (trung vị giá rao $890,000 AUD); 174 căn chưa công bố giá (không tính là dưới $1.2M); 7 căn giá trên $1.2M. Tổng danh sách: 376 căn.
+- **Bất động sản đang chào bán (quét mở rộng):** 196 căn giá rao cận dưới ≤ $1.2M (trong đó 13 căn khoảng giá vượt $1.2M) (trung vị giá rao $890,000 AUD); 173 căn chưa công bố giá (không tính là dưới $1.2M); 7 căn giá trên $1.2M. Tổng danh sách: 376 căn.
 
 ### Báo cáo thị trường bên ngoài mới nhất (kiểm tra 27/12/2026)
 
