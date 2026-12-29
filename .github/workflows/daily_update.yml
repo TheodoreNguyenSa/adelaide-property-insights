@@ -182,7 +182,7 @@ jobs:
             # than failing the push (marker conflicts resolve to ours:
             # this run is the one that just produced the data).
             git pull --rebase -X ours origin main || git rebase --abort
-            git push
+            git push origin HEAD:main
           fi
 
       - name: Setup GitHub Pages
