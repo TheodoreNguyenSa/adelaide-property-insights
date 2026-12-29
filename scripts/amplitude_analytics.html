@@ -1,15 +1,26 @@
 <!-- Amplitude analytics: anonymous page-view counting only.
      No session replay, no autocapture, no IP/language/platform tracking,
-     no persistent identity storage, no user IDs, and no typed addresses
+     RAM-only unsent-event queue, no persistent identity storage, no user IDs, and no typed addresses
      or other personal data are sent. -->
 <script src="https://cdn.amplitude.com/script/aa2b05c5f74d0ba9a4724736c9cb8aea.js"></script>
 <script>
-window.amplitude.init('aa2b05c5f74d0ba9a4724736c9cb8aea', {
-  autocapture: false,
-  fetchRemoteConfig: false,
-  sessionReplay: { sampleRate: 0 },
-  trackingOptions: { ipAddress: false, language: false, platform: false },
-  identityStorage: 'none'
-});
-window.amplitude.track('page_view', { app: 'property-dashboard', path: location.pathname });
+(function () {
+  var q = new Map();
+  window.amplitude.init('aa2b05c5f74d0ba9a4724736c9cb8aea', {
+    autocapture: false,
+    fetchRemoteConfig: false,
+    sessionReplay: { sampleRate: 0 },
+    trackingOptions: { ipAddress: false, language: false, platform: false },
+    identityStorage: 'none',
+    storageProvider: {
+      isEnabled: async () => true,
+      get: async k => q.get(k),
+      getRaw: async k => JSON.stringify(q.get(k)),
+      set: async (k, v) => { q.set(k, v); },
+      remove: async k => { q.delete(k); },
+      reset: async () => q.clear()
+    }
+  });
+  window.amplitude.track('page_view', { app: 'property-dashboard', path: location.pathname });
+})();
 </script>
