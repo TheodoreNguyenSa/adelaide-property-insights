@@ -1418,7 +1418,7 @@ def build():
     <div class="nav-actions">
       <span id="langToggleSlot" style="display:inline-flex; align-items:center;"></span>
       <button type="button" onclick="handleDownloadRequest('modal')" class="btn-pdf" style="border:none; cursor:pointer;">
-        📥 Tải Báo Cáo PDF (2 Bản)
+        📥 Tải Báo Cáo PDF (3 Bản)
       </button>
     </div>
   </nav>
@@ -1520,10 +1520,12 @@ def build():
   <!-- Address Property Report module: client-side, from shipped sold data -->
   <section id="addressReportSection" class="section-box" style="border:2px solid #2563eb; background:#ffffff; margin:18px auto; max-width:1240px;">
     <h2 style="color:#0f172a; font-size:22px;">🏠 Báo Cáo Căn Nhà Theo Địa Chỉ</h2>
-    <p style="font-size:13px; color:#475569;">Nhập địa chỉ hoặc chọn suburb để tạo báo cáo từ dữ liệu giao dịch của trang. Chỉ mang tính tham khảo, không phải định giá.</p>
+    <p style="font-size:13px; color:#475569;">Gõ vài ký tự để chọn địa chỉ/suburb từ gợi ý, hoặc nhập địa chỉ đầy đủ để tạo báo cáo từ dữ liệu giao dịch của trang. Chỉ mang tính tham khảo, không phải định giá.</p>
     <div style="display:flex; gap:10px; flex-wrap:wrap; margin:14px 0;">
-      <input id="addrInput" type="text" list="addrSuburbs" aria-label="Địa chỉ hoặc suburb" placeholder="Ví dụ: 5 Way Avenue, Myrtle Bank" style="flex:2 1 260px; min-width:0; padding:12px 14px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:14px;">
-      <datalist id="addrSuburbs"></datalist>
+      <div style="position:relative; flex:2 1 260px; min-width:0;">
+        <input id="addrInput" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="addrSuggestions" aria-label="Địa chỉ hoặc suburb" placeholder="Gõ số nhà, tên đường hoặc suburb…" style="width:100%; box-sizing:border-box; padding:12px 14px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:14px;">
+        <div id="addrSuggestions" role="listbox" aria-label="Gợi ý địa chỉ" hidden></div>
+      </div>
       <select id="addrType" style="flex:1 1 150px; padding:12px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:14px;">
         <option value="">Mọi loại hình</option><option>House</option><option>Townhouse</option><option>Unit</option><option>Apartment</option>
       </select>
@@ -2474,21 +2476,40 @@ def build():
         <div>
           <h3>📥 Trung Tâm Tải Báo Cáo &amp; Tài Liệu PDF</h3>
           <div style="font-size:12px; color:#cbd5e1; margin-top:3px;">
-            Đầy đủ 2 tài liệu nghiên cứu chuyên sâu về thị trường Greater Adelaide do Toan Nguyen In OZ phát hành
+            Đầy đủ 3 tài liệu nghiên cứu chuyên sâu về thị trường Greater Adelaide do Toan Nguyen In OZ phát hành
           </div>
         </div>
         <button type="button" class="modal-close-btn" onclick="closeDownloadModal()" title="Đóng">&times;</button>
       </div>
 
       <div style="padding: 24px;">
-        <!-- Doc 1: Master Report -->
+        <!-- Doc 1: Latest November 2026 report -->
+        <div style="background:#fffbeb; border:2px solid #f59e0b; border-radius:12px; padding:18px; margin-bottom:16px; box-shadow:0 3px 10px rgba(217,119,6,0.10); display:flex; gap:16px; align-items:flex-start;">
+          <div style="width:48px; height:48px; border-radius:10px; background:#fef3c7; color:#b45309; font-size:24px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">🆕</div>
+          <div style="flex:1;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; flex-wrap:wrap; gap:6px;">
+              <h4 style="margin:0; font-size:15px; color:#92400e;">1. Báo Cáo Mới Nhất Tháng 11/2026</h4>
+              <span style="background:#f59e0b; color:#111827; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:4px;">MỚI NHẤT · KIỂM TRA 29/12/2026</span>
+            </div>
+            <p style="font-size:12.5px; color:#475569; margin:0 0 10px 0; line-height:1.5;">
+              Cotality: Adelaide trung vị $902,994, giảm 1.6% trong tháng 11 và 4.6% trong quý. PropTrack: trung vị $887,000, giảm 1.0% trong tháng. Chỉ số tháng 12/2026 chưa công bố tại ngày kiểm tra.
+            </p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <a href="reports/Bao_Cao_Adelaide_Thang_11_2026.pdf" download class="btn-pdf" style="text-decoration:none; padding:7px 14px; font-size:12px;">📥 Tải Bản Tóm Tắt T11/2026</a>
+              <a href="https://discover.cotality.com/hubfs/Article-Reports/COTALITY%20HVI%20DEC%202026%20FINAL.pdf" target="_blank" rel="noopener noreferrer" class="badge" style="background:#92400e; color:white; text-decoration:none; padding:7px 14px; border-radius:6px; font-size:12px; font-weight:700;">Cotality gốc</a>
+              <a href="https://cdn.rea-group.com/wp-content/uploads/2026/12/01091522/realestatecomau-Home-Price-Report-November-2026.pdf" target="_blank" rel="noopener noreferrer" class="badge" style="background:#b45309; color:white; text-decoration:none; padding:7px 14px; border-radius:6px; font-size:12px; font-weight:700;">PropTrack gốc</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Doc 2: Master Report -->
         <div style="background:#ffffff; border:1.5px solid #bfdbfe; border-radius:12px; padding:18px; margin-bottom:16px; box-shadow:0 3px 10px rgba(37,99,235,0.06); display:flex; gap:16px; align-items:flex-start;">
           <div style="width:48px; height:48px; border-radius:10px; background:#eff6ff; color:#1d4ed8; font-size:24px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
             📘
           </div>
           <div style="flex:1;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; flex-wrap:wrap; gap:6px;">
-              <h4 style="margin:0; font-size:15px; color:#1e3a8a;">1. Báo Cáo Thị Trường Toàn Diện (10 Chương)</h4>
+              <h4 style="margin:0; font-size:15px; color:#1e3a8a;">2. Báo Cáo Thị Trường Toàn Diện (10 Chương)</h4>
               <span style="background:#dbeafe; color:#1d4ed8; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:4px;">BẢN ĐẦY ĐỦ 18 TRANG</span>
             </div>
             <p style="font-size:12.5px; color:#475569; margin:0 0 10px 0; line-height:1.5;">
@@ -2503,14 +2524,14 @@ def build():
           </div>
         </div>
 
-        <!-- Doc 2: October Latest Report -->
+        <!-- Doc 3: October historical report -->
         <div style="background:#ffffff; border:1.5px solid #fde68a; border-radius:12px; padding:18px; box-shadow:0 3px 10px rgba(217,119,6,0.06); display:flex; gap:16px; align-items:flex-start;">
           <div style="width:48px; height:48px; border-radius:10px; background:#fffbeb; color:#b45309; font-size:24px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
             📉
           </div>
           <div style="flex:1;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; flex-wrap:wrap; gap:6px;">
-              <h4 style="margin:0; font-size:15px; color:#92400e;">2. Báo Cáo Mới Tháng 10/2026: Giá Nhà Giảm -0.6%</h4>
+              <h4 style="margin:0; font-size:15px; color:#92400e;">3. Báo Cáo Tháng 10/2026: Giá Nhà Giảm -0.6%</h4>
               <span style="background:#fef3c7; color:#92400e; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:4px;">BẢN LỊCH SỬ T9–10/2026</span>
             </div>
             <p style="font-size:12.5px; color:#475569; margin:0 0 10px 0; line-height:1.5;">
@@ -2519,7 +2540,7 @@ def build():
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
               <span style="font-size:11.5px; color:#64748b;">Dung lượng: ~0.5 MB &bull; Định dạng: PDF chuẩn A4</span>
               <button type="button" onclick="executeDownload('october')" id="modalBtnOctober" class="badge" style="background:#d97706; color:white; border:none; padding:7px 16px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 2px 6px rgba(217,119,6,0.3);">
-                📥 Tải Báo Cáo Tháng 10 Mới
+                📥 Tải Báo Cáo Tháng 10
               </button>
             </div>
           </div>
@@ -2539,6 +2560,7 @@ def build():
   <!-- Client Script for Filtering & Rendering -->
   <script>
     const allProps = {properties_json_str};
+    window.allProps = allProps;
     let currentRegion = 'all';
 
     const cacheBuster = Date.now();
@@ -2558,8 +2580,8 @@ def build():
     }};
 
     // ==========================================
-    // Registration removed 27/12/2026 (Dot P0): no accounts, no passwords,
-    // no fake email verification. All content is open. Purge legacy keys.
+    // Real Supabase Auth lives in scripts/auth.html. Content remains open;
+    // login is optional. Purge the legacy fake-auth keys.
     try {{ localStorage.removeItem('adelaide_users_db'); localStorage.removeItem('adelaide_user_session'); }} catch (e) {{}}
     let currentUser = {{ name: 'Khách' }};
     function escHtml(v) {{ return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c])); }}
@@ -2580,10 +2602,6 @@ def build():
     let soldShown = 100, propsShown = 48;
     function loadMoreSold() {{ soldShown += 100; filterSoldTable(); }}
     function loadMoreProps() {{ propsShown += 48; renderProperties(); }}
-    function openAuthModal() {{}}
-    function closeAuthModal() {{}}
-    function closeAuthModalOnBackdrop() {{}}
-    function loadUserSession() {{}}
 
     function closeDownloadModal() {{
       const modal = document.getElementById('downloadModal');
@@ -3169,7 +3187,7 @@ def build():
     document.addEventListener('keydown', function(e) {{
       if (e.key === 'Escape') {{
         closeMortgageModal();
-        closeAuthModal();
+        if (window.closeAuthModal) window.closeAuthModal();
         closeDownloadModal();
       }}
     }});
@@ -3342,6 +3360,21 @@ def build():
         snippet = i18n_path.read_text(encoding='utf-8')
         if 'id="langToggle"' not in html_content:
             html_content = html_content.replace('</body>', snippet + '\n</body>', 1)
+
+    # Inject real Supabase Auth (optional login; content stays open).
+    # scripts/auth_config.json holds only the public project URL and
+    # anon/publishable key. Never add a service-role key.
+    auth_path = BASE_DIR / 'scripts' / 'auth.html'
+    auth_config_path = BASE_DIR / 'scripts' / 'auth_config.json'
+    if auth_path.exists() and auth_config_path.exists() and 'id="authModal"' not in html_content:
+        try:
+            auth_config = json.load(open(auth_config_path, encoding='utf-8'))
+            auth_snippet = auth_path.read_text(encoding='utf-8')
+            auth_snippet = auth_snippet.replace('__SUPABASE_URL__', str(auth_config.get('supabase_url', '')))
+            auth_snippet = auth_snippet.replace('__SUPABASE_ANON_KEY__', str(auth_config.get('supabase_anon_key', '')))
+            html_content = html_content.replace('</body>', auth_snippet + '\n</body>', 1)
+        except Exception:
+            pass
 
     # Inject Amplitude analytics (anonymous page-view counting only,
     # see scripts/amplitude_analytics.html)

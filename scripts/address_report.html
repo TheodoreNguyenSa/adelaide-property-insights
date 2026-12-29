@@ -4,10 +4,19 @@
      state is inferred from window.soldListings, and behaviour is otherwise
      as before. -->
 <style>
+#addrSuggestions{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:1000;background:#fff;border:1.5px solid #bfdbfe;border-radius:12px;box-shadow:0 16px 40px rgba(15,23,42,.18);overflow:hidden;max-height:360px;overflow-y:auto;text-align:left}
+#addrSuggestions[hidden]{display:none!important}
+.addr-suggestion{display:block;width:100%;box-sizing:border-box;padding:11px 14px;border:0;border-bottom:1px solid #e2e8f0;background:#fff;color:#0f172a;text-align:left;cursor:pointer;font:inherit}
+.addr-suggestion:last-child{border-bottom:0}
+.addr-suggestion:hover,.addr-suggestion.active{background:#eff6ff}
+.addr-suggestion strong{display:block;font-size:14px;line-height:1.35}
+.addr-suggestion span{display:block;font-size:12px;color:#64748b;margin-top:2px}
+.addr-suggestion-empty{padding:12px 14px;font-size:13px;color:#475569}
 @media print{
   /* Keep the report paginating cleanly: repeat table headers, never split
      a row, keep headings with the following block, and keep the disclaimer
      with the range line above it instead of orphaning it on a last page. */
+  #addrSuggestions{display:none!important}
   #addrReportOut table{page-break-inside:auto;}
   #addrReportOut thead{display:table-header-group;}
   #addrReportOut tr{page-break-inside:avoid;break-inside:avoid;}
@@ -46,7 +55,7 @@ unfilteredNote:'Không áp dụng bộ lọc loại hình/phòng ngủ.',
 dateH:'Ngày bán',addrH:'Địa chỉ',typeH:'Loại',roomsH:'PN/Tắm/Xe',landH:'Đất',priceH:'Giá bán',distH:'Cách trung tâm',methodH:'Phương thức',
 range:'Khoảng giá tham khảo từ',range2:'giao dịch so sánh trên',rangeNote:'min–max thực tế của mẫu so sánh, trung vị',notVal:'Đây không phải định giá.',
 disclaimer:'Chỉ mang tính tham khảo (indicative only, not a valuation). Giá thực tế phụ thuộc tình trạng nhà, vị trí cụ thể và thời điểm; hãy tham khảo định giá viên/đại lý được cấp phép trước khi quyết định.',
-unknown:'Chưa xác minh',auction:'Đấu giá (xác minh)',km:'km'},
+unknown:'Chưa xác minh',auction:'Đấu giá (xác minh)',km:'km',suggestLoading:'Đang tải gợi ý địa chỉ…',suggestNone:'Chưa có gợi ý khớp trong dữ liệu của trang. Anh/chị vẫn có thể nhập địa chỉ đầy đủ rồi tạo báo cáo.',suggestSold:'Đã bán',suggestListing:'Đang rao bán',suggestSuburb:'Suburb'},
 en:{enter:'Please enter an address or suburb.',notFoundSub:'This suburb was not found in the site dataset. Please choose a suburb from the suggestions.',
 loading:'Loading sales data… please wait a moment.',
 unavailable:'The sales data could not be loaded, so no report can be generated yet. This is not a "not found" result — please retry.',
@@ -64,11 +73,151 @@ unfilteredNote:'No property-type/bedroom filter applied.',
 dateH:'Sold date',addrH:'Address',typeH:'Type',roomsH:'Bed/Bath/Car',landH:'Land',priceH:'Sale price',distH:'Distance to CBD',methodH:'Method',
 range:'Indicative range from the',range2:'comparable sales above',rangeNote:'actual min–max of the comparable sample, median',notVal:'This is not a valuation.',
 disclaimer:'Indicative only, not a valuation. Actual price depends on condition, exact location and timing; consult a licensed valuer/agent before deciding.',
-unknown:'Not verified',auction:'Auction (verified)',km:'km'}};
+unknown:'Not verified',auction:'Auction (verified)',km:'km',suggestLoading:'Loading address suggestions…',suggestNone:'No matching suggestion in the site dataset yet. You can still enter a full address and generate a report.',suggestSold:'Sold',suggestListing:'For sale',suggestSuburb:'Suburb'}};
 function t(){return L[lang()];}
-function suburbs(){var s={};(window.soldListings||[]).forEach(function(x){if(x.suburb)s[x.suburb]=1;});return Object.keys(s).sort();}
-function fill(){var dl=document.getElementById('addrSuburbs');if(!dl)return;dl.textContent='';
- suburbs().forEach(function(s){var o=document.createElement('option');o.value=s;dl.appendChild(o);});}
+function suburbs(){var s={};(window.soldListings||[]).forEach(function(x){if(x.suburb)s[x.suburb]=1;});
+ (window.allProps||[]).forEach(function(x){if(x.suburb)s[x.suburb]=1;});return Object.keys(s).sort();}
+
+/* ---- address suggestions ---------------------------------------------
+   Suggestions come from the site's own sold dataset, active listings and
+   suburb list. Selecting one fills the full address (street, suburb,
+   state, postcode) so the report parser never has to guess the suburb. */
+var suggestionIndex=null,suggestionItems=[],suggestionActive=-1;
+function suggestionAddress(x){
+ var label=String(x.address||'').trim();if(!label)return '';
+ var sub=String(x.suburb||'').trim(),pc=recordPostcode(x);
+ if(sub&&norm(label).indexOf(norm(sub))<0)label+=', '+sub+(pc?' SA '+pc:'');
+ else if(pc&&label.indexOf(pc)<0)label+=' SA '+pc;
+ return label;
+}
+function buildSuggestionIndex(){
+ var byKey={},out=[];
+ function add(label,meta,kind,record){
+  label=String(label||'').trim();if(!label)return;
+  var key=norm(label);if(!key||byKey[key])return;
+  var item={label:label,meta:meta||'',kind:kind||'',record:record||null,key:key};
+  byKey[key]=item;out.push(item);
+ }
+ (window.soldListings||[]).forEach(function(x){
+  add(suggestionAddress(x),t().suggestSold+' '+String(x.sold_date||'')+(x.price_val?' · '+money(x.price_val):''),'sold',x);
+ });
+ (window.allProps||[]).forEach(function(x){
+  add(suggestionAddress(x),t().suggestListing+(x.price_raw?' · '+String(x.price_raw):''),'listing',x);
+ });
+ suburbs().forEach(function(sub){
+  var rec=(window.soldListings||[]).filter(function(x){return x.suburb===sub;})[0]
+   ||(window.allProps||[]).filter(function(x){return x.suburb===sub;})[0]||{};
+  var pc=recordPostcode(rec);
+  add(sub+(pc?', SA '+pc:''),t().suggestSuburb+(pc?' · '+pc:''),'suburb',null);
+ });
+ suggestionIndex=out;return out;
+}
+function searchSuggestions(q,limit){
+ var query=norm(q);if(!query)return [];
+ var tokens=query.split(' ').filter(Boolean);
+ var index=suggestionIndex||buildSuggestionIndex();
+ var scored=[];
+ index.forEach(function(item){
+  var key=item.key;
+  for(var i=0;i<tokens.length;i++){if(key.indexOf(tokens[i])<0)return;}
+  var score=0;
+  if(key===query)score+=1000;
+  if(key.indexOf(query)===0)score+=500;
+  tokens.forEach(function(tok){
+   if(key.indexOf(tok)===0)score+=80;
+   else if(key.indexOf(' '+tok)>=0)score+=45;
+   else score+=15;
+  });
+  if(item.kind==='sold')score+=12;
+  if(item.kind==='suburb'&&tokens.length===1)score+=20;
+  score-=Math.min(40,item.label.length/4);
+  scored.push({item:item,score:score});
+ });
+ scored.sort(function(a,b){return b.score-a.score||a.item.label.localeCompare(b.item.label);});
+ return scored.slice(0,limit||8).map(function(x){return x.item;});
+}
+function hideSuggestions(){
+ var box=document.getElementById('addrSuggestions'),inp=document.getElementById('addrInput');
+ if(box)box.hidden=true;
+ if(inp){inp.setAttribute('aria-expanded','false');inp.removeAttribute('aria-activedescendant');}
+ suggestionItems=[];suggestionActive=-1;
+}
+function renderSuggestions(){
+ var inp=document.getElementById('addrInput'),box=document.getElementById('addrSuggestions');
+ if(!inp||!box)return;
+ var q=(inp.value||'').trim();
+ if(!q){hideSuggestions();return;}
+ if(soldState()!=='ready'&&!(window.allProps||[]).length){
+  box.innerHTML='<div class="addr-suggestion-empty" role="status">'+esc(t().suggestLoading)+'</div>';
+  box.hidden=false;inp.setAttribute('aria-expanded','true');return;
+ }
+ if(!suggestionIndex)buildSuggestionIndex();
+ suggestionItems=searchSuggestions(q,8);suggestionActive=-1;
+ if(!suggestionItems.length){
+  box.innerHTML='<div class="addr-suggestion-empty" role="status">'+esc(t().suggestNone)+'</div>';
+ }else{
+  box.innerHTML=suggestionItems.map(function(item,i){
+   return '<button type="button" id="addrSuggestion'+i+'" role="option" aria-selected="false" class="addr-suggestion" data-addr-suggestion="'+i+'"><strong>'+esc(item.label)+'</strong>'+(item.meta?'<span>'+esc(item.meta)+'</span>':'')+'</button>';
+  }).join('');
+ }
+ box.hidden=false;inp.setAttribute('aria-expanded','true');
+}
+function setActiveSuggestion(i){
+ var inp=document.getElementById('addrInput');
+ suggestionActive=i;
+ Array.prototype.forEach.call(document.querySelectorAll('.addr-suggestion'),function(el,j){
+  var on=j===i;el.classList.toggle('active',on);el.setAttribute('aria-selected',on?'true':'false');
+  if(on&&el.scrollIntoView)el.scrollIntoView({block:'nearest'});
+ });
+ if(inp){
+  if(i>=0)inp.setAttribute('aria-activedescendant','addrSuggestion'+i);
+  else inp.removeAttribute('aria-activedescendant');
+ }
+}
+function selectSuggestion(i){
+ var item=suggestionItems[i],inp=document.getElementById('addrInput');
+ if(!item||!inp)return;
+ inp.value=item.label;hideSuggestions();inp.focus();
+ if(soldState()==='ready')window.generateAddressReport(item.kind==='sold'?item.record:undefined);
+ else if(typeof window.loadSoldData==='function')window.loadSoldData();
+}
+function fill(){
+ suggestionIndex=null;buildSuggestionIndex();
+ var inp=document.getElementById('addrInput');
+ if(inp&&document.activeElement===inp&&(inp.value||'').trim())renderSuggestions();
+}
+document.addEventListener('input',function(ev){
+ if(ev.target&&ev.target.id==='addrInput')renderSuggestions();
+});
+document.addEventListener('focusin',function(ev){
+ if(ev.target&&ev.target.id==='addrInput'&&(ev.target.value||'').trim())renderSuggestions();
+});
+document.addEventListener('keydown',function(ev){
+ var inp=document.getElementById('addrInput');
+ if(!inp||ev.target!==inp)return;
+ var box=document.getElementById('addrSuggestions');
+ if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){
+  if(!suggestionItems.length)renderSuggestions();
+  if(!suggestionItems.length)return;
+  ev.preventDefault();
+  var next=ev.key==='ArrowDown'
+   ?Math.min(suggestionItems.length-1,suggestionActive+1)
+   :Math.max(0,suggestionActive-1);
+  setActiveSuggestion(next);
+ }else if(ev.key==='Enter'){
+  ev.preventDefault();
+  if(box&&!box.hidden&&suggestionActive>=0)selectSuggestion(suggestionActive);
+  else{hideSuggestions();window.generateAddressReport();}
+ }else if(ev.key==='Escape'){
+  hideSuggestions();
+ }
+});
+document.addEventListener('click',function(ev){
+ var el=ev.target&&ev.target.closest?ev.target.closest('[data-addr-suggestion]'):null;
+ if(el){ev.preventDefault();selectSuggestion(+el.getAttribute('data-addr-suggestion'));return;}
+ if(!(ev.target&&ev.target.closest&&ev.target.closest('#addressReportSection')))hideSuggestions();
+});
+window.__addressSuggestions={build:buildSuggestionIndex,search:searchSuggestions,render:renderSuggestions};
 
 /* ---- sold-data load gate -------------------------------------------------
    Generate stays disabled until data is ready. A load failure shows an

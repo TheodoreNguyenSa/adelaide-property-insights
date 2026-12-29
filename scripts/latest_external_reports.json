@@ -1,1 +1,52 @@
-{"checked":"27/12/2026","note_en":"December 2026 indices had not been published as at 27 Dec 2026 (usually released in early January); the latest available period is November 2026.","note_vi":"Chỉ số tháng 12/2026 chưa công bố tại thời điểm kiểm tra 27/12/2026 (thường công bố đầu tháng 1/2027); kỳ mới nhất hiện có là tháng 11/2026.","reports":[{"figures_en":"Adelaide median dwelling value $902,994; -1.6% month, -4.6% quarter, +0.6% year. Houses $962,292 (-1.6% m, +0.7% y); units $651,996 (-1.9% m, -0.3% y).","figures_vi":"Adelaide: giá trị nhà ở trung vị $902,994; tháng -1.6%, quý -4.6%, năm +0.6%. Nhà riêng (houses) trung vị $962,292 (-1.6% tháng, +0.7% năm); căn hộ (units) $651,996 (-1.9% tháng, -0.3% năm).","name":"Home Value Index","period":"November 2026 (results to 30/11/2026)","published":"01/12/2026","publisher":"Cotality (formerly CoreLogic)","url":"https://discover.cotality.com/hubfs/Article-Reports/COTALITY%20HVI%20DEC%202026%20FINAL.pdf"},{"figures_en":"Adelaide all dwellings median $887,000; -1.0% month (largest capital-city fall, second month running), -0.4% year, -5.3% from peak.","figures_vi":"Adelaide (mọi loại nhà ở): trung vị $887,000; tháng -1.0% (giảm mạnh nhất trong các thủ phủ, tháng thứ hai liên tiếp), năm -0.4%, thấp hơn đỉnh -5.3%.","name":"Home Price Index / Home Price Report","period":"November 2026","published":"01/12/2026","publisher":"PropTrack / realestate.com.au (REA Group)","url":"https://cdn.rea-group.com/wp-content/uploads/2026/12/01091522/realestatecomau-Home-Price-Report-November-2026.pdf"},{"figures_en":"Adelaide median house price $1,095,429; median unit price $584,389 (September quarter 2026, Domain methodology).","figures_vi":"Adelaide: giá nhà riêng trung vị $1,095,429; căn hộ trung vị $584,389 (quý 9/2026, theo phương pháp của Domain).","name":"House Price Report","period":"September quarter 2026","published":"Quarterly (Sep 2026 quarter)","publisher":"Domain","url":"https://www.domain.com.au/news/sydney-house-prices-fall-82000-in-90-days-1571984/"},{"figures_en":"Adelaide auctions week 13–19 Dec 2026 (preliminary): 22% clearance, 32 sold of 148 reported, median $860,000. Domain pauses reporting 20 Dec–29 Jan.","figures_vi":"Đấu giá Adelaide tuần 13–19/12/2026 (sơ bộ): tỷ lệ chốt 22%, 32/148 kết quả báo cáo đã bán, giá trung vị $860,000. Domain tạm ngưng công bố 20/12–29/01.","name":"Adelaide auction results (preliminary)","period":"Week 13–19/12/2026 (latest before summer break 20/12–29/01)","published":"19/12/2026","publisher":"Domain","url":"https://www.domain.com.au/auction-results/adelaide/"},{"figures_en":"Metropolitan Adelaide median house sale price $950,000 (Sep quarter 2026; Jun quarter 2026: $975,000), Valuer-General settled-sales statistics.","figures_vi":"Nhà riêng khu vực đô thị Adelaide trung vị $950,000 (quý 9/2026; quý 6/2026: $975,000) theo thống kê giao dịch đã chốt của Valuer-General.","name":"Median house sales by quarter","period":"September quarter 2026","published":"16/10/2026","publisher":"SA Valuer-General / REISA","url":"https://www.valuergeneral.sa.gov.au/News-and-Publications/publisheddataandstatistics"}]}
+{
+  "checked": "29/12/2026",
+  "note_en": "December 2026 indices had not been published as at 29 Dec 2026 (usually released in early January); the latest available period is November 2026.",
+  "note_vi": "Chỉ số tháng 12/2026 chưa công bố tại thời điểm kiểm tra 29/12/2026 (thường công bố đầu tháng 1/2027); kỳ mới nhất hiện có là tháng 11/2026.",
+  "reports": [
+    {
+      "figures_en": "Adelaide median dwelling value $902,994; -1.6% month, -4.6% quarter, +0.6% year. Houses $962,292 (-1.6% m, +0.7% y); units $651,996 (-1.9% m, -0.3% y).",
+      "figures_vi": "Adelaide: giá trị nhà ở trung vị $902,994; tháng -1.6%, quý -4.6%, năm +0.6%. Nhà riêng (houses) trung vị $962,292 (-1.6% tháng, +0.7% năm); căn hộ (units) $651,996 (-1.9% tháng, -0.3% năm).",
+      "name": "Home Value Index",
+      "period": "November 2026 (results to 30/11/2026)",
+      "published": "01/12/2026",
+      "publisher": "Cotality (formerly CoreLogic)",
+      "url": "https://discover.cotality.com/hubfs/Article-Reports/COTALITY%20HVI%20DEC%202026%20FINAL.pdf"
+    },
+    {
+      "figures_en": "Adelaide all dwellings median $887,000; -1.0% month (largest capital-city fall, second month running), -0.4% year, -5.3% from peak.",
+      "figures_vi": "Adelaide (mọi loại nhà ở): trung vị $887,000; tháng -1.0% (giảm mạnh nhất trong các thủ phủ, tháng thứ hai liên tiếp), năm -0.4%, thấp hơn đỉnh -5.3%.",
+      "name": "Home Price Index / Home Price Report",
+      "period": "November 2026",
+      "published": "01/12/2026",
+      "publisher": "PropTrack / realestate.com.au (REA Group)",
+      "url": "https://cdn.rea-group.com/wp-content/uploads/2026/12/01091522/realestatecomau-Home-Price-Report-November-2026.pdf"
+    },
+    {
+      "figures_en": "Adelaide median house price $1,095,429; median unit price $584,389 (September quarter 2026, Domain methodology).",
+      "figures_vi": "Adelaide: giá nhà riêng trung vị $1,095,429; căn hộ trung vị $584,389 (quý 9/2026, theo phương pháp của Domain).",
+      "name": "House Price Report",
+      "period": "September quarter 2026",
+      "published": "Quarterly (Sep 2026 quarter)",
+      "publisher": "Domain",
+      "url": "https://www.domain.com.au/news/sydney-house-prices-fall-82000-in-90-days-1571984/"
+    },
+    {
+      "figures_en": "Adelaide auctions week 13–19 Dec 2026 (preliminary): 22% clearance, 32 sold of 148 reported, median $860,000. Domain pauses reporting 20 Dec–29 Jan.",
+      "figures_vi": "Đấu giá Adelaide tuần 13–19/12/2026 (sơ bộ): tỷ lệ chốt 22%, 32/148 kết quả báo cáo đã bán, giá trung vị $860,000. Domain tạm ngưng công bố 20/12–29/01.",
+      "name": "Adelaide auction results (preliminary)",
+      "period": "Week 13–19/12/2026 (latest before summer break 20/12–29/01)",
+      "published": "19/12/2026",
+      "publisher": "Domain",
+      "url": "https://www.domain.com.au/auction-results/adelaide/"
+    },
+    {
+      "figures_en": "Metropolitan Adelaide median house sale price $950,000 (Sep quarter 2026; Jun quarter 2026: $975,000), Valuer-General settled-sales statistics.",
+      "figures_vi": "Nhà riêng khu vực đô thị Adelaide trung vị $950,000 (quý 9/2026; quý 6/2026: $975,000) theo thống kê giao dịch đã chốt của Valuer-General.",
+      "name": "Median house sales by quarter",
+      "period": "September quarter 2026",
+      "published": "16/10/2026",
+      "publisher": "SA Valuer-General / REISA",
+      "url": "https://www.valuergeneral.sa.gov.au/News-and-Publications/publisheddataandstatistics"
+    }
+  ]
+}

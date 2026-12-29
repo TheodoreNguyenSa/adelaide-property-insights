@@ -21,6 +21,8 @@ MASTER_PDF_V2 = str(BASE_DIR / 'reports/Bao_Cao_Bat_Dong_San_Greater_Adelaide_To
 SEP_HTML = str(BASE_DIR / 'reports/proptrack_report_preview.html')
 SEP_PDF_PRIMARY = str(BASE_DIR / 'reports/Bao_Cao_Gia_Nha_Adelaide_Thang_10_2026_PropTrack.pdf')
 SEP_PDF_SHORT = str(BASE_DIR / 'reports/Bao_Cao_Adelaide_Thang_10_2026.pdf')
+NOV_HTML = str(BASE_DIR / 'reports/adelaide_november_2026_report.html')
+NOV_PDF = str(BASE_DIR / 'reports/Bao_Cao_Adelaide_Thang_11_2026.pdf')
 
 def image_to_base64(img_path):
     if os.path.exists(img_path):
@@ -475,6 +477,14 @@ async def run_all():
     )
     shutil.copyfile(SEP_PDF_PRIMARY, SEP_PDF_SHORT)
     print(f"Copied October PDF to: {SEP_PDF_SHORT}")
+
+    # 3. Latest November 2026 summary report PDF
+    if os.path.exists(NOV_HTML):
+        await generate_single_pdf(
+            NOV_HTML,
+            NOV_PDF,
+            "BÁO CÁO ADELAIDE THÁNG 11/2026"
+        )
 
 def main():
     asyncio.run(run_all())
