@@ -414,7 +414,10 @@ def main():
             for item in results:
                 addr_clean = normalize_address(item['address'])
                 # Dedupe on address+date+price so repeat sales of the
-                # same property in different years are kept.
+                # same property in different years are kept. A priced
+                # and an undisclosed record for the same address+date
+                # are the same transaction reported twice: keep only
+                # the disclosed-price record (merge below after crawl).
                 _key = (addr_clean, item.get('sold_date'), item.get('price_val'))
                 if _key in seen_addresses:
                     continue
@@ -429,6 +432,24 @@ def main():
                     
                 all_sold_listings.append(item)
                 
+    # Merge priced/undisclosed duplicates (same normalised address +
+    # sold_date, one with price, one without): same transaction, keep
+    # the disclosed-price record. Two different disclosed prices on the
+    # same day are kept as separate records pending source verification.
+    _merged = {}
+    for _item in all_sold_listings:
+        _k = (normalize_address(_item['address']), _item.get('sold_date'))
+        _prev = _merged.get(_k)
+        if _prev is None:
+            _merged[_k] = _item
+        elif not _prev.get('price_val') and _item.get('price_val'):
+            _merged[_k] = _item
+        elif _prev.get('price_val') and _item.get('price_val') and _prev['price_val'] != _item['price_val']:
+            _merged[(_k, _item['price_val'])] = _item
+    if len(_merged) != len(all_sold_listings):
+        print(f"Merged {len(all_sold_listings) - len(_merged)} priced/undisclosed duplicate(s)")
+    all_sold_listings = list(_merged.values())
+
     # Sort by sold date descending
     all_sold_listings.sort(key=lambda x: (x['sold_date'], x.get('price_val') or 0), reverse=True)
     
@@ -443,7 +464,8 @@ def main():
     sold_7d, sold_14d, sold_30d = window(7), window(14), window(30)
     
     disclosed_prices = [x['price_val'] for x in all_sold_listings if x['price_val']]
-    median_price = int(sorted(disclosed_prices)[len(disclosed_prices)//2]) if disclosed_prices else 0
+    import statistics as _statistics
+    median_price = int(_statistics.median(disclosed_prices)) if disclosed_prices else 0
     
     private_treaty_count = sum(1 for x in all_sold_listings if 'Private Treaty' in x['sale_type'])
     unknown_method_count = sum(1 for x in all_sold_listings if 'Unknown' in x['sale_type'])

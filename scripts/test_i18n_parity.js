@@ -16,7 +16,8 @@ function translate(t) {
 }
 function numbers(s) { return (s.match(/[\d][\d,]*\.?\d*/g) || []).map(x => x.replace(/,/g, '')); }
 const samples = [
-  'Hệ thống tự động tổng hợp 377 tin rao (trong đó 196 căn có giá kiểm chứng ≤ $1.2M AUD, 174 căn chưa công bố giá), đối soát ranh giới trường công lập và chỉ số an ninh SAPOL (chỉ mang tính tham khảo, không phải cam kết an toàn tuyệt đối).',
+  // Round-5: live hero string incl. 59 excluded SOLD/UNDER CONTRACT/UNDER OFFER
+  'Hệ thống tự động tổng hợp 315 tin rao (trong đó 186 căn giá rao cận dưới ≤ $1.2M AUD (trong đó 12 căn khoảng giá vượt $1.2M), 129 căn chưa công bố giá; đã loại 59 tin SOLD/UNDER CONTRACT/UNDER OFFER khỏi danh sách đang bán), trường học và an ninh chỉ ước tính theo suburb (tham khảo, kiểm tra theo địa chỉ cụ thể và năm nhập học; không phải số liệu SAPOL đã xác minh cho từng địa chỉ, không phải cam kết an toàn tuyệt đối).',
   'Tin Rao Đang Chào Bán (196 giá ≤ $1.2M · 174 chưa công bố giá)',
   'Giá Rao Trung Vị (chỉ 196 căn giá kiểm chứng ≤ $1.2M)',
   'Vừa Bán (247 căn/30 ngày tới 2026-12-25 • Trung vị giá công bố 30 ngày $938k, n=102)',

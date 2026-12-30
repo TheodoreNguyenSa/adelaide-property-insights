@@ -38,6 +38,10 @@
         <input id="authEmail" type="email" autocomplete="email" required placeholder="email@example.com">
         <label for="authPassword" id="authPasswordLabel">Mật khẩu</label>
         <input id="authPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Tối thiểu 8 ký tự">
+        <div id="authConfirmWrap" style="display:none">
+          <label for="authPasswordConfirm" id="authPasswordConfirmLabel">Nhập lại mật khẩu mới</label>
+          <input id="authPasswordConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="Nhập lại mật khẩu mới">
+        </div>
         <button class="auth-submit" id="authSubmitBtn" type="submit">📝 Đăng Ký &amp; Gửi Email Kích Hoạt</button>
         <p id="authSwitchText" style="font-size:13px;color:#475569;text-align:center">Đã có tài khoản? <button type="button" class="auth-link" onclick="switchAuthTab('login')">Đăng nhập tại đây</button></p>
         <p id="authForgotWrap" style="display:none;font-size:13px;text-align:center"><button type="button" class="auth-link" id="authForgotBtn">Quên mật khẩu?</button></p>
@@ -60,8 +64,8 @@ var SUPABASE_URL='__SUPABASE_URL__';
 var SUPABASE_ANON_KEY='__SUPABASE_ANON_KEY__';
 var mode='register',client=null,currentUser=null,recoveryMode=false;
 var L={
-vi:{login:'Đăng Nhập',register:'Đăng Ký Tài Khoản',loginSub:'Đăng nhập để tiếp tục sử dụng tài khoản của bạn.',registerSub:'Tạo tài khoản miễn phí để đăng nhập trên Adelaide Property Dashboard.',name:'Họ và tên',emailRegister:'Địa chỉ Email nhận thư kích hoạt',email:'Email',password:'Mật khẩu',submitLogin:'🔑 Đăng Nhập',submitRegister:'📝 Đăng Ký & Gửi Email Kích Hoạt',have:'Đã có tài khoản?',loginHere:'Đăng nhập tại đây',noAccount:'Chưa có tài khoản?',registerHere:'Đăng ký tại đây',forgot:'Quên mật khẩu?',signedIn:'Bạn đang đăng nhập bằng',logout:'Đăng Xuất',nav:'👤 Đăng Nhập / Đăng Ký',checkEmail:'Đăng ký đã nhận. Hãy mở email kích hoạt rồi quay lại đăng nhập.',resetSent:'Đã gửi email đặt lại mật khẩu. Hãy kiểm tra hộp thư.',recovery:'Đặt mật khẩu mới cho tài khoản của bạn.',recoveryDone:'Đã đổi mật khẩu. Bạn đã đăng nhập.',submitRecovery:'🔑 Lưu mật khẩu mới',invalid:'Email hoặc mật khẩu chưa đúng.',exists:'Email này đã có tài khoản. Hãy đăng nhập hoặc đặt lại mật khẩu.',weak:'Mật khẩu cần tối thiểu 8 ký tự.',generic:'Chưa xử lý được yêu cầu. Vui lòng thử lại.',notConfigured:'Đăng nhập chưa được kích hoạt trên máy chủ.'},
-en:{login:'Log In',register:'Register',loginSub:'Log in to continue using your account.',registerSub:'Create a free account for Adelaide Property Dashboard.',name:'Full name',emailRegister:'Email address for the activation email',email:'Email',password:'Password',submitLogin:'🔑 Log In',submitRegister:'📝 Register & Send Activation Email',have:'Already have an account?',loginHere:'Log in here',noAccount:'No account yet?',registerHere:'Register here',forgot:'Forgot password?',signedIn:'You are signed in as',logout:'Log Out',nav:'👤 Log In / Register',checkEmail:'Registration received. Open the activation email, then return to log in.',resetSent:'Password reset email sent. Please check your inbox.',recovery:'Set a new password for your account.',recoveryDone:'Password updated. You are signed in.',submitRecovery:'🔑 Save new password',invalid:'Email or password is incorrect.',exists:'This email already has an account. Log in or reset your password.',weak:'Password must be at least 8 characters.',generic:'The request could not be completed. Please try again.',notConfigured:'Login is not activated on the server yet.'}};
+vi:{login:'Đăng Nhập',register:'Đăng Ký Tài Khoản',loginSub:'Đăng nhập để tiếp tục sử dụng tài khoản của bạn.',registerSub:'Tạo tài khoản miễn phí để đăng nhập trên Adelaide Property Dashboard.',name:'Họ và tên',emailRegister:'Địa chỉ Email nhận thư kích hoạt',email:'Email',password:'Mật khẩu',submitLogin:'🔑 Đăng Nhập',submitRegister:'📝 Đăng Ký & Gửi Email Kích Hoạt',have:'Đã có tài khoản?',loginHere:'Đăng nhập tại đây',noAccount:'Chưa có tài khoản?',registerHere:'Đăng ký tại đây',forgot:'Quên mật khẩu?',signedIn:'Bạn đang đăng nhập bằng',logout:'Đăng Xuất',nav:'👤 Đăng Nhập / Đăng Ký',checkEmail:'Đăng ký đã nhận. Hãy mở email kích hoạt rồi quay lại đăng nhập.',resetSent:'Đã gửi email đặt lại mật khẩu. Hãy kiểm tra hộp thư.',recovery:'Đặt mật khẩu mới cho tài khoản của bạn.',recoveryDone:'Đã đổi mật khẩu. Bạn đã đăng nhập.',submitRecovery:'🔑 Lưu mật khẩu mới',confirmPassword:'Nhập lại mật khẩu mới',passwordMismatch:'Hai mật khẩu chưa khớp. Vui lòng nhập lại.',recoveryExpired:'Liên kết đặt lại mật khẩu đã hết hạn hoặc không còn hiệu lực. Hãy yêu cầu email đặt lại mới.',newPassword:'Mật khẩu mới',invalid:'Email hoặc mật khẩu chưa đúng.',exists:'Email này đã có tài khoản. Hãy đăng nhập hoặc đặt lại mật khẩu.',weak:'Mật khẩu cần tối thiểu 8 ký tự.',generic:'Chưa xử lý được yêu cầu. Vui lòng thử lại.',notConfigured:'Đăng nhập chưa được kích hoạt trên máy chủ.'},
+en:{login:'Log In',register:'Register',loginSub:'Log in to continue using your account.',registerSub:'Create a free account for Adelaide Property Dashboard.',name:'Full name',emailRegister:'Email address for the activation email',email:'Email',password:'Password',submitLogin:'🔑 Log In',submitRegister:'📝 Register & Send Activation Email',have:'Already have an account?',loginHere:'Log in here',noAccount:'No account yet?',registerHere:'Register here',forgot:'Forgot password?',signedIn:'You are signed in as',logout:'Log Out',nav:'👤 Log In / Register',checkEmail:'Registration received. Open the activation email, then return to log in.',resetSent:'Password reset email sent. Please check your inbox.',recovery:'Set a new password for your account.',recoveryDone:'Password updated. You are signed in.',submitRecovery:'🔑 Save new password',confirmPassword:'Re-enter new password',passwordMismatch:'The two passwords do not match. Please re-enter.',recoveryExpired:'This password-reset link has expired or is no longer valid. Please request a new reset email.',newPassword:'New password',invalid:'Email or password is incorrect.',exists:'This email already has an account. Log in or reset your password.',weak:'Password must be at least 8 characters.',generic:'The request could not be completed. Please try again.',notConfigured:'Login is not activated on the server yet.'}};
 function lang(){try{return localStorage.getItem('adelaide-property-lang')==='en'?'en':'vi';}catch(e){return 'vi';}}
 function t(){return L[lang()];}
 function $(id){return document.getElementById(id);}
@@ -80,15 +84,23 @@ function friendlyError(error){
  if(/invalid login|invalid credentials/.test(m))return t().invalid;
  if(/already registered|already exists|user already/.test(m))return t().exists;
  if(/password.*(least|short|weak)/.test(m))return t().weak;
+ if(/expired|otp_expired|invalid.*token|token.*invalid|session.*missing|auth session/.test(m))return t().recoveryExpired;
  return (error&&error.message)||t().generic;
 }
 function render(){
- var T=t(),logged=!!currentUser;
- $('authModalTitle').textContent=logged?T.signedIn:(mode==='login'?T.login:T.register);
- $('authModalSub').textContent=mode==='login'?T.loginSub:T.registerSub;
- $('authTabs').style.display=logged?'none':'flex';
+ var T=t(),logged=!!currentUser&&!recoveryMode;
+ $('authModalTitle').textContent=recoveryMode?T.recovery:(logged?T.signedIn:(mode==='login'?T.login:T.register));
+ $('authModalSub').textContent=recoveryMode?T.recovery:(mode==='login'?T.loginSub:T.registerSub);
+ $('authTabs').style.display=(logged||recoveryMode)?'none':'flex';
  $('authForm').style.display=logged?'none':'block';
  $('authUserPanel').style.display=logged?'block':'none';
+ $('authEmail').closest('label') && ($('authEmailLabel').style.display=recoveryMode?'none':'block');
+ $('authEmail').style.display=recoveryMode?'none':'block';
+ $('authEmail').required=!recoveryMode;
+ $('authConfirmWrap').style.display=recoveryMode?'block':'none';
+ $('authPasswordConfirm').required=recoveryMode;
+ $('authPasswordConfirmLabel').textContent=T.confirmPassword;
+ $('authPasswordLabel').textContent=recoveryMode?T.newPassword:T.password;
  $('authSignedInText').textContent=T.signedIn;
  $('authUserEmail').textContent=currentUser?(currentUser.email||''):'';
  $('authLogoutBtn').textContent=T.logout;
@@ -97,10 +109,10 @@ function render(){
  $('authTabLogin').classList.toggle('active',mode==='login');
  $('authTabRegister').classList.toggle('active',mode==='register');
  $('authEmailLabel').textContent=mode==='register'?T.emailRegister:T.email;
- $('authPasswordLabel').textContent=T.password;
- $('authPassword').autocomplete=mode==='register'?'new-password':'current-password';
- $('authSubmitBtn').textContent=mode==='login'?T.submitLogin:T.submitRegister;
- $('authForgotWrap').style.display=mode==='login'?'block':'none';
+ $('authPassword').autocomplete=(mode==='register'||recoveryMode)?'new-password':'current-password';
+ $('authSubmitBtn').textContent=recoveryMode?T.submitRecovery:(mode==='login'?T.submitLogin:T.submitRegister);
+ $('authForgotWrap').style.display=(!recoveryMode&&mode==='login')?'block':'none';
+ $('authSwitchText').style.display=recoveryMode?'none':'block';
  $('authForgotBtn').textContent=T.forgot;
  $('authSwitchText').innerHTML=(mode==='register'?T.have:T.noAccount)+' <button type="button" class="auth-link" onclick="switchAuthTab(\''+(mode==='register'?'login':'register')+'\')">'+(mode==='register'?T.loginHere:T.registerHere)+'</button>';
  var nav=$('authNavBtn');if(nav)nav.textContent=currentUser?('👤 '+(currentUser.email||T.logout)):T.nav;
@@ -116,6 +128,7 @@ $('authForm').addEventListener('submit',function(ev){
  ev.preventDefault();showMsg('');
  var c=getClient();if(!c){showMsg(t().notConfigured);return;}
  var email=$('authEmail').value.trim(),password=$('authPassword').value;
+ if(recoveryMode&&password!==$('authPasswordConfirm').value){showMsg(t().passwordMismatch);return;}
  var btn=$('authSubmitBtn');btn.disabled=true;
  var work=recoveryMode?c.auth.updateUser({password:password}):(mode==='register'
   ?c.auth.signUp({email:email,password:password,options:{emailRedirectTo:redirectUrl()}})
@@ -123,11 +136,11 @@ $('authForm').addEventListener('submit',function(ev){
  work.then(function(res){
   btn.disabled=false;
   if(res.error){showMsg(friendlyError(res.error));return;}
+  if(recoveryMode){recoveryMode=false;currentUser=res.data&&res.data.user;showMsg(t().recoveryDone,'success');render();return;}
   if(mode==='register'&&!(res.data&&res.data.session)){
    var pending=$('authPendingContainer');pending.textContent=t().checkEmail;pending.className='auth-msg success';
    switchAuthTab('login');return;
   }
-  if(recoveryMode){recoveryMode=false;currentUser=res.data&&res.data.user;showMsg(t().recoveryDone,'success');render();return;}
   currentUser=res.data&&res.data.user;render();window.closeAuthModal();
  }).catch(function(err){btn.disabled=false;showMsg(friendlyError(err));});
 });
@@ -149,10 +162,23 @@ function init(){
   var btn=document.createElement('button');btn.type='button';btn.id='authNavBtn';btn.onclick=window.openAuthModal;
   slot.insertBefore(btn,slot.firstChild);
  }
+ var _hash=window.location.hash||'',_search=window.location.search||'';
+ if(/type=recovery/.test(_hash)||/type=recovery/.test(_search))recoveryMode=true;
+ if(/error_code=otp_expired|error=access_denied/.test(_hash)||/error_code=otp_expired/.test(_search)){
+   recoveryMode=false;render();window.openAuthModal();showMsg(t().recoveryExpired);
+ }
  render();
  var c=getClient();if(!c)return;
- c.auth.getSession().then(function(res){currentUser=res.data&&res.data.session?res.data.session.user:null;render();});
- c.auth.onAuthStateChange(function(_event,session){currentUser=session?session.user:null;render();});
+ c.auth.onAuthStateChange(function(event,session){
+   if(event==='PASSWORD_RECOVERY'){recoveryMode=true;currentUser=session?session.user:currentUser;render();window.openAuthModal();return;}
+   if(!recoveryMode)currentUser=session?session.user:null;
+   render();
+ });
+ c.auth.getSession().then(function(res){
+   if(res.data&&res.data.session)currentUser=res.data.session.user;
+   render();
+   if(recoveryMode)window.openAuthModal();
+ });
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

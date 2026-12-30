@@ -155,31 +155,69 @@ def determine_school_zones(address, suburb):
         'primary_schools': primary_schools
     }
 
+
+def _parse_price_endpoint(tok, other_suffix=None):
+    """Parse one price endpoint independently (k / m / full number).
+    Returns (value, suffix) or (None, suffix). A bare small number only
+    inherits the other endpoint's unit when that is unambiguous
+    (e.g. $850-$900K -> 850k); otherwise it is Unknown."""
+    tok = tok.strip().strip('$').strip()
+    m = re.fullmatch(r'(\d[\d,]*(?:\.\d+)?)\s*([kKmM])?', tok)
+    if not m:
+        return None, None
+    num_s, suffix = m.group(1), (m.group(2) or '').lower() or None
+    if ',' in num_s and not re.fullmatch(r'\d{1,3}(,\d{3})+(\.\d+)?', num_s):
+        return None, suffix  # malformed comma grouping -> Unknown
+    num = float(num_s.replace(',', ''))
+    if suffix == 'k':
+        return num * 1_000, suffix
+    if suffix == 'm':
+        return num * 1_000_000, suffix
+    if num >= 10_000:
+        return num, suffix  # full number, e.g. 1,250,000
+    if other_suffix == 'k' and 100 <= num <= 9_999:
+        return num * 1_000, suffix
+    if other_suffix == 'm' and num < 100:
+        return num * 1_000_000, suffix
+    return None, suffix  # ambiguous bare number -> Unknown
+
+
+def _parse_price_range(price_str):
+    """Return (min, max) parsing each range endpoint independently so
+    mixed formats keep both ends: $950k-$1.02m, $850-$900K,
+    $1.1m-$1,250,000. Ambiguous/malformed -> (None, None)."""
+    if not price_str:
+        return None, None
+    s = str(price_str).strip()
+    # Candidate endpoints: $-prefixed or unit-suffixed or full numbers,
+    # joined by a dash / 'to'. Take the first range or single price.
+    ep = r'\$?\s*\d[\d,]*(?:\.\d+)?\s*[kKmM]?'
+    m = re.search(r'(' + ep + r')\s*(?:-|–|—|\bto\b)\s*(' + ep + r')', s)
+    if m:
+        a_raw, b_raw = m.group(1), m.group(2)
+        _, a_suf = _parse_price_endpoint(a_raw)
+        _, b_suf = _parse_price_endpoint(b_raw)
+        a, _ = _parse_price_endpoint(a_raw, other_suffix=b_suf)
+        b, _ = _parse_price_endpoint(b_raw, other_suffix=a_suf)
+        if a is None or b is None:
+            return None, None
+        return min(a, b), max(a, b)
+    m = re.search(r'\$\s*(\d[\d,]*(?:\.\d+)?\s*[kKmM]?)', s)
+    if not m:
+        m = re.search(r'(\d[\d,]*(?:\.\d+)?\s*[kKmM])\b', s)
+    if not m:
+        return None, None
+    v, _ = _parse_price_endpoint(m.group(1))
+    if v is None:
+        return None, None
+    return v, v
+
+
 def parse_price(price_str):
     if not price_str:
         return None, None, "No Price"
-    # Reject malformed comma grouping (e.g. $1,150,00) instead of
-    # silently parsing it as $115,000: price becomes Unknown.
-    for _tok in re.findall(r'\$?\s*(\d[\d,]*\d|\d)', price_str):
-        if ',' in _tok and not re.fullmatch(r'\d{1,3}(,\d{3})+', _tok):
-            return None, None, price_str
-    s = price_str.replace(',', '').replace('$', '').strip()
-    m_range = re.findall(r'(\d+(?:\.\d+)?)\s*[mM]', s)
-    if m_range:
-        vals = [float(v) * 1_000_000 for v in m_range]
-        return min(vals), max(vals), price_str
-        
-    k_range = re.findall(r'(\d+(?:\.\d+)?)\s*[kK]', s)
-    if k_range:
-        vals = [float(v) * 1_000 for v in k_range]
-        return min(vals), max(vals), price_str
-        
-    nums = re.findall(r'(\d{6,8})', s)
-    if nums:
-        vals = [float(v) for v in nums]
-        return min(vals), max(vals), price_str
-        
-    return None, None, price_str
+    lo, hi = _parse_price_range(price_str)
+    return lo, hi, price_str
 
 def crawl_suburb(slug):
     urls = []

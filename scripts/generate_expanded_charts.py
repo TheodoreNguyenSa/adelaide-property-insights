@@ -11,7 +11,7 @@ plt.rcParams['font.sans-serif'] = ['DejaVu Sans', 'Arial', 'Helvetica']
 os.makedirs(str(BASE_DIR / 'reports/charts'), exist_ok=True)
 
 # -------------------------------------------------------------
-# CHART 5: Safety Index & Crime Rate Comparison (SAPOL Offenses per 1,000 Residents)
+# CHART 5: Safety estimate comparison (suburb-level estimates, NOT verified SAPOL figures)
 # -------------------------------------------------------------
 # Ordered strictly from bottom (y=0: highest crime) to top (y=max: lowest crime/safest)
 data_chart5 = [
@@ -42,12 +42,12 @@ bars = ax.barh(y_pos, crime_rates, color=colors, alpha=0.9, height=0.68)
 
 ax.set_yticks(y_pos)
 ax.set_yticklabels(suburbs, fontsize=10, fontweight='bold')
-ax.set_xlabel('Annual Offences per 1,000 Residents (SAPOL Official Crime Statistics)', fontsize=11, fontweight='bold', labelpad=10)
+ax.set_xlabel('Estimated offences per 1,000 residents (suburb-level estimate, not verified SAPOL figures)', fontsize=11, fontweight='bold', labelpad=10)
 ax.set_title('Adelaide Safety Benchmark: Included Safe Corridors vs Excluded High-Crime Suburbs\n(Strict Security Filtering for 3-Bedroom Family Home Search)', 
              fontsize=12.5, fontweight='bold', pad=15)
 
 # Add SAPOL High-Risk threshold line at 50 offences / 1,000
-ax.axvline(x=50, color='#dc2626', linestyle='--', linewidth=1.8, alpha=0.85, label='SAPOL Safety Benchmark (<50 per 1,000)')
+ax.axvline(x=50, color='#dc2626', linestyle='--', linewidth=1.8, alpha=0.85, label='Site screening threshold (<50 per 1,000, estimate)')
 
 # Add horizontal dividing line between excluded and approved
 ax.axhline(y=4.5, color='#94a3b8', linestyle=':', linewidth=1.5)
@@ -71,7 +71,7 @@ from matplotlib.patches import Patch
 legend_elements = [
     Patch(facecolor='#047857', label='Duyệt: Khu vực An toàn Cao cấp (Rate < 50 / 1k)'),
     Patch(facecolor='#dc2626', label='Loại trừ: Khu vực Phức tạp / Tội phạm cao (Rate > 50 / 1k)'),
-    plt.Line2D([0], [0], color='#dc2626', linestyle='--', linewidth=1.8, label='Ngưỡng An toàn SAPOL (< 50 offences / 1k)')
+    plt.Line2D([0], [0], color='#dc2626', linestyle='--', linewidth=1.8, label='Ngưỡng lọc của trang (< 50 offences / 1k, ước tính)')
 ]
 ax.legend(handles=legend_elements, loc='lower right', frameon=True, framealpha=0.95, facecolor='white', edgecolor='#e5e7eb', fontsize=9.5)
 

@@ -231,7 +231,7 @@ def prepare_master_html():
   <div style="font-size: 15.5px; font-weight: 700; margin-top: 6px;">BÁO CÁO PHÂN TÍCH BẤT ĐỘNG SẢN GREATER ADELAIDE (KHU VỰC AN TOÀN)</div>
   <div class="brand-badge">🛡️ Tuyển Chọn 5 Hành Lang An Toàn &bull; Loại Trừ Vùng Tội Phạm Cao &bull; Dưới $1.2M AUD</div>
   <div style="font-size: 10.5px; opacity: 0.85; margin-top: 8px;">
-    Tiêu chí: 3 Phòng ngủ | An toàn chuẩn SAPOL | Pháp lý Vĩnh viễn | Phí Strata &amp; Chi phí Vận hành | Năng lượng Solar | Thẩm định: Toan Nguyen In OZ
+    Tiêu chí: 3 Phòng ngủ | An ninh ước tính theo suburb (tham khảo) | Pháp lý Vĩnh viễn | Phí Strata &amp; Chi phí Vận hành | Năng lượng Solar | Thẩm định: Toan Nguyen In OZ
   </div>
 </div>
 

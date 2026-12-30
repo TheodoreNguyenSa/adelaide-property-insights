@@ -20,6 +20,7 @@ day-to-day market movement.
 import datetime
 import json
 import pathlib
+import re
 import statistics
 import subprocess
 import sys
@@ -60,6 +61,86 @@ def load_previous(rel):
         return json.loads(out.stdout)
     except Exception:
         return None
+
+
+
+def _parse_price_endpoint(tok, other_suffix=None):
+    """Parse one price endpoint independently (k / m / full number).
+    Returns (value, suffix) or (None, suffix). A bare small number only
+    inherits the other endpoint's unit when that is unambiguous
+    (e.g. $850-$900K -> 850k); otherwise it is Unknown."""
+    tok = tok.strip().strip('$').strip()
+    m = re.fullmatch(r'(\d[\d,]*(?:\.\d+)?)\s*([kKmM])?', tok)
+    if not m:
+        return None, None
+    num_s, suffix = m.group(1), (m.group(2) or '').lower() or None
+    if ',' in num_s and not re.fullmatch(r'\d{1,3}(,\d{3})+(\.\d+)?', num_s):
+        return None, suffix  # malformed comma grouping -> Unknown
+    num = float(num_s.replace(',', ''))
+    if suffix == 'k':
+        return num * 1_000, suffix
+    if suffix == 'm':
+        return num * 1_000_000, suffix
+    if num >= 10_000:
+        return num, suffix  # full number, e.g. 1,250,000
+    if other_suffix == 'k' and 100 <= num <= 9_999:
+        return num * 1_000, suffix
+    if other_suffix == 'm' and num < 100:
+        return num * 1_000_000, suffix
+    return None, suffix  # ambiguous bare number -> Unknown
+
+
+def _parse_price_range(price_str):
+    """Return (min, max) parsing each range endpoint independently so
+    mixed formats keep both ends: $950k-$1.02m, $850-$900K,
+    $1.1m-$1,250,000. Ambiguous/malformed -> (None, None)."""
+    if not price_str:
+        return None, None
+    s = str(price_str).strip()
+    # Candidate endpoints: $-prefixed or unit-suffixed or full numbers,
+    # joined by a dash / 'to'. Take the first range or single price.
+    ep = r'\$?\s*\d[\d,]*(?:\.\d+)?\s*[kKmM]?'
+    m = re.search(r'(' + ep + r')\s*(?:-|–|—|\bto\b)\s*(' + ep + r')', s)
+    if m:
+        a_raw, b_raw = m.group(1), m.group(2)
+        _, a_suf = _parse_price_endpoint(a_raw)
+        _, b_suf = _parse_price_endpoint(b_raw)
+        a, _ = _parse_price_endpoint(a_raw, other_suffix=b_suf)
+        b, _ = _parse_price_endpoint(b_raw, other_suffix=a_suf)
+        if a is None or b is None:
+            return None, None
+        return min(a, b), max(a, b)
+    m = re.search(r'\$\s*(\d[\d,]*(?:\.\d+)?\s*[kKmM]?)', s)
+    if not m:
+        m = re.search(r'(\d[\d,]*(?:\.\d+)?\s*[kKmM])\b', s)
+    if not m:
+        return None, None
+    v, _ = _parse_price_endpoint(m.group(1))
+    if v is None:
+        return None, None
+    return v, v
+
+
+PRICE_PARSER_CASES = [
+    ("$950k - $1.02m", (950_000, 1_020_000)),
+    ("$990k - $1.05m", (990_000, 1_050_000)),
+    ("$850-$900K", (850_000, 900_000)),
+    ("$1.1m - $1,250,000", (1_100_000, 1_250_000)),
+    ("$1,150,00-$1,250,000", (None, None)),
+    ("$900k", (900_000, 900_000)),
+    ("$1,250,000", (1_250_000, 1_250_000)),
+    ("Contact Agent", (None, None)),
+]
+
+
+def check_price_parser():
+    for raw, expected in PRICE_PARSER_CASES:
+        got = _parse_price_range(raw)
+        if got != expected:
+            err(f"price parser: {raw!r} -> {got}, expected {expected}")
+    # median must average the two middle values for even n
+    if statistics.median([894_000, 900_000]) != 897_000:
+        err("median: even-n median does not average middle values")
 
 
 def median_price(rows):
@@ -137,6 +218,18 @@ def check_sold():
             err(f"sold data stale: latest sold_date {latest} is {age} days old")
         elif age > 10:
             warn(f"sold data ageing: latest sold_date {latest} is {age} days old")
+
+    # priced+undisclosed duplicate of same address+date must be merged
+    _by_addr_date = {}
+    for r in rows:
+        _k = (str(r.get("address", "")).strip().lower(), str(r.get("sold_date") or "")[:10])
+        _by_addr_date.setdefault(_k, []).append(r)
+    _dup_pairs = sum(1 for v in _by_addr_date.values()
+                     if len(v) > 1 and any(x.get("price_val") for x in v)
+                     and any(not x.get("price_val") for x in v))
+    if _dup_pairs:
+        err(f"sold dedupe: {_dup_pairs} priced/undisclosed duplicate pair(s) "
+            f"for same address+date not merged")
 
     # --- anomaly vs previous published snapshot ---
     prev = load_previous(rel)
@@ -218,6 +311,7 @@ def check_auction():
 
 
 def main():
+    check_price_parser()
     check_sold()
     check_listings("data/expanded_safe_listings_under_1.2m.json", "expanded listings")
     check_auction()

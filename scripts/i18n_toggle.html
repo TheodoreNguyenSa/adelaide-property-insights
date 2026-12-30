@@ -536,7 +536,7 @@ var PATTERNS = [
  [/^Nhà riêng có đất ([\d,]+) m²$/,"House on $1 m² land"],
  [/^139 vùng ngoại ô$/,"139 suburbs"],
  [/^([\d,]+) vùng ngoại ô$/,"$1 suburbs"],
-[/^Hệ thống tự động tổng hợp (\d+) tin rao \(trong đó (\d+) căn giá rao cận dưới ≤ \$1\.2M AUD \(trong đó (\d+) căn khoảng giá vượt \$1\.2M\), (\d+) căn chưa công bố giá\).*$/,"Automatically compiled $1 listings ($2 with asking-price lower bound ≤ $$1.2M AUD, of which $3 ranges exceed $$1.2M; $4 price undisclosed), cross-checked against public school zones and SAPOL indices (reference only, not a guarantee of absolute safety)."],
+[/^Hệ thống tự động tổng hợp (\d+) tin rao \(trong đó (\d+) căn giá rao cận dưới ≤ \$1\.2M AUD \(trong đó (\d+) căn khoảng giá vượt \$1\.2M\), (\d+) căn chưa công bố giá; đã loại (\d+) tin SOLD\/UNDER CONTRACT\/UNDER OFFER khỏi danh sách đang bán\).*$/,"Automatically compiled $1 listings ($2 with asking-price lower bound ≤ $$1.2M AUD, of which $3 ranges exceed $$1.2M; $4 price undisclosed; $5 SOLD/UNDER CONTRACT/UNDER OFFER listings excluded from homes for sale). School and safety are suburb-level estimates only (reference; check by exact address and intake year; not verified SAPOL figures for each address, not a guarantee of absolute safety)."],
 [/^Tin Rao Đang Chào Bán \((\d+) giá rao cận dưới ≤ \$1\.2M, (\d+) khoảng giá vượt · (\d+) chưa công bố giá\)$/,"Current Listings ($1 asking-price lower bound ≤ $$1.2M, $2 ranges exceed · $3 price undisclosed)"],
 [/^Giá Rao Trung Vị \(chỉ (\d+) căn giá rao cận dưới ≤ \$1\.2M\)$/,"Median Asking Price (only $1 asking-price lower bound ≤ $$1.2M)"],
 [/^Hiển thị (\d+) \/ ([\d,]+)$/,"Showing $1 / $2"],

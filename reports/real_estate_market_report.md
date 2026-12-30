@@ -82,27 +82,27 @@ Một phát hiện thị trường vô cùng quan trọng khi mở rộng quét 
 
 ---
 
-## 3. BỘ LỌC AN NINH SAPOL: LOẠI TRỪ TRIỆT ĐỂ KHU VỰC TỘI PHẠM & NHÀ Ở XÃ HỘI
+## 3. LỌC AN NINH THEO SUBURB (ƯỚC TÍNH THAM KHẢO, KHÔNG PHẢI SỐ SAPOL ĐÃ XÁC MINH)
 
-Tiêu chí bảo vệ gia đình luôn được đặt lên hàng đầu. Hệ thống **loại bỏ triệt để 100%** các khu vực sau khỏi dữ liệu tìm kiếm:
+Tiêu chí bảo vệ gia đình luôn được đặt lên hàng đầu. Hệ thống loại các khu vực sau khỏi dữ liệu tìm kiếm. **Lưu ý:** các tỷ lệ tội phạm nêu trong chương này là số ước tính theo suburb do hệ thống tổng hợp, chưa đối chiếu được với bảng số SAPOL chính thức theo từng địa chỉ — chỉ dùng để tham khảo tương đối, không phải cam kết an toàn cho bất kỳ địa chỉ nào.
 
 ### 🚫 Danh sách các khu vực BỊ LOẠI TRỪ (Blacklisted Suburbs):
 1. **Far North (City of Playford):** Elizabeth, Davoren Park, Smithfield, Smithfield Plains, Craigmore, Andrews Farm, Blakeview, Munno Para, Eyre.  
-   *(Tỷ lệ tội phạm: 165.4 vụ/1.000 dân - cao gấp 8 lần Burnside, tập trung mật độ nhà ở xã hội cao).*
+   *(Tỷ lệ tội phạm: 165.4 vụ/1.000 dân (ước tính theo suburb, chưa xác minh SAPOL) - cao gấp 8 lần Burnside, tập trung mật độ nhà ở xã hội cao).*
 2. **North Central (City of Salisbury):** Salisbury, Salisbury North, Salisbury Downs, Paralowie, Parafield Gardens, Brahma Lodge.  
-   *(Tỷ lệ tội phạm: 92.8 vụ/1.000 dân; môi trường xã hội phức tạp).*
+   *(Tỷ lệ tội phạm: 92.8 vụ/1.000 dân (ước tính theo suburb, chưa xác minh SAPOL); môi trường xã hội phức tạp).*
 3. **North-West Industrial Pockets:** Kilburn, Blair Athol, Mansfield Park, Angle Park, Ferryden Park, Rosewater.  
-   *(Tỷ lệ tội phạm: 104.2 vụ/1.000 dân; ô nhiễm tiếng ồn xe tải và công nghiệp nặng).*
+   *(Tỷ lệ tội phạm: 104.2 vụ/1.000 dân (ước tính theo suburb, chưa xác minh SAPOL); ô nhiễm tiếng ồn xe tải và công nghiệp nặng).*
 4. **Far South (Pockets City of Onkaparinga):** Morphett Vale, Hackham, Hackham West, Christie Downs, O'Sullivan Beach.  
-   *(Tỷ lệ tội phạm: 88.5 vụ/1.000 dân; chất lượng trường học và tiện ích công cộng ở mức thấp).*
-5. **Adelaide CBD (Postcode 5000):** Tỷ lệ tội phạm: 245.0 vụ/1.000 dân do tập trung quán bar và khách vãng lai.
+   *(Tỷ lệ tội phạm: 88.5 vụ/1.000 dân (ước tính theo suburb, chưa xác minh SAPOL); chất lượng trường học và tiện ích công cộng ở mức thấp).*
+5. **Adelaide CBD (Postcode 5000):** Tỷ lệ tội phạm: 245.0 vụ/1.000 dân (ước tính theo suburb, chưa xác minh SAPOL) do tập trung quán bar và khách vãng lai.
 
 ### ✅ Chỉ số an toàn các khu vực ĐƯỢC CHỌN (Approved Safe Corridors):
-- **Adelaide Hills (Stirling, Crafers, Aldgate):** **14.8 vụ/1.000 dân** (An toàn số 1 Nam Úc - Grade A+).
-- **City of Burnside & Unley (Toorak Gardens, Unley Park, Myrtle Bank):** **20.5 - 22.8 vụ/1.000 dân** (Khu thượng lưu, an ninh tuyệt đối - Grade A+).
-- **City of Mitcham (Mitcham, Belair, Kingswood):** **26.2 vụ/1.000 dân** (Dân trí cao - Grade A+).
-- **Coastal Strips (Brighton, Henley Beach, Grange):** **34.6 - 36.2 vụ/1.000 dân** (Ven biển văn minh - Grade A).
-- **Tea Tree Gully Enclaves (Golden Grove, Greenwith):** **39.4 vụ/1.000 dân** (Khu đô thị sinh thái an toàn - Grade A).
+- **Adelaide Hills (Stirling, Crafers, Aldgate):** **14.8 vụ/1.000 dân (ước tính theo suburb, chưa xác minh SAPOL)** (ước tính thấp nhất trong nhóm chọn - Grade A+ tham khảo).
+- **City of Burnside & Unley (Toorak Gardens, Unley Park, Myrtle Bank):** **20.5 - 22.8 vụ/1.000 dân (ước tính theo suburb, chưa xác minh SAPOL)** (khu thượng lưu, ước tính an ninh tốt - Grade A+ tham khảo).
+- **City of Mitcham (Mitcham, Belair, Kingswood):** **26.2 vụ/1.000 dân (ước tính theo suburb, chưa xác minh SAPOL)** (Dân trí cao - Grade A+).
+- **Coastal Strips (Brighton, Henley Beach, Grange):** **34.6 - 36.2 vụ/1.000 dân (ước tính theo suburb, chưa xác minh SAPOL)** (Ven biển văn minh - Grade A).
+- **Tea Tree Gully Enclaves (Golden Grove, Greenwith):** **39.4 vụ/1.000 dân (ước tính theo suburb, chưa xác minh SAPOL)** (Khu đô thị sinh thái an toàn - Grade A).
 
 ---
 
@@ -114,8 +114,8 @@ Bộ 12 biểu đồ đã được cập nhật toàn bộ trên hệ thống v�
 So sánh tương quan giữa mặt bằng giá chung của các vùng ngoại ô thượng lưu với ngưỡng trần ngân sách $1.2M AUD:
 ![Chart 1: Median Prices by Suburb](charts/chart1_median_prices.png)
 
-### 📊 Biểu đồ 2: Tương Quan Khoảng Cách Tới Trung Tâm Adelaide vs Giá Bán (375 BĐS Toàn Vùng)
-Phân bổ 375 căn nhà theo cự ly từ 0.8km đến 20km quanh trung tâm Adelaide:
+### 📊 Biểu đồ 2: Tương Quan Khoảng Cách Tới Wilgena Ave, Myrtle Bank vs Giá Bán
+Khoảng cách đo thẳng từ điểm tham chiếu Wilgena Ave, Myrtle Bank (tâm suburb, ước tính) — không phải khoảng cách tới Adelaide CBD:
 ![Chart 2: Distance vs Price](charts/chart2_distance_vs_price.png)
 
 ### 📊 Biểu đồ 3: Phân Bổ Địa Lý Nguồn Cung Nhà Mới (92.5% Nằm Rìa Xa 40km)
@@ -232,7 +232,7 @@ Dưới góc nhìn kinh tế học vi mô đơn giản (thị trường đồng 
 
 ### 1. 🏛️ City of Burnside & Core East (Toorak Gardens, Tusmore, Glenunga, Myrtle Bank)
 - **Tâm điểm học khu:** **Glenunga International High School (GIHS)** & **Marryatville High School**.
-- **Đặc trưng:** Khu vực danh giá hàng đầu bang Nam Úc, quy hoạch biệt thự cổ, an ninh số 1.
+- **Đặc trưng:** Khu vực danh giá hàng đầu bang Nam Úc, quy hoạch biệt thự cổ, ước tính an ninh tốt theo suburb (tham khảo).
 - **Phân khúc khả thi < .2M:** Townhouse 2 tầng cao cấp, Courtyard home, Villa trệt độc lập.
 
 ### 2. 👑 City of Unley & Prestige South (Unley, Unley Park, Malvern, Highgate, Fullarton)

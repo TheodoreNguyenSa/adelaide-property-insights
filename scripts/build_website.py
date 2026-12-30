@@ -77,7 +77,73 @@ def build():
     # status derived from price_raw when listing_status absent; estimated
     # year_built labelled; distance reference is Wilgena Ave, Myrtle Bank.
     import re as _re
+
+    def _parse_price_endpoint(tok, other_suffix=None):
+        """Parse one price endpoint independently (k / m / full number).
+        Returns (value, suffix) or (None, suffix). A bare small number only
+        inherits the other endpoint's unit when that is unambiguous
+        (e.g. $850-$900K -> 850k); otherwise it is Unknown."""
+        tok = tok.strip().strip('$').strip()
+        m = re.fullmatch(r'(\d[\d,]*(?:\.\d+)?)\s*([kKmM])?', tok)
+        if not m:
+            return None, None
+        num_s, suffix = m.group(1), (m.group(2) or '').lower() or None
+        if ',' in num_s and not re.fullmatch(r'\d{1,3}(,\d{3})+(\.\d+)?', num_s):
+            return None, suffix  # malformed comma grouping -> Unknown
+        num = float(num_s.replace(',', ''))
+        if suffix == 'k':
+            return num * 1_000, suffix
+        if suffix == 'm':
+            return num * 1_000_000, suffix
+        if num >= 10_000:
+            return num, suffix  # full number, e.g. 1,250,000
+        if other_suffix == 'k' and 100 <= num <= 9_999:
+            return num * 1_000, suffix
+        if other_suffix == 'm' and num < 100:
+            return num * 1_000_000, suffix
+        return None, suffix  # ambiguous bare number -> Unknown
+
+
+    def _parse_price_range(price_str):
+        """Return (min, max) parsing each range endpoint independently so
+        mixed formats keep both ends: $950k-$1.02m, $850-$900K,
+        $1.1m-$1,250,000. Ambiguous/malformed -> (None, None)."""
+        if not price_str:
+            return None, None
+        s = str(price_str).strip()
+        # Candidate endpoints: $-prefixed or unit-suffixed or full numbers,
+        # joined by a dash / 'to'. Take the first range or single price.
+        ep = r'\$?\s*\d[\d,]*(?:\.\d+)?\s*[kKmM]?'
+        m = re.search(r'(' + ep + r')\s*(?:-|–|—|\bto\b)\s*(' + ep + r')', s)
+        if m:
+            a_raw, b_raw = m.group(1), m.group(2)
+            _, a_suf = _parse_price_endpoint(a_raw)
+            _, b_suf = _parse_price_endpoint(b_raw)
+            a, _ = _parse_price_endpoint(a_raw, other_suffix=b_suf)
+            b, _ = _parse_price_endpoint(b_raw, other_suffix=a_suf)
+            if a is None or b is None:
+                return None, None
+            return min(a, b), max(a, b)
+        m = re.search(r'\$\s*(\d[\d,]*(?:\.\d+)?\s*[kKmM]?)', s)
+        if not m:
+            m = re.search(r'(\d[\d,]*(?:\.\d+)?\s*[kKmM])\b', s)
+        if not m:
+            return None, None
+        v, _ = _parse_price_endpoint(m.group(1))
+        if v is None:
+            return None, None
+        return v, v
+
     for _p in properties:
+        # Reparse asking price from raw text with the round-5 parser so
+        # mixed ranges ($950k-$1.02m, $1.1m-$1,250,000) keep both ends
+        # even in legacy data scraped by the old parser.
+        _lo, _hi = _parse_price_range(str(_p.get('price_raw') or ''))
+        if _lo is not None:
+            _p['price_min'], _p['price_max'] = _lo, _hi
+        elif _p.get('price_min') is not None and '$' in str(_p.get('price_raw') or ''):
+            _p['price_min'] = None; _p['price_max'] = None
+            _p['price_note'] = 'Giá rao có định dạng không rõ — chưa xác minh'
         _raw = str(_p.get('price_raw') or '')
         for _tok in _re.findall(r'\$?\s*(\d[\d,]*\d|\d)', _raw):
             if ',' in _tok and not _re.fullmatch(r'\d{1,3}(,\d{3})+', _tok):
@@ -110,7 +176,9 @@ def build():
     unknown_price = [p for p in available_properties if not p.get('price_min')]
     over_price = [p for p in available_properties if p.get('price_min') and p['price_min'] > 1200000]
     prices = sorted(p['price_min'] for p in verified)
-    median_price = prices[len(prices)//2] if prices else None
+    import statistics as _statistics
+    # True median: average the two middle values for even n.
+    median_price = _statistics.median(prices) if prices else None
     median_price_str = f"${median_price/1000:,.0f}k AUD" if median_price else "Đang cập nhật"
     # Latest external market reports (checked manually, dated)
     ext_reports = []
@@ -172,6 +240,20 @@ def build():
         except Exception:
             pass
 
+    # Merge same address+date pairs where one record discloses the price
+    # and the other does not (same transaction reported twice); keep the
+    # disclosed-price record. Distinct prices/dates are never merged.
+    _sold_by_key = {}
+    for _x in sold_data.get('listings', []):
+        _k = (str(_x.get('address','')).strip().lower(), _x.get('sold_date'))
+        _prev = _sold_by_key.get(_k)
+        if _prev is None:
+            _sold_by_key[_k] = _x
+        elif not _prev.get('price_val') and _x.get('price_val'):
+            _sold_by_key[_k] = _x
+        elif _prev.get('price_val') and _x.get('price_val') and _prev['price_val'] != _x['price_val']:
+            _sold_by_key[(_k, _x['price_val'])] = _x
+    sold_data['listings'] = list(_sold_by_key.values())
     sold_summary = sold_data.get('summary', {})
     sold_listings = sold_data.get('listings', [])
     # Recompute from listings: per-year, inclusive windows anchored to latest sold_date.
@@ -1455,7 +1537,7 @@ def build():
       🛡️ Dữ Liệu Có Nguồn &amp; Ngày Rõ Ràng &bull; Cập nhật lúc {now_str}
     </div>
     <h1>CỔNG PHÂN TÍCH BẤT ĐỘNG SẢN GREATER ADELAIDE</h1>
-    <p>Hệ thống tự động tổng hợp {total_listings} tin rao (trong đó {len(verified)} căn giá rao cận dưới ≤ $1.2M AUD (trong đó {len(verified_cross)} căn khoảng giá vượt $1.2M), {len(unknown_price)} căn chưa công bố giá; đã loại {unavailable_count} tin SOLD/UNDER CONTRACT/UNDER OFFER khỏi danh sách đang bán), đối soát ranh giới trường công lập và chỉ số an ninh SAPOL (chỉ mang tính tham khảo, không phải cam kết an toàn tuyệt đối).</p>
+    <p>Hệ thống tự động tổng hợp {total_listings} tin rao (trong đó {len(verified)} căn giá rao cận dưới ≤ $1.2M AUD (trong đó {len(verified_cross)} căn khoảng giá vượt $1.2M), {len(unknown_price)} căn chưa công bố giá; đã loại {unavailable_count} tin SOLD/UNDER CONTRACT/UNDER OFFER khỏi danh sách đang bán), trường học và an ninh chỉ ước tính theo suburb (tham khảo, kiểm tra theo địa chỉ cụ thể và năm nhập học; không phải số liệu SAPOL đã xác minh cho từng địa chỉ, không phải cam kết an toàn tuyệt đối).</p>
     <div class="hero-buttons">
       <a href="#propertySection" class="hero-btn hero-btn-primary">
         🔍 Khảo Sát {total_listings} Nhà Đang Bán
@@ -1594,7 +1676,7 @@ def build():
             <option value="Unit">Unit / Villa Trệt</option>
           </select>
           <select id="sortFilter" class="select-input" onchange="renderProperties()">
-            <option value="dist">Gần trung tâm Adelaide nhất</option>
+            <option value="dist">Gần Wilgena Ave, Myrtle Bank nhất (ước tính)</option>
             <option value="price_asc">Giá: Thấp đến Cao</option>
             <option value="price_desc">Giá: Cao đến Thấp</option>
           </select>
@@ -3113,7 +3195,7 @@ def build():
               </div>
               <div class="tag-row">
                 <span class="tag-label">Ngày lên web:</span>
-                <span style="color:#0284c7; font-weight:700;">📅 ${{escHtml(p.listed_date || '14/09/2026')}}</span>
+                <span style="color:#0284c7; font-weight:700;">📅 ${{escHtml(p.listed_date || 'Chưa rõ (ngày đăng của nguồn chưa xác minh)')}}</span>
               </div>
             </div>
           </div>
