@@ -42,14 +42,16 @@ def score_property(p):
     else:
         score += 12
 
-    # 2. Distance from Central Adelaide
-    dist = p.get('distance_km_from_wilgena', 99)
-    if dist <= 1.5:
+    # 2. Distance from Wilgena Ave, Myrtle Bank reference (None = Unknown)
+    dist = p.get('distance_km_from_wilgena')
+    if dist is None:
+        score += 0
+    elif dist <= 1.5:
         score += 30
-        reasons.append(f"Cực gần trung tâm Adelaide ({dist:.1f} km)")
+        reasons.append(f"Cực gần Wilgena Ave, Myrtle Bank ({dist:.1f} km)")
     elif dist <= 3.0:
         score += 22
-        reasons.append(f"Vị trí rất gần trung tâm ({dist:.1f} km)")
+        reasons.append(f"Rất gần Wilgena Ave, Myrtle Bank ({dist:.1f} km)")
     elif dist <= 5.5:
         score += 15
         reasons.append(f"Cự ly trung bình thuận tiện ({dist:.1f} km)")
@@ -62,7 +64,7 @@ def score_property(p):
     safety = (p.get('safety_rating') or '').lower()
     if 'grade a+' in safety or any(sb in (p.get('suburb') or '').lower() for sb in ['burnside', 'unley', 'myrtle bank', 'toorak', 'highgate', 'malvern', 'mitcham', 'stirling']):
         score += 25
-        reasons.append("An ninh tuyệt đối (SAPOL Grade A+ < 25 vụ/1k dân)")
+        reasons.append("An ninh ước tính theo suburb ở mức cao (tham khảo)")
     elif 'grade a' in safety:
         score += 18
         reasons.append("Khu vực dân trí cao, an toàn (Grade A)")
@@ -108,9 +110,9 @@ def score_property(p):
         score += 6
 
     # Bathrooms & Car Spaces
-    if p.get('bathrooms', 1) >= 2:
+    if (p.get('bathrooms') or 0) >= 2:
         score += 5
-    if p.get('car_spaces', 1) >= 2:
+    if (p.get('car_spaces') or 0) >= 2:
         score += 5
 
     # Land size bonus
@@ -137,6 +139,8 @@ def select_top_properties(properties, count=8):
     """
     scored = []
     for p in properties:
+        if p.get('listing_status') and p['listing_status'] != 'FOR SALE':
+            continue  # SOLD/UNDER CONTRACT/UNDER OFFER are not available picks
         sc, highlights = score_property(p)
         scored.append((sc, highlights, p))
 
@@ -290,7 +294,7 @@ def generate_email_html(top_picks, total_scanned, now_str, auction_data=None, so
             <div>🏫 <strong>Trường học:</strong> <span style="color:#1d4ed8; font-weight:700;">{p.get('school_zone', 'N/A')}</span></div>
             <div>🏗️ <strong>Loại hình & Pháp lý:</strong> <span>{p.get('property_type', 'House')}</span></div>
             <div>🔨 <strong>Năm xây dựng:</strong> <span style="color:#059669; font-weight:700;">{p.get('year_built', 'Chưa rõ')}</span></div>
-            <div>📍 <strong>Cự ly:</strong> <span>Cách trung tâm Adelaide ~<strong>{p.get('distance_km_from_wilgena', 'N/A')} km</strong></span></div>
+            <div>📍 <strong>Cự ly:</strong> <span>Cách Wilgena Ave, Myrtle Bank ~<strong>{p.get('distance_km_from_wilgena', 'N/A')} km</strong></span></div>
             <div>📅 <strong>Ngày lên website:</strong> <span style="color:#0284c7; font-weight:700;">{p.get('listed_date', '14/09/2026')}</span></div>
           </div>
 
