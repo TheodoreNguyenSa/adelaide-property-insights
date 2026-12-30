@@ -255,7 +255,7 @@ Dưới góc nhìn kinh tế học vi mô đơn giản (thị trường đồng 
 
 ### 6. ⛰️ Adelaide Hills & North-East Enclaves (Stirling, Crafers, Golden Grove, Greenwith)
 - **Tâm điểm:** Heathfield High & Golden Grove Master-planned Community.
-- **Đặc trưng:** Khu vực có tỷ lệ tội phạm thấp nhất tiểu bang, khuôn viên đất rộng từ 600m² - 1,000m² với giá từ  - .
+- **Đặc trưng:** Khu vực có tỷ lệ tội phạm thấp nhất tiểu bang, khuôn viên đất rộng từ 600m² - 1,000m² (giá xem dữ liệu tin rao cập nhật trên trang).
 
 ---
 
@@ -264,12 +264,12 @@ Dưới góc nhìn kinh tế học vi mô đơn giản (thị trường đồng 
 | Tiêu Chí Thẩm Định | 🏡 Freestanding House | 🏘️ Townhouse | 🏢 Apartment | 🏠 Single-Storey Unit |
 | :--- | :--- | :--- | :--- | :--- |
 | **Hình thức sở hữu** | **Torrens Title** (100% Freehold) | **Community / Strata** | **Strata Title** | **Strata / Community** |
-| **Giá mua (3PN Adelaide)** | **,000,000 - ,600,000+** | **,000 - ,150,000** | **,000 - ,000** | **,000 - ,000** |
-| **Phí Strata / Body Corp** | ** / năm** | **,500 - ,800 / năm** | **,500 - ,500+ / năm** | **,200 - ,200 / năm** |
+| **Giá mua (3PN Adelaide, tham khảo)** | **AUD 1,000,000 - 1,600,000+** | **AUD 800,000 - 1,150,000** | **AUD 550,000 - 750,000** | **AUD 650,000 - 850,000** |
+| **Phí Strata / Body Corp** | **AUD 0 / năm** | **AUD 1,500 - 2,800 / năm** | **AUD 3,500 - 5,500+ / năm** | **AUD 1,200 - 2,200 / năm** |
 | **Khả năng lắp Solar** | **100% Tự do lắp đặt** | Được lắp nếu mái riêng | **Không thể lắp riêng** | Dễ xin Strata duyệt |
-| **Tiết kiệm điện từ Solar** | **,500 - ,200 / năm** | **,200 - ,800 / năm** |  / năm | **,000 - ,500 / năm** |
-| **Tổng chi phí vận hành/năm** | **,800 - ,000 / năm** | **,800 - ,500 / năm** | **,500 - ,000+ / năm** | **,800 - ,500 / năm** |
-| **Tiềm năng tăng giá 10 năm** | **+75% đến +95% (Cao nhất)** | **+60% đến +75%** | **+20% đến +35%** | **+50% đến +65%** |
+| **Tiết kiệm điện từ Solar (ước tính)** | **AUD 1,500 - 2,200 / năm** | **AUD 1,200 - 1,800 / năm** | **AUD 0 / năm** | **AUD 1,000 - 1,500 / năm** |
+| **Tổng chi phí vận hành/năm (ước tính)** | **AUD 4,800 - 6,000 / năm** | **AUD 5,800 - 7,500 / năm** | **AUD 7,500 - 10,000+ / năm** | **AUD 4,800 - 6,500 / năm** |
+| **Tăng giá 10 năm** | **Không dự báo — phụ thuộc thị trường, lãi suất và từng căn cụ thể** | **Không dự báo** | **Không dự báo** | **Không dự báo** |
 
 ---
 
@@ -299,12 +299,12 @@ Theo báo cáo chính thống *PropTrack Home Price Report* của Chuyên gia Ki
 * **Tăng trưởng hàng năm vẫn rất bền vững (+5.6% YoY):** Mức giá trung vị toàn thị trường đạt **$915,000 AUD**. Điều này chứng minh thị trường đang trong **pha điều chỉnh kỹ thuật lành mạnh (Healthy Correction)** do sức ép lãi suất RBA 4.60%, hoàn toàn không phải là một đợt suy thoái dài hạn.
 * **Sự phân hóa House vs Unit:** Trên toàn quốc, giá nhà riêng (Houses) giảm -0.3% MoM (-0.4% YoY) do rào cản tài chính lớn; trong khi căn hộ/nhà liên kế (Units/Townhouses) đi ngang 0.0% MoM và vẫn tăng **+1.8% YoY** nhờ ưu thế vừa túi tiền (Affordability Advantage).
 
-### 🎯 KHUYẾN NGHỊ TỪ CHUYÊN GIA TOAN NGUYEN IN OZ: 👉 **NÊN MUA NGAY TRONG GIAI ĐOẠN ĐIỀU CHỈNH NÀY.**
+### 🎯 NHẬN ĐỊNH THAM KHẢO (không phải lời khuyên tài chính): giai đoạn điều chỉnh có thể tạo cơ hội đàm phán cho người mua đã sẵn sàng tài chính.
 
 1. **Cán cân đàm phán đã nghiêng hẳn về Người Mua (Buyer's Market Edge):** Sau hơn 3 năm người bán làm giá và áp đảo, đây là lần đầu tiên người mua có quyền ép giá, thương lượng giảm từ **3% – 6%** so với giá niêm yết, đồng thời có thể chèn các điều khoản bảo vệ an toàn: Được thẩm định nhà (Subject to Building & Pest) và duyệt vay ngân hàng (Subject to Finance).
-2. **Kỳ vọng RBA kết thúc chu kỳ tăng lãi suất:** Dự kiến vào cuối năm 2026 / đầu 2027 khi RBA dừng tăng lãi suất và chuẩn bị lộ trình nới lỏng, dòng tiền sẽ lập tức đổ ngược trở lại các quận an toàn nội đô, đẩy giá bật tăng vượt đỉnh $1.2M.
+2. **Kỳ vọng RBA kết thúc chu kỳ tăng lãi suất:** Dự kiến vào cuối năm 2026 / đầu 2027 khi RBA dừng tăng lãi suất và chuẩn bị lộ trình nới lỏng, dòng tiền sẽ lập tức đổ ngược trở lại các quận an toàn nội đô, có thể hỗ trợ giá, nhưng không có gì bảo đảm giá sẽ vượt đỉnh cũ.
 3. **Cơ hội vàng cho phân khúc Townhouse & Nhà an toàn dưới $1.2M:** Người mua có sẵn 20% vốn tự có (tránh bảo hiểm LMI) nên tận dụng mức chiết khấu hiện tại của các căn nhà vừa bị "Passed In" tại đấu giá để chốt giao dịch với giá hời.
-4. **Khả năng tiếp cận nhà nội đô sẽ ngày càng hẹp lại:** Đất đai tại các vùng an toàn có trường điểm (Burnside, Unley, Mitcham, Campbelltown) là nguồn tài nguyên hữu hạn tuyệt đối. Chờ đợi thêm 6-12 tháng khi lãi suất hạ nhiệt sẽ khiến anh chị phải đối mặt với làn sóng cạnh tranh khốc liệt trở lại.
+4. **Khả năng tiếp cận nhà nội đô sẽ ngày càng hẹp lại:** Đất đai tại các vùng an toàn có trường điểm (Burnside, Unley, Mitcham, Campbelltown) là nguồn tài nguyên hữu hạn tuyệt đối. Chờ đợi thêm 6-12 tháng có thể gặp cạnh tranh cao hơn nếu lãi suất hạ nhiệt, nhưng cũng có thể giá điều chỉnh sâu hơn — quyết định phụ thuộc hoàn cảnh từng gia đình.
 
 ---
 

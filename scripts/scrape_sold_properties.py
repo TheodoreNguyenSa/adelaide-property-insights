@@ -162,7 +162,7 @@ def get_distance(suburb_clean):
     for name, coords in SUBURB_COORDS.items():
         if name in suburb_clean or suburb_clean in name:
             return haversine(BASE_LAT, BASE_LON, coords[0], coords[1])
-    return 7.5
+    return None  # Unknown distance; never a fabricated fallback
 
 def parse_sold_date(date_str):
     m = re.search(r'(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})', date_str)
@@ -413,9 +413,12 @@ def main():
             results = future.result()
             for item in results:
                 addr_clean = normalize_address(item['address'])
-                if addr_clean in seen_addresses:
+                # Dedupe on address+date+price so repeat sales of the
+                # same property in different years are kept.
+                _key = (addr_clean, item.get('sold_date'), item.get('price_val'))
+                if _key in seen_addresses:
                     continue
-                seen_addresses.add(addr_clean)
+                seen_addresses.add(_key)
                 
                 # Cross-reference: verified auction only (exact address
                 # + sold result code + auction date near sold_date).

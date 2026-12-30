@@ -104,7 +104,7 @@ def get_suburb_distance(suburb_name):
     for name, coords in SUBURB_COORDS.items():
         if name in clean or clean in name:
             return haversine_distance(BASE_LAT, BASE_LON, coords[0], coords[1])
-    return 3.5
+    return None  # Unknown distance; never a fabricated fallback
 
 def determine_school_zones(address, suburb):
     sub = suburb.lower().strip()
@@ -158,8 +158,12 @@ def determine_school_zones(address, suburb):
 def parse_price(price_str):
     if not price_str:
         return None, None, "No Price"
+    # Reject malformed comma grouping (e.g. $1,150,00) instead of
+    # silently parsing it as $115,000: price becomes Unknown.
+    for _tok in re.findall(r'\$?\s*(\d[\d,]*\d|\d)', price_str):
+        if ',' in _tok and not re.fullmatch(r'\d{1,3}(,\d{3})+', _tok):
+            return None, None, price_str
     s = price_str.replace(',', '').replace('$', '').strip()
-    
     m_range = re.findall(r'(\d+(?:\.\d+)?)\s*[mM]', s)
     if m_range:
         vals = [float(v) * 1_000_000 for v in m_range]
@@ -338,7 +342,7 @@ def main():
             if res:
                 matched.append(res)
 
-    matched.sort(key=lambda x: (x['distance_km_from_wilgena'], x['price_min'] if x['price_min'] else 9999999))
+    matched.sort(key=lambda x: (x['distance_km_from_wilgena'] if x['distance_km_from_wilgena'] is not None else 999, x['price_min'] if x['price_min'] else 9999999))
     print(f"\nCompleted! Total matching 3-bedroom properties under $1.2M: {len(matched)}", flush=True)
 
     json_path = str(BASE_DIR / 'data/active_listings_under_1.2m.json')

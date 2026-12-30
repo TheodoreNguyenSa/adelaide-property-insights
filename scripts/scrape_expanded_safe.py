@@ -173,7 +173,7 @@ def get_distance(suburb_clean):
     for name, coords in SUBURB_COORDS.items():
         if name in suburb_clean or suburb_clean in name:
             return haversine(BASE_LAT, BASE_LON, coords[0], coords[1])
-    return 7.5
+    return None  # Unknown distance; never a fabricated fallback
 
 def get_school_zone(suburb_clean):
     # GIHS (Glenunga International High School)
@@ -238,6 +238,11 @@ def get_safety_rating(suburb_clean):
 def parse_price(price_str):
     if not price_str:
         return None, None
+    # Reject malformed comma grouping (e.g. $1,150,00) instead of
+    # silently parsing it as $115,000: price becomes Unknown.
+    for _tok in re.findall(r'\$?\s*(\d[\d,]*\d|\d)', price_str):
+        if ',' in _tok and not re.fullmatch(r'\d{1,3}(,\d{3})+', _tok):
+            return None, None
     s = price_str.replace(',', '').replace('$', '').strip()
     m_range = re.findall(r'(\d+(?:\.\d+)?)\s*[mM]', s)
     if m_range:
@@ -322,6 +327,15 @@ def parse_listing(url, region_hint):
         if beds != 3:
             return None
 
+        _status_text = (price_text + ' ' + (soup.title.string or '')).lower()
+        if re.search(r'\bsold\b', _status_text) and 'unless sold prior' not in _status_text:
+            listing_status = 'SOLD'
+        elif 'under contract' in _status_text or 'contracted by' in _status_text:
+            listing_status = 'UNDER CONTRACT'
+        elif 'under offer' in _status_text:
+            listing_status = 'UNDER OFFER'
+        else:
+            listing_status = 'FOR SALE'
         min_p, max_p = parse_price(price_text)
         if min_p is not None and min_p > 1_250_000:
             return None
@@ -359,13 +373,13 @@ def parse_listing(url, region_hint):
         if m_year:
             year_built = m_year.group(1)
         elif 'character' in html[:4000].lower() or 'cottage' in html[:4000].lower() or any(s in sub_lower for s in ['unley', 'unley park', 'malvern', 'toorak gardens', 'rose park', 'colonel light gardens', 'hyde park']):
-            year_built = "c.1920 - 1935 (Character Heritage)"
+            year_built = "Ước tính: c.1920 - 1935 (Character Heritage)"
         elif prop_type == 'Townhouse':
-            year_built = "c.2005 - 2020 (Modern Executive)"
+            year_built = "Ước tính: c.2005 - 2020 (Modern Executive)"
         elif prop_type == 'Unit / Villa':
-            year_built = "c.1975 - 1990 (Solid Brick Colonial)"
+            year_built = "Ước tính: c.1975 - 1990 (Solid Brick Colonial)"
         else:
-            year_built = "c.1965 - 1985 (Solid Brick Family)"
+            year_built = "Ước tính: c.1965 - 1985 (Solid Brick Family)"
 
         clean_addr = f"{street}, {suburb} SA {postcode}"
         sub_slug = suburb.lower().replace(' ', '-')
@@ -388,9 +402,14 @@ def parse_listing(url, region_hint):
             'land_size': land_size,
             'property_type': prop_type,
             'distance_km_from_wilgena': dist,
+            'distance_reference': 'Wilgena Ave, Myrtle Bank (suburb centroid, straight-line)',
+            'listing_status': listing_status,
             'school_zone': school_zone,
+            'school_zone_basis': 'Estimated from suburb only - verify by exact address and intake year',
             'safety_rating': safety,
+            'safety_basis': 'Estimated from suburb only - not a verified SAPOL figure for this address',
             'year_built': year_built,
+            'year_built_estimated': not bool(m_year),
             'url': domain_terms_url,
             'domain_url': domain_terms_url,
             'domain_suburb_url': domain_suburb_url,
@@ -440,7 +459,7 @@ def main():
             if res:
                 matched.append(res)
 
-    matched.sort(key=lambda x: (x['distance_km_from_wilgena'], x['price_min'] if x['price_min'] else 9999999))
+    matched.sort(key=lambda x: (x['distance_km_from_wilgena'] if x['distance_km_from_wilgena'] is not None else 999, x['price_min'] if x['price_min'] else 9999999))
     print(f"\nCompleted! Total matching 3-bedroom properties across comprehensive safe areas: {len(matched)}", flush=True)
 
     json_path = str(BASE_DIR / 'data/expanded_safe_listings_under_1.2m.json')

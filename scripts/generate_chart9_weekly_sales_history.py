@@ -54,7 +54,7 @@ def generate_chart():
     p25s = []
     p75s = []
 
-    last_valid_median = 1000000
+    last_valid_median = None
     for d in dates:
         p_list = weekly_buckets[d]['prices']
         if len(p_list) >= 3:
@@ -68,7 +68,7 @@ def generate_chart():
             p75 = med * 1.20
             last_valid_median = med
         else:
-            med = last_valid_median
+            med = last_valid_median if last_valid_median is not None else float('nan')
             p25 = med * 0.82
             p75 = med * 1.20
         medians.append(med)

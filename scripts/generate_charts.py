@@ -92,17 +92,11 @@ type_marker_map = {'House': 'o', 'Townhouse': 's', 'Unit / Villa': '^', 'Courtya
 type_color_map = {'House': '#2563eb', 'Townhouse': '#7c3aed', 'Unit / Villa': '#059669', 'Courtyard Home': '#ea580c', 'Apartment': '#64748b'}
 
 for p in active_props:
-    d = p['distance_km_from_wilgena']
-    p_val = p['price_min']
-    if not p_val:
-        p_val = p['price_max']
-    if not p_val:
-        # Check raw price for estimated value
-        if 'auction' in p['price_raw'].lower() or 'best offer' in p['price_raw'].lower() or 'contact' in p['price_raw'].lower():
-            p_val = 1_080_000 # median estimate for market
-        else:
-            p_val = 950_000
-            
+    d = p.get('distance_km_from_wilgena')
+    p_val = p.get('price_min') or p.get('price_max')
+    if d is None or not p_val:
+        continue  # Unknown distance/price: exclude, never fabricate
+
     dists.append(d)
     prices.append(p_val / 1_000_000)
     ptype = p['property_type']

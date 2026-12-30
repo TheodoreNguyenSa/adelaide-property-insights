@@ -73,16 +73,42 @@ def get_rendered_report_html():
 def build():
     with open(DATA_JSON, 'r', encoding='utf-8') as f:
         properties = json.load(f)
+    # Legacy-data sanitation (round 4): malformed price grouping -> Unknown;
+    # status derived from price_raw when listing_status absent; estimated
+    # year_built labelled; distance reference is Wilgena Ave, Myrtle Bank.
+    import re as _re
+    for _p in properties:
+        _raw = str(_p.get('price_raw') or '')
+        for _tok in _re.findall(r'\$?\s*(\d[\d,]*\d|\d)', _raw):
+            if ',' in _tok and not _re.fullmatch(r'\d{1,3}(,\d{3})+', _tok):
+                _p['price_min'] = None; _p['price_max'] = None
+                _p['price_note'] = 'Giá rao có định dạng không rõ — chưa xác minh'
+                break
+        if not _p.get('listing_status'):
+            _t = _raw.lower()
+            if _re.search(r'\bsold\b', _t) and 'unless sold prior' not in _t:
+                _p['listing_status'] = 'SOLD'
+            elif 'under contract' in _t or 'contracted by' in _t:
+                _p['listing_status'] = 'UNDER CONTRACT'
+            elif 'under offer' in _t:
+                _p['listing_status'] = 'UNDER OFFER'
+            else:
+                _p['listing_status'] = 'FOR SALE'
+        if str(_p.get('year_built') or '').startswith('c.'):
+            _p['year_built'] = 'Ước tính: ' + _p['year_built']
+            _p['year_built_estimated'] = True
+    available_properties = [p for p in properties if p.get('listing_status') == 'FOR SALE']
+    unavailable_count = len(properties) - len(available_properties)
 
     # Sort by distance
-    properties.sort(key=lambda x: (x.get('distance_km_from_wilgena', 99), x.get('price_min') or 9999999))
+    properties.sort(key=lambda x: (x.get('distance_km_from_wilgena') if x.get('distance_km_from_wilgena') is not None else 999, x.get('price_min') or 9999999))
 
-    total_listings = len(properties)
-    verified = [p for p in properties if p.get('price_min') and p['price_min'] <= 1200000]
+    total_listings = len(available_properties)
+    verified = [p for p in available_properties if p.get('price_min') and p['price_min'] <= 1200000]
     verified_in = [p for p in verified if not p.get('price_max') or p['price_max'] <= 1200000]
     verified_cross = [p for p in verified if p.get('price_max') and p['price_max'] > 1200000]
-    unknown_price = [p for p in properties if not p.get('price_min')]
-    over_price = [p for p in properties if p.get('price_min') and p['price_min'] > 1200000]
+    unknown_price = [p for p in available_properties if not p.get('price_min')]
+    over_price = [p for p in available_properties if p.get('price_min') and p['price_min'] > 1200000]
     prices = sorted(p['price_min'] for p in verified)
     median_price = prices[len(prices)//2] if prices else None
     median_price_str = f"${median_price/1000:,.0f}k AUD" if median_price else "Đang cập nhật"
@@ -1429,7 +1455,7 @@ def build():
       🛡️ Dữ Liệu Có Nguồn &amp; Ngày Rõ Ràng &bull; Cập nhật lúc {now_str}
     </div>
     <h1>CỔNG PHÂN TÍCH BẤT ĐỘNG SẢN GREATER ADELAIDE</h1>
-    <p>Hệ thống tự động tổng hợp {total_listings} tin rao (trong đó {len(verified)} căn giá rao cận dưới ≤ $1.2M AUD (trong đó {len(verified_cross)} căn khoảng giá vượt $1.2M), {len(unknown_price)} căn chưa công bố giá), đối soát ranh giới trường công lập và chỉ số an ninh SAPOL (chỉ mang tính tham khảo, không phải cam kết an toàn tuyệt đối).</p>
+    <p>Hệ thống tự động tổng hợp {total_listings} tin rao (trong đó {len(verified)} căn giá rao cận dưới ≤ $1.2M AUD (trong đó {len(verified_cross)} căn khoảng giá vượt $1.2M), {len(unknown_price)} căn chưa công bố giá; đã loại {unavailable_count} tin SOLD/UNDER CONTRACT/UNDER OFFER khỏi danh sách đang bán), đối soát ranh giới trường công lập và chỉ số an ninh SAPOL (chỉ mang tính tham khảo, không phải cam kết an toàn tuyệt đối).</p>
     <div class="hero-buttons">
       <a href="#propertySection" class="hero-btn hero-btn-primary">
         🔍 Khảo Sát {total_listings} Nhà Đang Bán
@@ -1578,7 +1604,7 @@ def build():
       <!-- Properties Grid -->
       <div class="grid-header">
         <div class="grid-title">Danh Sách Bất Động Sản Đang Rao (<span id="matchCount">{total_listings}</span> căn phù hợp)</div>
-        <div style="font-size:12px; color:var(--slate-600);">Tâm điểm: Trung tâm Adelaide (Adelaide CBD / Core SA)</div>
+        <div style="font-size:12px; color:var(--slate-600);">Khoảng cách đo thẳng từ điểm tham chiếu Wilgena Ave, Myrtle Bank (tâm suburb) — không phải khoảng cách tới Adelaide CBD</div>
       </div>
       <div class="property-grid" id="propertyGrid"></div>
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px;">
@@ -2913,7 +2939,7 @@ def build():
 
         // Bedrooms filter
         if (bedFilter !== 'all') {{
-          const b = item.bedrooms || 3;
+          const b = item.bedrooms; if (!b) return false; // Unknown bedrooms never assumed 3BR
           if (bedFilter === '1' && b !== 1) return false;
           if (bedFilter === '2' && b !== 2) return false;
           if (bedFilter === '3' && b !== 3) return false;
@@ -2985,7 +3011,7 @@ def build():
               </span>
               <br>
               <strong style="color:#0f172a; font-size:13px;">${{escHtml(item.address)}}</strong>
-              <div style="font-size:11px; color:#64748b; margin-top:2px;">${{escHtml(item.region)}} &bull; Cách trung tâm Adelaide ${{escHtml(item.distance_km_from_wilgena)}} km</div>
+              <div style="font-size:11px; color:#64748b; margin-top:2px;">${{escHtml(item.region)}} &bull; Cách Wilgena Ave, Myrtle Bank ${{item.distance_km_from_wilgena == null ? 'chưa rõ' : escHtml(item.distance_km_from_wilgena) + ' km'}}</div>
             </td>
             <td style="color:#475569; font-weight:600; font-size:12px;">${{specStr}}</td>
             <td><span class="${{badgeClass}}">${{badgeText}}</span></td>
@@ -3019,6 +3045,7 @@ def build():
       const sort = document.getElementById('sortFilter').value;
 
       let filtered = allProps.filter(p => {{
+        if (p.listing_status && p.listing_status !== 'FOR SALE') return false; // SOLD/UNDER CONTRACT/UNDER OFFER excluded from available
         // Region filter
         if (currentRegion !== 'all' && p.region !== currentRegion) return false;
         // Type filter
@@ -3033,7 +3060,7 @@ def build():
 
       // Sort
       if (sort === 'dist') {{
-        filtered.sort((a, b) => a.distance_km_from_wilgena - b.distance_km_from_wilgena);
+        filtered.sort((a, b) => (a.distance_km_from_wilgena ?? 999) - (b.distance_km_from_wilgena ?? 999));
       }} else if (sort === 'price_asc') {{
         filtered.sort((a, b) => (a.price_min || 9999999) - (b.price_min || 9999999));
       }} else if (sort === 'price_desc') {{
@@ -3061,7 +3088,7 @@ def build():
               <div class="card-region">${{escHtml(p.region || 'Greater Adelaide')}}</div>
               <div class="card-address">${{escHtml(p.address)}}</div>
             </div>
-            <div class="card-badge-safe">🛡️ Chỉ Số SAPOL: Tham Khảo</div>
+            <div class="card-badge-safe">🛡️ An ninh: ước tính theo suburb (tham khảo)</div>
           </div>
           <div class="card-body">
             <div class="card-price">${{escHtml(p.price_raw)}}${{(p.price_max && p.price_max > 1200000 && p.price_min && p.price_min <= 1200000) ? ' <span style="font-size:11px;color:#b45309;font-weight:700;">(giá rao cận dưới ≤ $1.2M, khoảng giá vượt $1.2M)</span>' : ''}}</div>
@@ -3091,7 +3118,7 @@ def build():
             </div>
           </div>
           <div class="card-foot">
-            <span class="card-dist">📍 Cách trung tâm Adelaide: ${{escHtml(p.distance_km_from_wilgena)}} km</span>
+            <span class="card-dist">📍 Cách Wilgena Ave, Myrtle Bank: ${{p.distance_km_from_wilgena == null ? 'chưa rõ' : escHtml(p.distance_km_from_wilgena) + ' km'}}</span>
             <div class="btn-group-foot">
               <button type="button" class="btn-calc js-calc-btn" data-address="${{escHtml(p.address)}}" data-price="${{Number(p.price_min) || 0}}" data-undisclosed="${{p.price_min ? '0' : '1'}}" title="Tính toán chi phí &amp; số tiền trả mỗi tuần/năm cho căn nhà này">
                 🧮 Tính Vay

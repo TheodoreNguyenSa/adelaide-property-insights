@@ -52,10 +52,10 @@ year:'Năm',recordsH:'Bản ghi',pricedH:'Có giá',medianH:'Trung vị giá cô
 filtered:'đã lọc đúng loại hình/phòng ngủ đã chọn',defaultFiltered:'mặc định cùng loại hình/phòng ngủ với căn khớp chính xác',
 few:'Chỉ có',few2:'giao dịch đáp ứng đủ tiêu chí lọc trong 12 tháng; danh sách dưới đây giữ nguyên bộ lọc (không tự bỏ lọc). Bỏ bớt bộ lọc để xem thêm.',
 unfilteredNote:'Không áp dụng bộ lọc loại hình/phòng ngủ.',
-dateH:'Ngày bán',addrH:'Địa chỉ',typeH:'Loại',roomsH:'PN/Tắm/Xe',landH:'Đất',priceH:'Giá bán',distH:'Cách trung tâm',methodH:'Phương thức',
+dateH:'Ngày bán',addrH:'Địa chỉ',typeH:'Loại',roomsH:'PN/Tắm/Xe',landH:'Đất',priceH:'Giá bán',distH:'Cách Wilgena Ave, Myrtle Bank',methodH:'Phương thức',
 range:'Khoảng giá tham khảo từ',range2:'giao dịch so sánh trên',rangeNote:'min–max thực tế của mẫu so sánh, trung vị',notVal:'Đây không phải định giá.',
 disclaimer:'Chỉ mang tính tham khảo (indicative only, not a valuation). Giá thực tế phụ thuộc tình trạng nhà, vị trí cụ thể và thời điểm; hãy tham khảo định giá viên/đại lý được cấp phép trước khi quyết định.',
-unknown:'Chưa xác minh',auction:'Đấu giá (xác minh)',km:'km',suggestLoading:'Đang tải gợi ý địa chỉ…',suggestNone:'Chưa có gợi ý khớp trong dữ liệu của trang. Anh/chị vẫn có thể nhập địa chỉ đầy đủ rồi tạo báo cáo.',suggestSold:'Đã bán',suggestListing:'Đang rao bán',suggestSuburb:'Suburb'},
+unknown:'Chưa xác minh',auction:'Đấu giá (xác minh)',km:'km',suggestLoading:'Đang tải gợi ý địa chỉ…',suggestNone:'Chưa có gợi ý khớp trong dữ liệu của trang. Anh/chị vẫn có thể nhập địa chỉ đầy đủ rồi tạo báo cáo.',suggestSold:'Đã bán',suggestListing:'Đang rao bán',suggestSuburb:'Suburb',listingNotSold:'Tin đang rao bán — chưa có trong dữ liệu đã bán; báo cáo dùng giao dịch đã bán của suburb để tham khảo.'},
 en:{enter:'Please enter an address or suburb.',notFoundSub:'This suburb was not found in the site dataset. Please choose a suburb from the suggestions.',
 loading:'Loading sales data… please wait a moment.',
 unavailable:'The sales data could not be loaded, so no report can be generated yet. This is not a "not found" result — please retry.',
@@ -70,10 +70,10 @@ year:'Year',recordsH:'Records',pricedH:'Priced',medianH:'Median disclosed price'
 filtered:'filtered exactly by the selected property type/bedrooms',defaultFiltered:'defaulted to the exact-match property\u2019s type/bedrooms',
 few:'Only',few2:'sales meet all filters within 12 months; the list below keeps your filters (filters are never silently dropped). Remove a filter to see more.',
 unfilteredNote:'No property-type/bedroom filter applied.',
-dateH:'Sold date',addrH:'Address',typeH:'Type',roomsH:'Bed/Bath/Car',landH:'Land',priceH:'Sale price',distH:'Distance to CBD',methodH:'Method',
+dateH:'Sold date',addrH:'Address',typeH:'Type',roomsH:'Bed/Bath/Car',landH:'Land',priceH:'Sale price',distH:'Distance to Wilgena Ave, Myrtle Bank',methodH:'Method',
 range:'Indicative range from the',range2:'comparable sales above',rangeNote:'actual min–max of the comparable sample, median',notVal:'This is not a valuation.',
 disclaimer:'Indicative only, not a valuation. Actual price depends on condition, exact location and timing; consult a licensed valuer/agent before deciding.',
-unknown:'Not verified',auction:'Auction (verified)',km:'km',suggestLoading:'Loading address suggestions…',suggestNone:'No matching suggestion in the site dataset yet. You can still enter a full address and generate a report.',suggestSold:'Sold',suggestListing:'For sale',suggestSuburb:'Suburb'}};
+unknown:'Not verified',auction:'Auction (verified)',km:'km',suggestLoading:'Loading address suggestions…',suggestNone:'No matching suggestion in the site dataset yet. You can still enter a full address and generate a report.',suggestSold:'Sold',suggestListing:'For sale',suggestSuburb:'Suburb',listingNotSold:'This is a current listing — not in the sold dataset; the report uses suburb sold transactions as context.'}};
 function t(){return L[lang()];}
 function suburbs(){var s={};(window.soldListings||[]).forEach(function(x){if(x.suburb)s[x.suburb]=1;});
  (window.allProps||[]).forEach(function(x){if(x.suburb)s[x.suburb]=1;});return Object.keys(s).sort();}
@@ -178,6 +178,12 @@ function selectSuggestion(i){
  var item=suggestionItems[i],inp=document.getElementById('addrInput');
  if(!item||!inp)return;
  inp.value=item.label;hideSuggestions();inp.focus();
+ if(item.record){
+   var _ty=document.getElementById('addrType'),_bd=document.getElementById('addrBeds');
+   if(_ty&&item.record.property_type){for(var _i=0;_i<_ty.options.length;_i++){if(_ty.options[_i].value===item.record.property_type||_ty.options[_i].text===item.record.property_type){_ty.selectedIndex=_i;break;}}}
+   if(_bd&&item.record.bedrooms){var _bv=String(Math.min(item.record.bedrooms,5));for(var _j=0;_j<_bd.options.length;_j++){if(_bd.options[_j].value===_bv){_bd.selectedIndex=_j;break;}}}
+ }
+ if(item.kind==='listing'){var _o=document.getElementById('addrReportOut');if(_o)_o.innerHTML='<p role="status">'+esc(t().listingNotSold||'Tin đang rao bán — chưa có trong dữ liệu đã bán; báo cáo bên dưới dùng giao dịch đã bán của suburb để tham khảo.')+'</p>';}
  if(soldState()==='ready')window.generateAddressReport(item.kind==='sold'?item.record:undefined);
  else if(typeof window.loadSoldData==='function')window.loadSoldData();
 }

@@ -61,7 +61,9 @@ def generate_chart10(listings):
     bed_prices = {b: [] for b in bed_order}
     
     for item in listings:
-        b_num = item.get('bedrooms') or 3
+        b_num = item.get('bedrooms')
+        if not b_num:
+            continue  # Unknown bedrooms: excluded, not assumed 3BR
         if b_num <= 1: b_key = '1 BR'
         elif b_num == 2: b_key = '2 BR'
         elif b_num == 3: b_key = '3 BR'
