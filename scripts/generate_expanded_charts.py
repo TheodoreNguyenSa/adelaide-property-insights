@@ -11,70 +11,53 @@ plt.rcParams['font.sans-serif'] = ['DejaVu Sans', 'Arial', 'Helvetica']
 os.makedirs(str(BASE_DIR / 'reports/charts'), exist_ok=True)
 
 # -------------------------------------------------------------
-# CHART 5: Safety estimate comparison (suburb-level estimates, NOT verified SAPOL figures)
+# CHART 5: Included vs excluded areas (site screening only)
+# Suburb-level estimates — NOT verified SAPOL statistics.
+# No crime rates are published: there is no verified SAPOL source
+# (period + method) in this repo, so areas are shown categorically
+# as included in / excluded from the search, with no ranking.
 # -------------------------------------------------------------
-# Ordered strictly from bottom (y=0: highest crime) to top (y=max: lowest crime/safest)
-data_chart5 = [
-    # EXCLUDED HIGH-CRIME AREAS (Red / Danger)
-    {'name': 'Adelaide CBD (Postcode 5000)', 'rate': 245.0, 'safe': False, 'color': '#7f1d1d'},
-    {'name': 'City of Playford (Elizabeth / Davoren Park)', 'rate': 165.4, 'safe': False, 'color': '#991b1b'},
-    {'name': 'North-West Industrial (Kilburn / Mansfield Park)', 'rate': 104.2, 'safe': False, 'color': '#b91c1c'},
-    {'name': 'City of Salisbury (Salisbury / Paralowie)', 'rate': 92.8, 'safe': False, 'color': '#dc2626'},
-    {'name': 'South Pocket (Morphett Vale / Hackham)', 'rate': 88.5, 'safe': False, 'color': '#ef4444'},
-    # APPROVED SAFE RESIDENTIAL CORRIDORS (Green / Safe)
-    {'name': 'Campbelltown (Magill / Rostrevor)', 'rate': 41.8, 'safe': True, 'color': '#10b981'},
-    {'name': 'Tea Tree Gully (Golden Grove / Greenwith)', 'rate': 39.4, 'safe': True, 'color': '#10b981'},
-    {'name': 'City of Unley (Fullarton / Highgate / Malvern)', 'rate': 38.0, 'safe': True, 'color': '#059669'},
-    {'name': 'Charles Sturt Coast (Henley Beach / Grange)', 'rate': 36.2, 'safe': True, 'color': '#059669'},
-    {'name': 'Holdfast Bay Coast (Brighton / Somerton)', 'rate': 34.6, 'safe': True, 'color': '#059669'},
-    {'name': 'City of Mitcham (Belair / Kingswood / Hawthorn)', 'rate': 26.2, 'safe': True, 'color': '#047857'},
-    {'name': 'City of Burnside (Myrtle Bank / Glenunga / Toorak Gdns)', 'rate': 21.5, 'safe': True, 'color': '#047857'},
-    {'name': 'Adelaide Hills (Stirling / Crafers / Aldgate)', 'rate': 14.8, 'safe': True, 'color': '#064e3b'},
+excluded_areas = [
+    'Adelaide CBD (Postcode 5000)',
+    'City of Playford (Elizabeth / Davoren Park)',
+    'North-West Industrial (Kilburn / Mansfield Park)',
+    'City of Salisbury (Salisbury / Paralowie)',
+    'South Pocket (Morphett Vale / Hackham)',
 ]
-
-suburbs = [d['name'] for d in data_chart5]
-crime_rates = [d['rate'] for d in data_chart5]
-colors = [d['color'] for d in data_chart5]
+included_areas = [
+    'Campbelltown (Magill / Rostrevor)',
+    'Tea Tree Gully (Golden Grove / Greenwith)',
+    'City of Unley (Fullarton / Highgate / Malvern)',
+    'Charles Sturt Coast (Henley Beach / Grange)',
+    'Holdfast Bay Coast (Brighton / Somerton)',
+    'City of Mitcham (Belair / Kingswood / Hawthorn)',
+    'City of Burnside (Myrtle Bank / Glenunga / Toorak Gdns)',
+    'Adelaide Hills (Stirling / Crafers / Aldgate)',
+]
+areas = excluded_areas + included_areas
+colors = ['#b91c1c'] * len(excluded_areas) + ['#047857'] * len(included_areas)
 
 fig, ax = plt.subplots(figsize=(13, 8), dpi=300)
-y_pos = np.arange(len(suburbs))
-bars = ax.barh(y_pos, crime_rates, color=colors, alpha=0.9, height=0.68)
-
+y_pos = np.arange(len(areas))
+ax.barh(y_pos, [1] * len(areas), color=colors, alpha=0.9, height=0.68)
 ax.set_yticks(y_pos)
-ax.set_yticklabels(suburbs, fontsize=10, fontweight='bold')
-ax.set_xlabel('Estimated offences per 1,000 residents (suburb-level estimate, not verified SAPOL figures)', fontsize=11, fontweight='bold', labelpad=10)
-ax.set_title('Adelaide Safety Benchmark: Included Safe Corridors vs Excluded High-Crime Suburbs\n(Strict Security Filtering for 3-Bedroom Family Home Search)', 
+ax.set_yticklabels(areas, fontsize=10, fontweight='bold')
+ax.set_xticks([])
+ax.set_xlabel('Suburb-level estimates — not verified SAPOL statistics\nNo crime rates or safety ranking published',
+              fontsize=11, fontweight='bold', labelpad=10)
+ax.set_title('Included vs Excluded Areas (Site Screening for 3-Bedroom Family Home Search)\nSuburb-level estimates — not verified SAPOL statistics',
              fontsize=12.5, fontweight='bold', pad=15)
-
-# Add SAPOL High-Risk threshold line at 50 offences / 1,000
-ax.axvline(x=50, color='#dc2626', linestyle='--', linewidth=1.8, alpha=0.85, label='Site screening threshold (<50 per 1,000, estimate)')
-
-# Add horizontal dividing line between excluded and approved
-ax.axhline(y=4.5, color='#94a3b8', linestyle=':', linewidth=1.5)
-ax.text(180, 4.5, '--- KHU VUC BI LOAI TRU VI AN NINH (EXCLUDED REGIONS) ---', 
-        color='#991b1b', fontsize=8.5, fontweight='bold', va='center', ha='center',
-        bbox=dict(boxstyle='round,pad=0.25', facecolor='#fee2e2', edgecolor='#ef4444', alpha=0.9))
-
-# Annotate bars
-for bar, d in zip(bars, data_chart5):
-    rate = d['rate']
-    label = f'{rate:.1f} / 1k'
-    tag = ' [DUYET - AN TOAN]' if d['safe'] else ' [LOAI TRU - NGUY CO CAO]'
-    txt_color = '#047857' if d['safe'] else '#991b1b'
-    ax.text(rate + 3, bar.get_y() + bar.get_height()/2, f'{label}{tag}', 
-            va='center', ha='left', fontsize=8.5, fontweight='bold', 
-            color=txt_color)
-
-ax.set_xlim(0, 355)
-
+ax.axhline(y=len(excluded_areas) - 0.5, color='#94a3b8', linestyle=':', linewidth=1.5)
+for i, name in enumerate(areas):
+    tag = 'EXCLUDED FROM SEARCH' if i < len(excluded_areas) else 'INCLUDED IN SEARCH'
+    ax.text(0.5, i, tag, va='center', ha='center', fontsize=9, fontweight='bold', color='white')
+ax.set_xlim(0, 1)
 from matplotlib.patches import Patch
 legend_elements = [
-    Patch(facecolor='#047857', label='Duyệt: Khu vực An toàn Cao cấp (Rate < 50 / 1k)'),
-    Patch(facecolor='#dc2626', label='Loại trừ: Khu vực Phức tạp / Tội phạm cao (Rate > 50 / 1k)'),
-    plt.Line2D([0], [0], color='#dc2626', linestyle='--', linewidth=1.8, label='Ngưỡng lọc của trang (< 50 offences / 1k, ước tính)')
+    Patch(facecolor='#047857', label='Included in search (site screening)'),
+    Patch(facecolor='#b91c1c', label='Excluded from search (site screening)'),
 ]
 ax.legend(handles=legend_elements, loc='lower right', frameon=True, framealpha=0.95, facecolor='white', edgecolor='#e5e7eb', fontsize=9.5)
-
 plt.tight_layout()
 chart5_path = str(BASE_DIR / 'reports/charts/chart5_safety_index_comparison.png')
 chart5_v2_path = str(BASE_DIR / 'reports/charts/chart5_safety_index_comparison_v2.png')

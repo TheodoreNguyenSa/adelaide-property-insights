@@ -4,7 +4,7 @@
 Hệ thống thu thập, phân tích và giám sát thị trường bất động sản Greater Adelaide tự động.
 
 ## 🌟 Tính Năng Chính
-1. **Bộ lọc an toàn (Safety Filter)**: Tự động lọc dữ liệu thống kê tội phạm SAPOL, loại trừ các khu vực rủi ro cao (Elizabeth, Davoren Park, Salisbury, v.v.).
+1. **Bộ lọc an toàn (Safety Filter)**: Lọc theo ước tính an ninh theo suburb (không phải thống kê SAPOL đã xác minh), loại trừ các khu vực theo tiêu chí của trang (Elizabeth, Davoren Park, Salisbury, v.v.).
 2. **Tiêu chí tối ưu**: 
    - 3 Phòng ngủ (3 Bedrooms)
    - Ngân sách $\le \.2\text{M}$ AUD
@@ -16,7 +16,7 @@ Hệ thống thu thập, phân tích và giám sát thị trường bất độn
    - Pháp lý quyền sở hữu (Torrens Title vs Community vs Strata)
    - Phân tích lắp đặt Solar PV & bài toán House vs Townhouse vs Unit/Apartment.
 5. **Cập nhật tự động 6:00 AM ACST hàng ngày**: GitHub Actions tự động kích hoạt, cào dữ liệu mới, vẽ biểu đồ, cập nhật Dashboard web (index.html) và xuất bản báo cáo PDF.
-6. **Bản Tin Email Tự Động Hàng Ngày**: Tự động lọc ra 5 - 10 căn nhà đang bán ổn nhất (ưu tiên trường điểm GIHS/Unley, cự ly gần Myrtle Bank, an toàn tuyệt đối SAPOL) và gửi email định kỳ đến:
+6. **Bản Tin Email Tự Động Hàng Ngày**: Tự động lọc ra 5 - 10 căn nhà đang bán ổn nhất (ưu tiên trường điểm GIHS/Unley, cự ly gần Myrtle Bank, ước tính an ninh theo suburb) và gửi email định kỳ đến:
    - `Theodorenguyensa@gmail.com`
    - `nguyenha.hanhlinh@gmail.com`
    - `nancyha.au@gmail.com`

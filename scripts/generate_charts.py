@@ -55,8 +55,8 @@ for bar in bars:
             va='center', ha='left', fontsize=9.5, fontweight='bold', color='#1f2937')
 
 ax.set_xlim(0, 2.5)
-ax.set_xlabel('Median Sold Price (Million AUD) - 3 Bedrooms', fontsize=11, fontweight='bold', labelpad=10)
-ax.set_title('Historical Median Sold Prices for 3-Bedroom Properties\n(Surrounding Myrtle Bank Core Suburbs)', 
+ax.set_xlabel('Historical median sold price, 3 bedrooms (Million AUD) — illustration only, period/sample size not recorded, not current prices', fontsize=10, fontweight='bold', labelpad=10)
+ax.set_title('Historical Median Sold Prices for 3-Bedroom Properties — Illustration Only\n(Surrounding Myrtle Bank; period and sample size not recorded)', 
              fontsize=13, fontweight='bold', pad=15)
 
 # Custom legend
@@ -127,7 +127,9 @@ ax.annotate('2 Pitfour Rd, Lower Mitcham\n($1.0M - $1.1M, 492m² Land)', xy=(2.6
 ax.axhline(y=1.2, color='#dc2626', linestyle='--', linewidth=1.5, label='Budget Limit ($1.2M)')
 ax.set_xlabel('Distance from Wilgena Ave, Myrtle Bank (km, suburb-centroid estimate)', fontsize=11, fontweight='bold', labelpad=10)
 ax.set_ylabel('Price Guide / Estimated Price ($M AUD)', fontsize=11, fontweight='bold', labelpad=10)
-ax.set_title('Active 3-Bedroom Properties (< $1.2M): Distance from Wilgena Ave vs Price', fontsize=13, fontweight='bold', pad=15)
+import datetime as _dt
+ax.set_title('Shortlist 3-Bedroom Properties (< $1.2M): Distance from Wilgena Ave vs Price\n'
+             f'Shortlist set only (not all homes for sale) · n={len(dists)} plotted with known distance & price · data {_dt.date.today().isoformat()}', fontsize=12, fontweight='bold', pad=15)
 ax.set_ylim(0.65, 1.3)
 ax.set_xlim(0.5, 5.5)
 ax.legend(loc='lower right', frameon=True, framealpha=0.95, facecolor='white', edgecolor='#e5e7eb', fontsize=9.5)

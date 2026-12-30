@@ -12,10 +12,11 @@ plt.style.use('seaborn-v0_8-whitegrid' if 'seaborn-v0_8-whitegrid' in plt.style.
 plt.rcParams['font.family'] = 'sans-serif'
 plt.rcParams['font.sans-serif'] = ['DejaVu Sans', 'Arial', 'Helvetica']
 
-# 23 Suburbs spanning all councils of Greater Adelaide
-# Ordered from Safest (lowest crime rate) to Highest Crime Rate
+# 23 areas. HARDCODED suburb-level estimates with no verified SAPOL
+# source (period + method) in this repo — NOT verified SAPOL statistics.
+# Do not publish these rates or any safety ranking from them.
 suburbs_data = [
-    # (Suburb / Area, Council / Region, Rate 2023-24, Rate 2024-25)
+    # (Suburb / Area, Council / Region, unverified estimate A, unverified estimate B)
     ("Adelaide Hills (Stirling / Crafers)", "Adelaide Hills", 15.2, 14.8),
     ("Burnside (Toorak Gardens / Myrtle Bank)", "City of Burnside", 20.8, 21.5),
     ("Walkerville (Walkerville / Medindie)", "Town of Walkerville", 22.5, 23.2),
@@ -70,8 +71,8 @@ for r in rates_24_25:
         colors_24_25.append('#b91c1c') # Dark Crimson (High Crime)
 
 # Plot grouped horizontal bars
-bars1 = ax.barh(y - height/2, rates_23_24, height, label='Năm 2023 - 2024 (Năm trước)', color=color_23_24, alpha=0.85, edgecolor='none')
-bars2 = ax.barh(y + height/2, rates_24_25, height, label='Năm 2024 - 2025 (Năm gần nhất)', color=colors_24_25, alpha=0.95, edgecolor='none')
+bars1 = ax.barh(y - height/2, rates_23_24, height, label='Ước tính chưa xác minh A', color=color_23_24, alpha=0.85, edgecolor='none')
+bars2 = ax.barh(y + height/2, rates_24_25, height, label='Ước tính chưa xác minh B', color=colors_24_25, alpha=0.95, edgecolor='none')
 
 # Add value annotations
 for b1, b2, r1, r2 in zip(bars1, bars2, rates_23_24, rates_24_25):
@@ -81,19 +82,19 @@ for b1, b2, r1, r2 in zip(bars1, bars2, rates_23_24, rates_24_25):
             va='center', ha='left', fontsize=8.5, fontweight='bold', color='#0f172a')
 
 # Metro Adelaide Average Line (~71.2 / 1k in 2024-25)
-ax.axvline(x=71.2, color='#6366f1', linestyle='--', linewidth=1.8, label='Trung bình toàn Greater Adelaide (71.2 / 1k dân)')
+ax.axvline(x=71.2, color='#6366f1', linestyle='--', linewidth=1.8, label='Trung bình ước tính chưa xác minh (71.2 / 1k dân)')
 
 # Threshold lines for safety tiers
-ax.axvline(x=50.0, color='#10b981', linestyle=':', linewidth=1.5, alpha=0.8, label='Ngưỡng an toàn cao (< 50 vụ / 1.000 dân)')
+ax.axvline(x=50.0, color='#10b981', linestyle=':', linewidth=1.5, alpha=0.8, label='Ngưỡng lọc của trang (< 50 vụ / 1.000 dân, ước tính)')
 
 # Set ticks and labels
 ax.set_yticks(y)
 ax.set_yticklabels(labels, fontsize=9.5, fontweight='bold', color='#1e293b')
-ax.set_xlabel('Số Vụ Vi Phạm Ghi Nhận Hàng Năm Trên 1.000 Dân Cư (Recorded Offences per 1,000 Population)\nNguồn dữ liệu: Thống kê chính thức Cảnh sát Nam Úc (SAPOL Crime Statistics)', 
+ax.set_xlabel('Ước tính theo suburb trên 1.000 dân cư — không phải thống kê SAPOL đã xác minh\n(Suburb-level estimates — not verified SAPOL statistics)', 
               fontsize=10.5, fontweight='bold', labelpad=12, color='#0f172a')
 
 # Title (Pure Crime, No Real Estate)
-ax.set_title('BẢNG SO SÁNH TỶ LỆ TỘI PHẠM CÁC KHU VỰC TẠI GREATER ADELAIDE TRONG 2 NĂM GẦN NHẤT\n(Tương quan thống kê an ninh thường niên 2023-2024 so với 2024-2025 theo cảnh sát SAPOL)', 
+ax.set_title('ƯỚC TÍNH AN NINH THEO SUBURB TẠI GREATER ADELAIDE (THAM KHẢO)\n(Không phải thống kê SAPOL đã xác minh — không xếp hạng an toàn)', 
              fontsize=12.5, fontweight='bold', pad=18, color='#0f172a', linespacing=1.4)
 
 ax.set_xlim(0, 310)
@@ -102,14 +103,14 @@ from matplotlib.patches import Patch
 from matplotlib.lines import Line2D
 
 legend_elements = [
-    Patch(facecolor=color_23_24, label='Năm 2023 - 2024 (Năm trước)'),
-    Patch(facecolor='#047857', label='Năm 2024 - 2025: Rất an toàn (< 30 vụ/1k)'),
-    Patch(facecolor='#0d9488', label='Năm 2024 - 2025: An toàn (< 50 vụ/1k)'),
-    Patch(facecolor='#d97706', label='Năm 2024 - 2025: Mức trung bình (50 - 75 vụ/1k)'),
-    Patch(facecolor='#ea580c', label='Năm 2024 - 2025: Mức cao (75 - 120 vụ/1k)'),
-    Patch(facecolor='#b91c1c', label='Năm 2024 - 2025: Mức rất cao (> 120 vụ/1k)'),
-    Line2D([0], [0], color='#6366f1', linestyle='--', linewidth=1.8, label='Mức trung bình toàn Adelaide (71.2/1k)'),
-    Line2D([0], [0], color='#10b981', linestyle=':', linewidth=1.5, label='Ngưỡng an toàn cao (< 50/1k)')
+    Patch(facecolor=color_23_24, label='Ước tính chưa xác minh A'),
+    Patch(facecolor='#047857', label='Ước tính B < 30 vụ/1k'),
+    Patch(facecolor='#0d9488', label='Ước tính B 30 - 50 vụ/1k'),
+    Patch(facecolor='#d97706', label='Ước tính B 50 - 75 vụ/1k'),
+    Patch(facecolor='#ea580c', label='Ước tính B 75 - 120 vụ/1k'),
+    Patch(facecolor='#b91c1c', label='Ước tính B > 120 vụ/1k'),
+    Line2D([0], [0], color='#6366f1', linestyle='--', linewidth=1.8, label='Trung bình ước tính chưa xác minh (71.2/1k)'),
+    Line2D([0], [0], color='#10b981', linestyle=':', linewidth=1.5, label='Ngưỡng lọc của trang (< 50/1k, ước tính)')
 ]
 
 ax.legend(handles=legend_elements, loc='upper right', frameon=True, framealpha=0.96, facecolor='white', edgecolor='#cbd5e1', fontsize=9.5, ncol=1)

@@ -33,7 +33,7 @@ def get_rendered_report_html():
     slug_map = {
         '1': 'chuong-1-tong-quan',
         '2': 'chuong-2-suburb-thuong-luu',
-        '3': 'chuong-3-bo-loc-an-ninh-sapol',
+        '3': 'chuong-3-loc-an-ninh-theo-suburb',
         '4': 'chuong-4-he-thong-8-bieu-do',
         '5': 'chuong-5-phan-bien-kinh-te-do-thi',
         '6': 'chuong-6-phan-tich-6-hanh-lang',
@@ -1584,8 +1584,8 @@ def build():
     <div class="stat-card">
       <div class="stat-icon" style="background:#f0fdf4; color:#059669;">🛡️</div>
       <div>
-        <div class="stat-val">Lọc Theo SAPOL*</div>
-        <div class="stat-lbl">Tham khảo chỉ số tội phạm SAPOL; loại trừ Elizabeth, Salisbury, Morphett Vale. *Không phải cam kết an toàn tuyệt đối.</div>
+        <div class="stat-val">Ước Tính Theo Suburb*</div>
+        <div class="stat-lbl">An ninh ước tính theo suburb — không phải thống kê SAPOL đã xác minh; loại trừ Elizabeth, Salisbury, Morphett Vale. *Không phải cam kết an toàn tuyệt đối.</div>
       </div>
     </div>
     <div class="stat-card">
@@ -1945,7 +1945,7 @@ def build():
         <button class="chart-tab-btn" onclick="switchChart(2, this)">2. Tương Quan Cự Ly &amp; Giá</button>
         <button class="chart-tab-btn" onclick="switchChart(3, this)">3. Bản Đồ Nguồn Cung Mới</button>
         <button class="chart-tab-btn" onclick="switchChart(4, this)">4. Phân Hóa Cắt Giảm Di Trú</button>
-        <button class="chart-tab-btn" onclick="switchChart(5, this)">5. Chỉ Số Tội Phạm SAPOL (Tham Khảo)</button>
+        <button class="chart-tab-btn" onclick="switchChart(5, this)">5. Ước Tính An Ninh Theo Suburb (Tham Khảo)</button>
         <button class="chart-tab-btn" onclick="switchChart(6, this)">6. Ma Trận Giá vs Đất vs Lối Sống</button>
         <button class="chart-tab-btn" onclick="switchChart(7, this)">7. Chi Phí House vs Townhouse vs Unit</button>
         <button class="chart-tab-btn" onclick="switchChart(8, this)" style="border: 2px solid #0284c7; font-weight:800; color:#0284c7;">8. Xu Hướng Giá &amp; Đấu Giá (Lịch Sử)</button>
@@ -2137,11 +2137,11 @@ def build():
     <section id="methodologySection" class="section-box" style="background:#ffffff;">
       <h2 style="color:#0f172a; font-size:20px;">🔎 Phương Pháp, Nguồn Dữ Liệu &amp; Giới Hạn (Methodology)</h2>
       <ul style="font-size:13px; color:#334155; line-height:1.7; padding-left:18px;">
-        <li><strong>Nguồn:</strong> tin rao và giao dịch tổng hợp từ các cổng công khai (Domain, realestate.com.au/Homely), đấu giá Domain, chỉ số SAPOL, và báo cáo bên ngoài ghi rõ ở Market Snapshot (Cotality, PropTrack/REA, Domain, SA Valuer-General/REISA). Trang không sở hữu dữ liệu gốc; quyền tái phân phối thuộc về nguồn — số liệu chỉ để tham khảo.</li>
+        <li><strong>Nguồn:</strong> tin rao và giao dịch tổng hợp từ các cổng công khai (Domain, realestate.com.au/Homely), đấu giá Domain, và báo cáo bên ngoài ghi rõ ở Market Snapshot (Cotality, PropTrack/REA, Domain, SA Valuer-General/REISA). Trang không sở hữu dữ liệu gốc; quyền tái phân phối thuộc về nguồn — số liệu chỉ để tham khảo.</li>
         <li><strong>Cỡ mẫu &amp; ngày:</strong> mọi chỉ số chính ghi kỳ dữ liệu, ngày cập nhật và cỡ mẫu (n). Cửa sổ 7/14/30 ngày tính lùi từ ngày bán gần nhất trong dữ liệu, không phải từ hôm nay nếu dữ liệu cũ.</li>
         <li><strong>Giá trung vị:</strong> chỉ tính trên giao dịch/tin rao có giá công bố; căn chưa công bố giá không bao giờ được tính là dưới $1.2M.</li>
         <li><strong>Phương thức bán:</strong> chỉ ghi "đấu giá" khi đối chiếu được; còn lại ghi "chưa xác minh", không suy đoán bán thỏa thuận.</li>
-        <li><strong>An ninh SAPOL:</strong> chỉ số tội phạm theo vùng chỉ mang tính tham khảo tương đối, không phải cam kết an toàn tuyệt đối cho bất kỳ địa chỉ nào.</li>
+        <li><strong>An ninh theo suburb:</strong> ước tính theo suburb — không phải thống kê SAPOL đã xác minh; chỉ mang tính tham khảo tương đối, không phải cam kết an toàn tuyệt đối cho bất kỳ địa chỉ nào.</li>
         <li><strong>Trường học:</strong> ranh giới trường thay đổi theo địa chỉ cụ thể và năm nhập học — kiểm tra tại Department for Education SA trước khi quyết định.</li>
         <li><strong>Thuế &amp; vay:</strong> thang thuế trước bạ theo RevenueSA (kiểm tra 27/12/2026); miễn thuế first-home chỉ cho nhà mới/off-the-plan/đất xây nhà, không trần giá. Đây là ước tính, không phải tư vấn tài chính/pháp lý.</li>
       </ul>
@@ -2232,7 +2232,7 @@ def build():
         <div class="report-badge-top">📖 Báo Cáo Nghiên Cứu &amp; Thẩm Định Toàn Văn</div>
         <h2>BÁO CÁO PHÂN TÍCH THỊ TRƯỜNG BẤT ĐỘNG SẢN GREATER ADELAIDE 2026</h2>
         <p>
-          Khảo sát toàn diện 140+ Suburb &bull; Bổ sung phân tích chuyên sâu Unley Park, Toorak Gardens, Malvern &bull; Đối chiếu chỉ số tội phạm SAPOL (tham khảo) &bull; Nghiên cứu kinh tế đô thị RBA.
+          Khảo sát toàn diện 140+ Suburb &bull; Bổ sung phân tích chuyên sâu Unley Park, Toorak Gardens, Malvern &bull; Ước tính an ninh theo suburb (tham khảo, không phải thống kê SAPOL đã xác minh) &bull; Nghiên cứu kinh tế đô thị RBA.
         </p>
         <div class="report-meta-row">
           <div class="report-meta-item">
@@ -2262,7 +2262,7 @@ def build():
       <div class="chapter-nav-bar" id="chapterNavBar">
         <a href="#chuong-1-tong-quan" class="chap-nav-pill">1. Tổng Quan 140+ Suburb</a>
         <a href="#chuong-2-suburb-thuong-luu" class="chap-nav-pill">2. Unley Park &amp; Toorak Gdns</a>
-        <a href="#chuong-3-bo-loc-an-ninh-sapol" class="chap-nav-pill">3. Lọc An Ninh SAPOL</a>
+        <a href="#chuong-3-loc-an-ninh-theo-suburb" class="chap-nav-pill">3. Lọc An Ninh Theo Suburb</a>
         <a href="#chuong-4-he-thong-7-bieu-do" class="chap-nav-pill">4. Bộ 11 Biểu Đồ</a>
         <a href="#chuong-5-phan-bien-kinh-te-do-thi" class="chap-nav-pill">5. Kinh Tế Đô Thị (RBA)</a>
         <a href="#chuong-6-phan-tich-6-hanh-lang" class="chap-nav-pill">6. 6 Hành Lang An Toàn</a>
@@ -2280,7 +2280,7 @@ def build():
           <div class="premium-lock-icon">🔒</div>
           <h3 style="color:#1e3a8a; font-size:20px; margin:0 0 8px 0;">Toàn Văn Báo Cáo — Mở Tự Do</h3>
           <p style="color:#475569; max-width:620px; font-size:13.5px; line-height:1.6; margin:0 0 20px 0;">
-            Quý khách đang xem <strong>Trang 1 (Chương 1)</strong> của Báo Cáo. Toàn bộ <strong>Trang 2 – 18 (Chương 2 đến Chương 10)</strong> mở tự do, không cần đăng ký: phân tích Unley Park &amp; Toorak Gardens, chỉ số SAPOL (tham khảo), kinh tế đô thị RBA, House vs Unit, Solar và Form 1.
+            Quý khách đang xem <strong>Trang 1 (Chương 1)</strong> của Báo Cáo. Toàn bộ <strong>Trang 2 – 18 (Chương 2 đến Chương 10)</strong> mở tự do, không cần đăng ký: phân tích Unley Park &amp; Toorak Gardens, ước tính an ninh theo suburb (tham khảo), kinh tế đô thị RBA, House vs Unit, Solar và Form 1.
           </p>
           <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
             <button type="button" onclick="document.getElementById('fullReportSection').scrollIntoView({{behavior:'smooth'}})" style="background:#2563eb; color:white; border:none; padding:12px 26px; border-radius:8px; font-weight:800; font-size:13.5px; cursor:pointer; box-shadow:0 4px 14px rgba(37,99,235,0.3);">
@@ -2304,7 +2304,7 @@ def build():
         ⚠️ TUYÊN BỐ MIỄN TRỪ TRÁCH NHIỆM PHÁP LÝ (GENERAL DISCLAIMER)
       </div>
       <p style="margin: 0 0 8px 0;">
-        Toàn bộ nội dung, dữ liệu, bảng tính và báo cáo trên trang web này được tạo bởi <strong>Toan Nguyen In OZ</strong> với tư cách là một người dùng cá nhân nhằm mục đích <strong>cung cấp thông tin tham khảo, tổng hợp và nghiên cứu học tập phi thương mại</strong>, thu thập từ các nguồn dữ liệu công khai (Domain, Realestate.com.au, PropTrack, SAPOL, v.v.).
+        Toàn bộ nội dung, dữ liệu, bảng tính và báo cáo trên trang web này được tạo bởi <strong>Toan Nguyen In OZ</strong> với tư cách là một người dùng cá nhân nhằm mục đích <strong>cung cấp thông tin tham khảo, tổng hợp và nghiên cứu học tập phi thương mại</strong>, thu thập từ các nguồn dữ liệu công khai (Domain, Realestate.com.au, PropTrack, v.v.).
       </p>
       <p style="margin: 0 0 8px 0;">
         <strong>Đây hoàn toàn KHÔNG phải là lời khuyên tài chính (Financial Advice), tư vấn đầu tư bất động sản, định giá chuyên nghiệp hay dịch vụ môi giới thế chấp / tín dụng (Mortgage Broker / Real Estate Broker) theo quy định của pháp luật Úc (Australian Law / ASIC).</strong> Tác giả không sở hữu giấy phép dịch vụ tài chính Úc (AFSL) hay giấy phép môi giới tín dụng (ACL).
@@ -2621,7 +2621,7 @@ def build():
               <span style="background:#dbeafe; color:#1d4ed8; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:4px;">BẢN ĐẦY ĐỦ 18 TRANG</span>
             </div>
             <p style="font-size:12.5px; color:#475569; margin:0 0 10px 0; line-height:1.5;">
-              Khảo sát 140+ suburb, đối soát an ninh SAPOL, nghiên cứu kinh tế đô thị RBA, so sánh chi phí House/Townhouse/Unit, phân tích Solar và hồ sơ thẩm định Form 1.
+              Khảo sát 140+ suburb, ước tính an ninh theo suburb, nghiên cứu kinh tế đô thị RBA, so sánh chi phí House/Townhouse/Unit, phân tích Solar và hồ sơ thẩm định Form 1.
             </p>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
               <span style="font-size:11.5px; color:#64748b;">Dung lượng: ~8.0 MB &bull; Định dạng: PDF chuẩn A4</span>

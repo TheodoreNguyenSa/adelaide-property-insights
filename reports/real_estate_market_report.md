@@ -1,7 +1,7 @@
 # BÁO CÁO PHÂN TÍCH THỊ TRƯỜNG BẤT ĐỘNG SẢN GREATER ADELAIDE & KHUYẾN NGHỊ MUA NHÀ
 ## Khảo Sát Toàn Diện 140+ Suburb: Bổ Sung Toorak Gardens, Unley Park, Malvern, Hyde Park, Tusmore & Lọc Sạch Rủi Ro Tội Phạm
 
-*Cập nhật chuyên sâu: So sánh Chi phí House vs Townhouse vs Apartment vs Unit, Khảo sát Toàn bộ các Suburb Cao Cấp (Unley Park, Toorak Gardens, Malvern...), Phân tích An ninh SAPOL & Bộ 7 Biểu đồ Toàn cảnh*  
+*Cập nhật chuyên sâu: So sánh Chi phí House vs Townhouse vs Apartment vs Unit, Khảo sát Toàn bộ các Suburb Cao Cấp (Unley Park, Toorak Gardens, Malvern...), Ước tính an ninh theo suburb (không phải thống kê SAPOL đã xác minh) & Bộ 7 Biểu đồ Toàn cảnh*  
 *Thương hiệu tư vấn & thẩm định độc lập: **TOAN NGUYEN IN OZ***
 
 ---
@@ -38,7 +38,7 @@
 ## MỤC LỤC
 1. [TỔNG QUAN BỘ DỮ LIỆU TOÀN VÙNG (375 BẤT ĐỘNG SẢN AN TOÀN TRÊN 140+ SUBURB)](#1-tổng-quan-bộ-dữ-liệu-toàn-vùng-375-bất-động-sản-an-toàn-trên-140-suburb)
 2. [LÝ GIẢI BỨC TRANH NGUỒN HÀNG TẠI CÁC SUBURB THƯỢNG LƯU (UNLEY PARK, TOORAK GARDENS, MALVERN)](#2-lý-giải-bức-tranh-nguồn-hàng-tại-các-suburb-thượng-lưu-unley-park-toorak-gardens-malvern)
-3. [BỘ LỌC AN NINH SAPOL: LOẠI TRỪ TRIỆT ĐỂ KHU VỰC TỘI PHẠM & NHÀ Ở XÃ HỘI](#3-bộ-lọc-an-ninh-sapol-loại-trừ-triệt-để-khu-vực-tội-phạm--nhà-ở-xã-hội)
+3. [LỌC AN NINH THEO SUBURB (ƯỚC TÍNH THAM KHẢO, KHÔNG PHẢI THỐNG KÊ SAPOL ĐÃ XÁC MINH)](#3-lọc-an-ninh-theo-suburb-ước-tính-tham-khảo-không-phải-số-sapol-đã-xác-minh)
 4. [HỆ THỐNG 12 BIỂU ĐỒ SO SÁNH GIỮA CÁC QUẬN, LOẠI HÌNH & XU HƯỚNG BÁN THỰC TẾ 2 NĂM](#4-hệ-thống-12-biểu-đồ-so-sánh-giữa-các-quận-loại-hình--xu-hướng-bán-thực-tế-2-năm)
 5. [PHẢN BIỆN VĨ MÔ: CẮT GIẢM DI TRÚ & NGUỒN CUNG RÌA CÓ LÀM GIÁ NHÀ GIẢM?](#5-phản-biện-vĩ-mô-cắt-giảm-di-trú--nguồn-cung-rìa-có-làm-giá-nhà-giảm)
 6. [PHÂN TÍCH 6 HÀNH LANG AN TOÀN TỐI ƯU THEO TỪNG HỘI ĐỒNG (COUNCIL)](#6-phân-tích-6-hành-lang-an-toàn-tối-ưu-theo-từng-hội-đồng-council)
@@ -82,27 +82,27 @@ Một phát hiện thị trường vô cùng quan trọng khi mở rộng quét 
 
 ---
 
-## 3. LỌC AN NINH THEO SUBURB (ƯỚC TÍNH THAM KHẢO, KHÔNG PHẢI SỐ SAPOL ĐÃ XÁC MINH)
+## 3. LỌC AN NINH THEO SUBURB (ƯỚC TÍNH THAM KHẢO, KHÔNG PHẢI THỐNG KÊ SAPOL ĐÃ XÁC MINH)
 
-Tiêu chí bảo vệ gia đình luôn được đặt lên hàng đầu. Hệ thống loại các khu vực sau khỏi dữ liệu tìm kiếm. **Lưu ý:** các tỷ lệ tội phạm nêu trong chương này là số ước tính theo suburb do hệ thống tổng hợp, chưa đối chiếu được với bảng số SAPOL chính thức theo từng địa chỉ — chỉ dùng để tham khảo tương đối, không phải cam kết an toàn cho bất kỳ địa chỉ nào.
+Tiêu chí bảo vệ gia đình luôn được đặt lên hàng đầu. Hệ thống loại các khu vực sau khỏi dữ liệu tìm kiếm. **Lưu ý:** trang không công bố tỷ lệ tội phạm theo suburb vì chưa có nguồn SAPOL chính thức đã xác minh (kỳ số liệu và phương pháp rõ ràng) để đối chiếu. Việc chọn/loại khu vực dưới đây là tiêu chí lọc của trang dựa trên ước tính theo suburb — chỉ dùng để tham khảo tương đối, không phải thống kê SAPOL đã xác minh và không phải cam kết an toàn cho bất kỳ địa chỉ nào.
 
 ### 🚫 Danh sách các khu vực BỊ LOẠI TRỪ (Blacklisted Suburbs):
 1. **Far North (City of Playford):** Elizabeth, Davoren Park, Smithfield, Smithfield Plains, Craigmore, Andrews Farm, Blakeview, Munno Para, Eyre.  
-   *(Tỷ lệ tội phạm: 165.4 vụ/1.000 dân (ước tính theo suburb, chưa xác minh SAPOL) - cao gấp 8 lần Burnside, tập trung mật độ nhà ở xã hội cao).*
+   *(Loại khỏi danh sách tìm kiếm theo tiêu chí lọc của trang; tập trung mật độ nhà ở xã hội cao).*
 2. **North Central (City of Salisbury):** Salisbury, Salisbury North, Salisbury Downs, Paralowie, Parafield Gardens, Brahma Lodge.  
-   *(Tỷ lệ tội phạm: 92.8 vụ/1.000 dân (ước tính theo suburb, chưa xác minh SAPOL); môi trường xã hội phức tạp).*
+   *(Loại khỏi danh sách tìm kiếm theo tiêu chí lọc của trang; môi trường xã hội phức tạp).*
 3. **North-West Industrial Pockets:** Kilburn, Blair Athol, Mansfield Park, Angle Park, Ferryden Park, Rosewater.  
-   *(Tỷ lệ tội phạm: 104.2 vụ/1.000 dân (ước tính theo suburb, chưa xác minh SAPOL); ô nhiễm tiếng ồn xe tải và công nghiệp nặng).*
+   *(Loại khỏi danh sách tìm kiếm theo tiêu chí lọc của trang; ô nhiễm tiếng ồn xe tải và công nghiệp nặng).*
 4. **Far South (Pockets City of Onkaparinga):** Morphett Vale, Hackham, Hackham West, Christie Downs, O'Sullivan Beach.  
-   *(Tỷ lệ tội phạm: 88.5 vụ/1.000 dân (ước tính theo suburb, chưa xác minh SAPOL); chất lượng trường học và tiện ích công cộng ở mức thấp).*
-5. **Adelaide CBD (Postcode 5000):** Tỷ lệ tội phạm: 245.0 vụ/1.000 dân (ước tính theo suburb, chưa xác minh SAPOL) do tập trung quán bar và khách vãng lai.
+   *(Loại khỏi danh sách tìm kiếm theo tiêu chí lọc của trang; chất lượng trường học và tiện ích công cộng ở mức thấp).*
+5. **Adelaide CBD (Postcode 5000):** Loại khỏi danh sách tìm kiếm gia đình theo tiêu chí lọc của trang do tập trung quán bar và khách vãng lai.
 
-### ✅ Chỉ số an toàn các khu vực ĐƯỢC CHỌN (Approved Safe Corridors):
-- **Adelaide Hills (Stirling, Crafers, Aldgate):** **14.8 vụ/1.000 dân (ước tính theo suburb, chưa xác minh SAPOL)** (ước tính thấp nhất trong nhóm chọn - Grade A+ tham khảo).
-- **City of Burnside & Unley (Toorak Gardens, Unley Park, Myrtle Bank):** **20.5 - 22.8 vụ/1.000 dân (ước tính theo suburb, chưa xác minh SAPOL)** (khu thượng lưu, ước tính an ninh tốt - Grade A+ tham khảo).
-- **City of Mitcham (Mitcham, Belair, Kingswood):** **26.2 vụ/1.000 dân (ước tính theo suburb, chưa xác minh SAPOL)** (Dân trí cao - Grade A+).
-- **Coastal Strips (Brighton, Henley Beach, Grange):** **34.6 - 36.2 vụ/1.000 dân (ước tính theo suburb, chưa xác minh SAPOL)** (Ven biển văn minh - Grade A).
-- **Tea Tree Gully Enclaves (Golden Grove, Greenwith):** **39.4 vụ/1.000 dân (ước tính theo suburb, chưa xác minh SAPOL)** (Khu đô thị sinh thái an toàn - Grade A).
+### ✅ Các khu vực ĐƯỢC CHỌN theo tiêu chí lọc của trang (không xếp hạng an toàn):
+- **Adelaide Hills (Stirling, Crafers, Aldgate):** trong nhóm được chọn.
+- **City of Burnside & Unley (Toorak Gardens, Unley Park, Myrtle Bank):** trong nhóm được chọn.
+- **City of Mitcham (Mitcham, Belair, Kingswood):** trong nhóm được chọn.
+- **Coastal Strips (Brighton, Henley Beach, Grange):** trong nhóm được chọn.
+- **Tea Tree Gully Enclaves (Golden Grove, Greenwith):** trong nhóm được chọn.
 
 ---
 
@@ -110,12 +110,12 @@ Tiêu chí bảo vệ gia đình luôn được đặt lên hàng đầu. Hệ t
 
 Bộ 12 biểu đồ đã được cập nhật toàn bộ trên hệ thống và hiển thị trực tiếp trên Dashboard web:
 
-### 📊 Biểu đồ 1: Giá Trung Vị Toàn Vùng vs Ngưỡng Ngân Sách $1.2M (Bao gồm Unley Park & Toorak Gardens)
-So sánh tương quan giữa mặt bằng giá chung của các vùng ngoại ô thượng lưu với ngưỡng trần ngân sách $1.2M AUD:
+### 📊 Biểu đồ 1: Giá Trung Vị Lịch Sử (Minh Hoạ) vs Ngưỡng Ngân Sách $1.2M
+Số trung vị trong biểu đồ là số lịch sử minh hoạ, không ghi kỳ số liệu/cỡ mẫu và không phải giá hiện tại — so sánh tương quan với ngưỡng trần ngân sách $1.2M AUD:
 ![Chart 1: Median Prices by Suburb](charts/chart1_median_prices.png)
 
 ### 📊 Biểu đồ 2: Tương Quan Khoảng Cách Tới Wilgena Ave, Myrtle Bank vs Giá Bán
-Khoảng cách đo thẳng từ điểm tham chiếu Wilgena Ave, Myrtle Bank (tâm suburb, ước tính) — không phải khoảng cách tới Adelaide CBD:
+Khoảng cách đo thẳng từ điểm tham chiếu Wilgena Ave, Myrtle Bank (tâm suburb, ước tính) — không phải khoảng cách tới Adelaide CBD. Biểu đồ chỉ gồm tập danh sách rút gọn (shortlist) có đủ khoảng cách và giá, không phải toàn bộ tin đang bán; số điểm (n) và ngày dữ liệu ghi ngay trên biểu đồ:
 ![Chart 2: Distance vs Price](charts/chart2_distance_vs_price.png)
 
 ### 📊 Biểu đồ 3: Phân Bổ Địa Lý Nguồn Cung Nhà Mới (92.5% Nằm Rìa Xa 40km)
@@ -124,7 +124,7 @@ Khoảng cách đo thẳng từ điểm tham chiếu Wilgena Ave, Myrtle Bank (t
 ### 📊 Biểu đồ 4: Phân Hóa Tác Động Cắt Giảm Nhập Cư (CBD vs Vùng Trường Điểm)
 ![Chart 4: Immigration Impact Analysis](charts/chart4_immigration_impact_analysis.png)
 
-### 📊 Biểu đồ 5: Thước Đo Tỷ Lệ Tội Phạm SAPOL (Khu Vực Chọn vs Vùng Bị Loại Trừ)
+### 📊 Biểu đồ 5: Khu Vực Chọn vs Vùng Bị Loại Trừ (Ước Tính Theo Suburb, Không Phải Thống Kê SAPOL Đã Xác Minh)
 ![Chart 5: Safety Index Comparison](charts/chart5_safety_index_comparison_v2.png)
 
 ### 📊 Biểu đồ 6: Ma Trận Cân Bằng Giá vs Đất vs Lối Sống Trên Các Hội Đồng An Toàn

@@ -24,7 +24,7 @@ def score_property(p):
     Evaluates and calculates a recommendation score (0-100+) based on:
     - School zone prestige (GIHS, Unley High, etc.)
     - Distance from Myrtle Bank (Wilgena Ave) & CBD
-    - Safety rating (SAPOL statistics)
+    - Safety estimate (suburb-level estimate, not verified SAPOL statistics)
     - Price guide value & clarity
     - Property type (House > Townhouse > Unit) & features (baths, cars, land, year)
     """
@@ -346,7 +346,7 @@ def generate_email_html(top_picks, total_scanned, now_str, auction_data=None, so
     <div style="background:#ffffff; border-radius:10px; border:1px solid #e2e8f0; padding:18px 20px; margin-bottom:22px; font-size:13px; line-height:1.6; color:#475569;">
       <p style="margin-top:0;">Xin chào anh chị,</p>
       <p>
-        Hệ thống trí tuệ nhân tạo của <strong>Toan Nguyen In OZ</strong> đã hoàn tất quét thị trường sáng nay. Trong tổng số <strong>{total_scanned} căn nhà 3 phòng ngủ</strong> đang rao bán dưới trần ngân sách <strong>$1.2M AUD</strong> trên toàn Greater Adelaide, hệ thống đã chạy thuật toán lọc sạch 100% rủi ro tội phạm SAPOL, kiểm tra ranh giới trường học danh tiếng và chọn ra <strong>{len(top_picks)} căn nhà được đánh giá ổn nhất</strong> cho gia đình:
+        Hệ thống trí tuệ nhân tạo của <strong>Toan Nguyen In OZ</strong> đã hoàn tất quét thị trường sáng nay. Trong tổng số <strong>{total_scanned} căn nhà 3 phòng ngủ</strong> đang rao bán dưới trần ngân sách <strong>$1.2M AUD</strong> trên toàn Greater Adelaide, hệ thống đã lọc theo ước tính an ninh theo suburb (không phải thống kê SAPOL đã xác minh), ước tính trường học theo suburb và chọn ra <strong>{len(top_picks)} căn nhà được đánh giá ổn nhất</strong> cho gia đình:
       </p>
       <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
         <span style="background:#eff6ff; color:#1d4ed8; font-size:11px; font-weight:700; padding:4px 10px; border-radius:6px;">🏫 Ưu tiên Zone GIHS & Unley</span>
