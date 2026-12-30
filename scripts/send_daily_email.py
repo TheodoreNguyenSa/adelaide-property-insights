@@ -61,13 +61,9 @@ def score_property(p):
         score += 3
 
     # 3. Safety Rating
-    safety = (p.get('safety_rating') or '').lower()
-    if 'grade a+' in safety or any(sb in (p.get('suburb') or '').lower() for sb in ['burnside', 'unley', 'myrtle bank', 'toorak', 'highgate', 'malvern', 'mitcham', 'stirling']):
+    if any(sb in (p.get('suburb') or '').lower() for sb in ['burnside', 'unley', 'myrtle bank', 'toorak', 'highgate', 'malvern', 'mitcham', 'stirling']):
         score += 25
-        reasons.append("An ninh ước tính theo suburb ở mức cao (tham khảo)")
-    elif 'grade a' in safety:
-        score += 18
-        reasons.append("Khu vực dân trí cao, an toàn (Grade A)")
+        reasons.append("Trong nhóm suburb được chọn theo tiêu chí lọc của trang (ước tính theo suburb, tham khảo)")
     else:
         score += 10
 
@@ -263,7 +259,7 @@ def generate_email_html(top_picks, total_scanned, now_str, auction_data=None, so
               {rank_label} (Điểm: {score})
             </span>
             <span style="background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; font-size:11px; font-weight:700; padding:3px 8px; border-radius:6px; display:inline-block; margin-bottom:6px;">
-              🛡️ {p.get('safety_rating', 'Grade A+ An Toàn')}
+              🛡️ {p.get('safety_rating', 'Ước tính theo suburb (tham khảo)')}
             </span>
           </div>
 
@@ -350,7 +346,7 @@ def generate_email_html(top_picks, total_scanned, now_str, auction_data=None, so
       </p>
       <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
         <span style="background:#eff6ff; color:#1d4ed8; font-size:11px; font-weight:700; padding:4px 10px; border-radius:6px;">🏫 Ưu tiên Zone GIHS & Unley</span>
-        <span style="background:#f0fdf4; color:#047857; font-size:11px; font-weight:700; padding:4px 10px; border-radius:6px;">🛡️ 100% An Ninh Grade A / A+</span>
+        <span style="background:#f0fdf4; color:#047857; font-size:11px; font-weight:700; padding:4px 10px; border-radius:6px;">🛡️ Lọc Theo Ước Tính Suburb (Tham Khảo)</span>
         <span style="background:#fef3c7; color:#b45309; font-size:11px; font-weight:700; padding:4px 10px; border-radius:6px;">💰 Ngân sách an toàn &lt; $1.2M</span>
       </div>
     </div>

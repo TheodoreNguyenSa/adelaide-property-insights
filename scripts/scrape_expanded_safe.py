@@ -219,21 +219,10 @@ def get_school_zone(suburb_clean):
     return 'Local Zoned Secondary College'
 
 def get_safety_rating(suburb_clean):
-    if any(s in suburb_clean for s in ['stirling', 'crafers', 'aldgate', 'bridgewater', 'belair', 'blackwood', 'coromandel valley', 'heathfield', 'mylor']):
-        return 'Grade A+ (Extremely Low Crime ~14-18/1k - Safest in SA)'
-    if any(s in suburb_clean for s in [
-        'unley park', 'toorak gardens', 'myrtle bank', 'glenunga', 'malvern', 'hyde park', 
-        'burnside', 'hazelwood park', 'highgate', 'kingswood', 'somerton park', 'seacliff',
-        'tusmore', 'leabrook', 'erindale', 'st georges', 'stonyfell', 'rose park', 'medindie'
-    ]):
-        return 'Grade A+ (Ultra-Prestige Corridor ~20-25/1k)'
-    if any(s in suburb_clean for s in [
-        'fullarton', 'unley', 'lower mitcham', 'torrens park', 'millswood', 'goodwood', 'parkside',
-        'henley beach', 'grange', 'brighton', 'golden grove', 'greenwith', 'norwood', 'kensington park',
-        'st peters', 'walkerville', 'trinity gardens', 'lockleys', 'west beach'
-    ]):
-        return 'Grade A (High Safety, Family Oriented ~30-36/1k)'
-    return 'Grade A- (Established Safe Residential Suburb ~40-46/1k)'
+    # No verified SAPOL source (period + method) in this repo: publish no
+    # crime rates and no safety grade/ranking. Screening inclusion is a
+    # site criterion based on suburb-level estimates only.
+    return 'Included in search (suburb-level estimate, not verified SAPOL statistics)'
 
 
 def _parse_price_endpoint(tok, other_suffix=None):
