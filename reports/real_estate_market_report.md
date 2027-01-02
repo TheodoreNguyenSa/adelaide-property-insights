@@ -7,12 +7,12 @@
 ---
 
 <!-- LATEST-DATA:START -->
-## 📅 SỐ LIỆU MỚI NHẤT (Cập nhật 01/01/2027)
+## 📅 SỐ LIỆU MỚI NHẤT (Cập nhật 02/01/2027)
 
-*Tự động tổng hợp từ dữ liệu quét mới nhất ngày 01/01/2027; cửa sổ 7/14/30 ngày tính lùi từ ngày bán gần nhất trong dữ liệu (2026-12-30). Các chương phân tích bên dưới giữ nguyên bối cảnh lịch sử.*
+*Tự động tổng hợp từ dữ liệu quét mới nhất ngày 02/01/2027; cửa sổ 7/14/30 ngày tính lùi từ ngày bán gần nhất trong dữ liệu (2026-12-30). Các chương phân tích bên dưới giữ nguyên bối cảnh lịch sử.*
 
 - **Nhà vừa bán 7 ngày gần nhất:** 9 căn (có giá công bố: 4, trung vị giá công bố: $1,375,000 AUD)
-- **Nhà vừa bán 14 ngày gần nhất:** 56 căn (có giá công bố: 25, trung vị giá công bố: $880,000 AUD)
+- **Nhà vừa bán 14 ngày gần nhất:** 55 căn (có giá công bố: 25, trung vị giá công bố: $880,000 AUD)
 - **Nhà vừa bán 30 ngày gần nhất:** 211 căn (có giá công bố: 91, trung vị giá công bố: $951,250 AUD)
 - **Giao dịch năm 2024:** 1,540 bản ghi (có giá công bố: 766, trung vị giá công bố: $1,100,000 AUD; đấu giá xác minh: 0, còn lại chưa xác minh phương thức bán)
 - **Giao dịch năm 2025:** 3,063 bản ghi (có giá công bố: 1,669, trung vị giá công bố: $1,145,000 AUD; đấu giá xác minh: 0, còn lại chưa xác minh phương thức bán)
